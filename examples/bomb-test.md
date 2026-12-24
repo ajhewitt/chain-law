@@ -59,6 +59,6 @@ Paul Kwiat and co-workers showed the idea [with single photons in 1995](https://
 
 A question can make a difference even if the answer is no and nothing else happens. What could have happened, and did not, shows in what you find.
 
-Put an atom in the place of the bomb, half in the way and half beside it, and one more at the other arm. Then you have the [quantum liar](quantum-liar.md).
+Now put an atom in the place of the bomb, half in the way and half beside it. Several atoms in a row lead to the question [which atom it was](row-of-atoms.md), and one atom at each arm to the [quantum liar](quantum-liar.md).
 
 [All worked examples](README.md) · [Back to the main page](../README.md)
