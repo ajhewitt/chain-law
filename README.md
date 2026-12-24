@@ -104,11 +104,12 @@ The two assumptions hold if and only if the answers follow quantum theory on a c
 ## Reading on
 
 - *You know quantum mechanics from a course:* begin with the introduction and the conclusion of Paper 5, then read the introduction of Paper 4.
+- *You want to see it at work:* go through a [worked example](examples/README.md).
 - *You like geometry:* begin with Paper 2, then read Papers 1 and 3.
 - *You want to check something:* every repository has a folder `anc` with scripts that test formulas and examples. The proofs themselves are in the papers.
 
 ## Citing and licence
 
-Please cite the papers; the DOIs above always lead to the current versions. This page and its pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. Claude (Anthropic) was used throughout this work, as each paper says, and also for this page; the author is responsible for the content.
+Please cite the papers; the DOIs above always lead to the current versions. These pages and their pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. Claude (Anthropic) was used throughout this work, as each paper says, and also for these pages; the author is responsible for the content.
 
 Alastair Hewitt, antÉ – Institute for Research in Anticipatory Systems, ORCID [0009-0005-0373-993X](https://orcid.org/0009-0005-0373-993X)
