@@ -65,7 +65,7 @@ Many have looked for a better beginning. Each school has to put something in, an
 
 Each paper takes away something that is usually given, and asks what the chain law leaves. “Dimension” counts exclusive answers: a qubit has two.
 
-<p align="center"><img src="pictures/papers.svg" width="560" alt="The five papers as a diagram. Results are used from 1 in 2, from 2 in 3 and 5, and from 3 in 4. Ideas go on with new proofs from 1 to 3 and 4, and from 3 and 4 to 5."></p>
+<p align="center"><img src="pictures/papers.svg" width="560" alt="The five papers as a diagram. Paper 2 needs theorems of Paper 1, and Paper 3 needs one of Paper 2. Ideas go on with new proofs from 1 to 3 and 4, from 2 to 5, from 3 to 4 and 5, and from 4 to 5."></p>
 
 1. **Without a number system.** The space has an inner product, but nobody says which numbers it is built on. Only the real numbers, the complex numbers and the quaternions remain, or parts of them such as the fractions, and the probabilities have to follow the Born rule.<br>
    *Transition probabilities with the chain law fix the scalars of a Hermitian space*: [PDF](https://github.com/ajhewitt/chain-law-hermitian/blob/main/chain_law_hermitian_spaces.pdf), [repository](https://github.com/ajhewitt/chain-law-hermitian), [doi:10.5281/zenodo.25033266](https://doi.org/10.5281/zenodo.25033266)
