@@ -85,7 +85,7 @@ Paper 5 makes two assumptions.
 1. **What a state settles makes no difference to it.** This is the chain law, together with the assumption that every state can be asked for by a question of its own.
 2. **The order of two questions in a round trip can matter. The order of two round trips cannot.**
 
-What is a round trip? Send vertically polarized light into the two arms of an interferometer. In one arm, let it pass a polarizer for diagonal light, then one for circular light, and then one for vertical light. It has made a round trip: its polarization is what it was. But it is weaker, and its phase against the other arm has shifted by 45 degrees. Exchange the diagonal and the circular polarizer, and the phase shifts by 45 degrees the other way. So the order of two questions in a round trip matters. Two whole round trips can be exchanged, since each of them only changes the strength and the phase.
+What is a round trip? Send vertically polarized light into the two arms of an interferometer. In one arm, let it pass a polarizer for diagonal light, then one for circular light, and then one for vertical light. It has made a round trip: its polarization is what it was. But it is weaker, and its phase against the other arm has shifted by 45 degrees. Exchange the diagonal and the circular polarizer, and the phase shifts by 45 degrees the other way. So the order of two questions in a round trip matters. Two whole round trips can be exchanged, since each of them only changes the strength and the phase. A [worked example](examples/round-trip.md) has the numbers.
 
 The two assumptions hold if and only if the answers follow quantum theory on a complex Hilbert space of three or more dimensions. The proof also says what this space is made of:
 

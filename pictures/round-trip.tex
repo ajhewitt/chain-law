@@ -1,0 +1,30 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,backgrounds,calc}
+\definecolor{light}{HTML}{E8A33D}\definecolor{glass}{HTML}{E9E4F7}\definecolor{rim}{HTML}{6A51A3}\definecolor{ink}{HTML}{24292F}\definecolor{soft}{HTML}{57606A}
+\newcommand{\filt}[1]{\draw[draw=rim,fill=glass,line width=1pt] #1 circle (0.56);}
+\begin{document}
+\begin{tikzpicture}[font=\large]
+\begin{scope}[on background layer]\fill[white,rounded corners=8pt] (-0.1,-2.6) rectangle (13.0,2.75);\end{scope}
+% the light, weaker behind every polarizer
+\draw[light,line width=3pt,line cap=round,line join=round] (0.25,1.1)--(1.35,0) (1.35,0)--(2.45,1.1)--(4.0,1.1) (1.35,0)--(2.45,-1.1)--(4.9,-1.1);
+\draw[light,line width=2.2pt] (4.0,1.1)--(6.0,1.1);
+\draw[light,line width=1.6pt] (6.0,1.1)--(8.0,1.1);
+\draw[light,line width=1.1pt,line join=round] (8.0,1.1)--(9.9,1.1)--(11.0,0)--(12.1,1.1) (4.9,-1.1)--(9.9,-1.1)--(11.0,0)--(12.1,-1.1);
+\draw[ink,line width=2.4pt] (0.95,0)--(1.75,0) (10.6,0)--(11.4,0);
+% polarizers in arm 1
+\filt{(4.0,1.1)}\filt{(6.0,1.1)}\filt{(8.0,1.1)}
+\draw[rim,line width=1.4pt,{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}] ($(4.0,1.1)+(45:0.44)$)--($(4.0,1.1)+(225:0.44)$);
+\draw[rim,line width=1.4pt,-{Stealth[length=2.2mm]}] ($(6.0,1.1)+(60:0.3)$) arc (60:380:0.3);
+\draw[rim,line width=1.4pt,{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}] ($(8.0,1.1)+(90:0.44)$)--($(8.0,1.1)+(270:0.44)$);
+\node[ink] at (4.0,2.05) {diagonal}; \node[ink] at (6.0,2.05) {circular}; \node[ink] at (8.0,2.05) {vertical};
+% arm 2
+\draw[draw=soft,fill=ink!30,line width=1pt] (4.72,-1.6) rectangle (5.08,-0.6); \node[ink] at (4.9,-2.05) {grey filter};
+\draw[draw=rim,fill=glass,line width=1pt] (7.72,-1.6) rectangle (8.08,-0.6); \node[ink] at (7.9,-2.05) {phase plate};
+\node[ink] at (2.9,0.6) {arm 1}; \node[ink] at (2.9,-0.6) {arm 2};
+\node[soft,anchor=west,align=left] at (0.0,1.75) {vertical\\light};
+% detectors
+\draw[ink,fill=white,line width=1pt] (12.35,1.35) circle (0.42) node {C};
+\draw[ink,fill=ink!18,line width=1pt] (12.35,-1.35) circle (0.42) node {D};
+\end{tikzpicture}
+\end{document}

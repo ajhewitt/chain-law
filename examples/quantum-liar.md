@@ -2,7 +2,7 @@
 
 *A worked example: the chain law and the quantum liar*
 
-In 2005 Avshalom Elitzur and Shahar Dolev described [an experiment](https://doi.org/10.1007/3-540-26669-0_17) whose result seems to deny how it came about. They called it the quantum liar and compared it with the sentence “This sentence has never been written.” What can be said about the photon in this experiment, once it has been detected? The [chain law](../README.md#when-asking-makes-no-difference) gives an exact answer.
+In 2005 Avshalom Elitzur and Shahar Dolev described [an experiment](https://doi.org/10.1007/3-540-26669-0_17) whose result seems to deny how it came about. They called it the quantum liar and compared it with the sentence “This sentence has never been written.” What can be said about the photon in this experiment, once it has been detected? The [chain law](../README.md#when-asking-makes-no-difference) gives an exact answer. If you have not met the [bomb test](bomb-test.md), begin there; it is simpler.
 
 **In short.** After the same click you can choose between two tests. In three of four cases one of them tells you that the photon came by arm 2. In three of four cases the other tells you that it came by arm 1. Each is exact, and they do not fit into one story.
 
