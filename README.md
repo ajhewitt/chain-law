@@ -1,4 +1,4 @@
-# The chain law
+# THE CHAIN LAW
 
 *How much of quantum theory follows from one small [rule of probability](https://en.wikipedia.org/wiki/Chain_rule_%28probability%29)?*
 
