@@ -10,7 +10,7 @@ There are three systems. Each has its own premises and its own results, and none
 | **[Rankings](Rankings)** | Some states exclude each other, and of two sequences of states one can be the more plausible. Six rules for this ranking and three conditions on the states, but no number. | The states are the rays of a space over the real numbers, the complex numbers or the quaternions, and the ranking is that of the Born rule. |
 | **[Geometry](Geometry)** | A plane or a space with right angles, and numbers on it that obey the chain law. | With a rule for sums, only the classical planes and spaces, with the Born weight. Without it, three cases. |
 
-In each system the main result holds in both directions: what comes out also gives back what went in. And one idea goes into all three systems, the **chain law**: if the end of a sequence settles the answer to a question, it makes no difference whether this question is put before.
+In each system the main result holds in both directions: what comes out also gives back what went in. And one idea goes into all three systems, the [**chain law**](../README.md#when-asking-makes-no-difference): if the end of a sequence settles the answer to a question, it makes no difference whether this question is put before.
 
 In every system the file `Premises.lean` holds what goes in, and `Results.lean` what comes out. Both can be read without reading a proof. `Limits.lean` shows why the premises are there and where the results end, `Further.lean` has more results, and `Proofs.lean` has a proof for each. The file [`Boundary.lean`](Boundary.lean) puts the main results together, as one theorem:
 

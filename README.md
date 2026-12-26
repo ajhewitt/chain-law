@@ -1,6 +1,6 @@
 # The chain law
 
-*How much of quantum theory follows from one small rule about asking questions?*
+*How much of quantum theory follows from one small [rule of probability](https://en.wikipedia.org/wiki/Chain_rule_%28probability%29)?*
 
 This page is for readers who have met quantum mechanics in a course and have wondered where its rules come from. It explains the idea behind [five papers](#five-papers). You do not need the papers to follow it.
 
@@ -29,7 +29,7 @@ In the second case two ways lead to the same end, one through the box and one pa
 
 > **The chain law.** If what you find leaves only one possible answer to a question, it makes no difference whether you asked that question beforehand.
 
-For a ball this is hardly worth saying. In quantum theory it is the part of ordinary probability that survives interference, and it turns out to know a great deal about the rest.
+For a ball this is hardly worth saying. It is a case of the well-known [chain rule of probability](https://en.wikipedia.org/wiki/Chain_rule_%28probability%29), which shares only its name with the chain rule of calculus. In quantum theory this case is the part of ordinary probability that survives interference, and it turns out to know a great deal about the rest.
 
 ## What the textbook takes for granted
 
