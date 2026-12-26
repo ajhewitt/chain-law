@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="{{ site.lang | default: 'en' }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+{% seo %}
+    <link rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: site.github.build_revision | relative_url }}">
+  </head>
+  <body>
+    <header>
+      <h1>{{ page.title | default: site.title }}</h1>
+    </header>
+
+    <div id="banner">
+      <div class="buttons">
+        {% unless page.url == '/' %}<a class="button" href="{{ '/' | relative_url }}">The chain law</a>{% endunless %}
+        <a class="button" href="{{ site.github.repository_url }}">View on GitHub</a>
+      </div>
+    </div>
+
+    <div class="wrapper">
+      <nav aria-label="On this page"><ul></ul></nav>
+      <section>
+{{ content }}
+      </section>
+    </div>
+
+    <footer><small>Theme: <a href="https://github.com/pages-themes/leap-day">Leap Day</a> by Matt Graham</small></footer>
+
+    <script>
+      // The list of headings beside the text.
+      var list = document.querySelector('nav ul');
+      document.querySelectorAll('section h2[id]').forEach(function (h) {
+        var item = document.createElement('li'), link = document.createElement('a');
+        link.href = '#' + h.id;
+        link.textContent = h.textContent;
+        item.appendChild(link);
+        list.appendChild(item);
+      });
+      // Lean files, licences and folders without a page can be read on GitHub only.
+      var site = '{{ "/" | absolute_url }}', code = '{{ site.github.repository_url }}/', branch = '{{ site.github.source.branch | default: "main" }}/';
+      document.querySelectorAll('section a[href]').forEach(function (a) {
+        if (a.href.indexOf(site) !== 0) return;
+        var path = a.href.slice(site.length);
+        if (/(\.(lean|tsv|toml|json)|\/(LICENSE|NOTICE))$/.test(path)) a.href = code + 'blob/' + branch + path;
+        else if (/\/third_party\/?$/.test(path)) a.href = code + 'tree/' + branch + path;
+      });
+    </script>
+  </body>
+</html>
