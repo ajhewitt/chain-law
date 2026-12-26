@@ -87,7 +87,7 @@ Paper 5 makes two assumptions.
 
 What is a round trip? Send vertically polarized light into the two arms of an interferometer. In one arm, let it pass a polarizer for diagonal light, then one for circular light, and then one for vertical light. It has made a round trip: its polarization is what it was. But it is weaker, and its phase against the other arm has shifted by 45 degrees. Exchange the diagonal and the circular polarizer, and the phase shifts by 45 degrees the other way. So the order of two questions in a round trip matters. Two whole round trips can be exchanged, since each of them only changes the strength and the phase. A [worked example](examples/round-trip.md) has the numbers.
 
-The two assumptions hold if and only if the answers follow quantum theory on a complex Hilbert space of three or more dimensions. The proof also says what this space is made of:
+The two assumptions hold if and only if the answers follow quantum theory on a complex Hilbert space of three or more dimensions. The folder [`lean`](lean/README.md#answers) states the two as premises and this as their result, in formal terms, with a proof that a computer has checked. The proof also says what the space is made of:
 
 - **Its vectors are changes.** Each records what it changes to put a question.
 - **The imaginary unit is a difference in order.** Up to a factor, it is the difference between the two orders of two questions in a round trip.
@@ -106,10 +106,11 @@ The two assumptions hold if and only if the answers follow quantum theory on a c
 - *You know quantum mechanics from a course:* begin with the introduction and the conclusion of Paper 5, then read the introduction of Paper 4.
 - *You want to see it at work:* go through a [worked example](examples/README.md).
 - *You like geometry:* begin with Paper 2, then read Papers 1 and 3.
-- *You want to check something:* every repository has a folder `anc` with scripts that test formulas and examples. The proofs themselves are in the papers.
+- *You want to know exactly what goes in and what comes out:* the folder [`lean`](lean/README.md) states the premises and the results of the whole project in the language of the proof checker Lean, which has checked every proof.
+- *You want to check a formula or an example:* every repository has a folder `anc` with scripts for this.
 
 ## Citing and licence
 
-Please cite the papers; the DOIs above always lead to the current versions. These pages and their pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. Claude (Anthropic) was used throughout this work, as each paper says, and also for these pages; the author is responsible for the content.
+Please cite the papers; the DOIs above always lead to the current versions. These pages and their pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. The Lean files in the folder `lean` are licensed under the [Apache License 2.0](lean/LICENSE). Claude (Anthropic) was used throughout this work, as each paper says, and also for these pages; the author is responsible for the content.
 
 Alastair Hewitt, antÉ – Institute for Research in Anticipatory Systems, ORCID [0009-0005-0373-993X](https://orcid.org/0009-0005-0373-993X)
