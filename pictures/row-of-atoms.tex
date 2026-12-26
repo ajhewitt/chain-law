@@ -1,0 +1,27 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{backgrounds,calc}
+\definecolor{light}{HTML}{E8A33D}\definecolor{glass}{HTML}{E6EEF6}\definecolor{rim}{HTML}{1F4E79}\definecolor{ink}{HTML}{24292F}\definecolor{soft}{HTML}{57606A}
+\newcommand{\bx}[2]{% a box with one half of an atom
+  \draw[draw=rim,fill=glass,line width=1pt,rounded corners=2pt] (#1-0.5,#2-0.36) rectangle (#1+0.5,#2+0.36);
+  \fill[rim!55] (#1,#2) circle (0.17);}
+\begin{document}
+\begin{tikzpicture}[font=\large]
+% the light
+\draw[light,line width=2.6pt,line cap=round,line join=round] (0.25,1.1)--(1.35,0) (1.35,0)--(2.45,1.1)--(8.75,1.1)--(9.85,0)--(10.95,1.1) (1.35,0)--(2.45,-1.1)--(8.75,-1.1)--(9.85,0)--(10.95,-1.1);
+% beam splitters
+\draw[ink,line width=2.4pt] (0.95,0)--(1.75,0) (9.45,0)--(10.25,0);
+\foreach \x/\n in {4.0/1,5.7/2,7.4/3}{
+  \draw[rim,line width=1pt,dash pattern=on 1pt off 2pt] (\x,1.46)--(\x,2.0);
+  \bx{\x}{1.1}\bx{\x}{2.36}
+  \node[ink] at (\x,3.1) {atom \n};}
+\node[soft,anchor=west] at (8.1,2.36) {beside the arm};
+\node[soft] at (5.7,0.45) {in the arm};
+\node[ink] at (2.75,0.62) {arm 1}; \node[ink] at (2.75,-0.62) {arm 2};
+% detectors
+\draw[ink,fill=white,line width=1pt] (11.15,1.3) circle (0.42) node {C};
+\draw[ink,fill=ink!18,line width=1pt] (11.15,-1.3) circle (0.42) node {D};
+% the white card behind everything: it follows the picture, with the same margin on all sides
+\begin{scope}[on background layer]\fill[white,rounded corners=8pt] ($(current bounding box.south west)+(-0.35,-0.3)$) rectangle ($(current bounding box.north east)+(0.35,0.3)$);\end{scope}
+\end{tikzpicture}
+\end{document}

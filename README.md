@@ -1,6 +1,6 @@
-# The chain law
+# THE CHAIN LAW
 
-*How much of quantum theory follows from one small rule about asking questions?*
+*How much of quantum theory follows from one small [rule of probability](https://en.wikipedia.org/wiki/Chain_rule_%28probability%29)?*
 
 This page is for readers who have met quantum mechanics in a course and have wondered where its rules come from. It explains the idea behind [five papers](#five-papers). You do not need the papers to follow it.
 
@@ -29,7 +29,7 @@ In the second case two ways lead to the same end, one through the box and one pa
 
 > **The chain law.** If what you find leaves only one possible answer to a question, it makes no difference whether you asked that question beforehand.
 
-For a ball this is hardly worth saying. In quantum theory it is the part of ordinary probability that survives interference, and it turns out to know a great deal about the rest.
+For a ball this is hardly worth saying. It is a case of the well-known [chain rule of probability](https://en.wikipedia.org/wiki/Chain_rule_%28probability%29), which shares only its name with the chain rule of calculus. In quantum theory this case is the part of ordinary probability that survives interference, and it turns out to know a great deal about the rest.
 
 ## What the textbook takes for granted
 
@@ -65,7 +65,7 @@ Many have looked for a better beginning. Each school has to put something in, an
 
 Each paper takes away something that is usually given, and asks what the chain law leaves. “Dimension” counts exclusive answers: a qubit has two.
 
-<p align="center"><img src="pictures/papers.svg" width="560" alt="The five papers as a diagram. Results are used from 1 in 2, from 2 in 3 and 5, and from 3 in 4. Ideas go on with new proofs from 1 to 3 and 4, and from 3 and 4 to 5."></p>
+<p align="center"><img src="pictures/papers.svg" width="560" alt="The five papers as a diagram. Paper 2 needs theorems of Paper 1, and Paper 3 needs one of Paper 2. Ideas go on with new proofs from 1 to 3 and 4, from 2 to 5, from 3 to 4 and 5, and from 4 to 5."></p>
 
 1. **Without a number system.** The space has an inner product, but nobody says which numbers it is built on. Only the real numbers, the complex numbers and the quaternions remain, or parts of them such as the fractions, and the probabilities have to follow the Born rule.<br>
    *Transition probabilities with the chain law fix the scalars of a Hermitian space*: [PDF](https://github.com/ajhewitt/chain-law-hermitian/blob/main/chain_law_hermitian_spaces.pdf), [repository](https://github.com/ajhewitt/chain-law-hermitian), [doi:10.5281/zenodo.25033266](https://doi.org/10.5281/zenodo.25033266)
@@ -85,9 +85,9 @@ Paper 5 makes two assumptions.
 1. **What a state settles makes no difference to it.** This is the chain law, together with the assumption that every state can be asked for by a question of its own.
 2. **The order of two questions in a round trip can matter. The order of two round trips cannot.**
 
-What is a round trip? Send vertically polarized light into the two arms of an interferometer. In one arm, let it pass a polarizer for diagonal light, then one for circular light, and then one for vertical light. It has made a round trip: its polarization is what it was. But it is weaker, and its phase against the other arm has shifted by 45 degrees. Exchange the diagonal and the circular polarizer, and the phase shifts by 45 degrees the other way. So the order of two questions in a round trip matters. Two whole round trips can be exchanged, since each of them only changes the strength and the phase.
+What is a round trip? Send vertically polarized light into the two arms of an interferometer. In one arm, let it pass a polarizer for diagonal light, then one for circular light, and then one for vertical light. It has made a round trip: its polarization is what it was. But it is weaker, and its phase against the other arm has shifted by 45 degrees. Exchange the diagonal and the circular polarizer, and the phase shifts by 45 degrees the other way. So the order of two questions in a round trip matters. Two whole round trips can be exchanged, since each of them only changes the strength and the phase. A [worked example](examples/round-trip.md) has the numbers.
 
-The two assumptions hold if and only if the answers follow quantum theory on a complex Hilbert space of three or more dimensions. The proof also says what this space is made of:
+The two assumptions hold if and only if the answers follow quantum theory on a complex Hilbert space of three or more dimensions. The folder [`lean`](lean/README.md#answers) states the two as premises and this as their result, in formal terms, with a proof that a computer has checked. The proof also says what the space is made of:
 
 - **Its vectors are changes.** Each records what it changes to put a question.
 - **The imaginary unit is a difference in order.** Up to a factor, it is the difference between the two orders of two questions in a round trip.
@@ -104,11 +104,13 @@ The two assumptions hold if and only if the answers follow quantum theory on a c
 ## Reading on
 
 - *You know quantum mechanics from a course:* begin with the introduction and the conclusion of Paper 5, then read the introduction of Paper 4.
+- *You want to see it at work:* go through a [worked example](examples/README.md).
 - *You like geometry:* begin with Paper 2, then read Papers 1 and 3.
-- *You want to check something:* every repository has a folder `anc` with scripts that test formulas and examples. The proofs themselves are in the papers.
+- *You want to know exactly what goes in and what comes out:* the folder [`lean`](lean/README.md) states the premises and the results of the whole project in the language of the proof checker Lean, which has checked every proof.
+- *You want to check a formula or an example:* every repository has a folder `anc` with scripts for this.
 
 ## Citing and licence
 
-Please cite the papers; the DOIs above always lead to the current versions. This page and its pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. Claude (Anthropic) was used throughout this work, as each paper says, and also for this page; the author is responsible for the content.
+Please cite the papers; the DOIs above always lead to the current versions. These pages and their pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. The Lean files in the folder `lean` are licensed under the [Apache License 2.0](lean/LICENSE). Claude (Anthropic) was used throughout this work, as each paper says, and also for these pages; the author is responsible for the content.
 
 Alastair Hewitt, antÉ – Institute for Research in Anticipatory Systems, ORCID [0009-0005-0373-993X](https://orcid.org/0009-0005-0373-993X)

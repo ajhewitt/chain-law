@@ -1,0 +1,51 @@
+name = "chain_law"
+version = "1.0.0"
+defaultTargets = ["Boundary", "Answers", "Rankings", "Geometry", "Examples"]
+
+[leanOptions]
+autoImplicit = false
+# hints on style; they say nothing on correctness
+weak.linter.unusedSectionVars = false
+weak.linter.unusedVariables = false
+weak.linter.unusedSimpArgs = false
+weak.linter.unnecessarySeqFocus = false
+weak.linter.dupNamespace = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.33.1"
+
+# the main results of the three systems, as one theorem
+[[lean_lib]]
+name = "Boundary"
+
+# questions put one after the other
+[[lean_lib]]
+name = "Answers"
+globs = ["Answers.+"]
+
+# which of two sequences of states is the more plausible
+[[lean_lib]]
+name = "Rankings"
+globs = ["Rankings.+"]
+
+# numbers on a geometry
+[[lean_lib]]
+name = "Geometry"
+globs = ["Geometry.+"]
+
+# polarized light, and a particle in a box
+[[lean_lib]]
+name = "Examples"
+globs = ["Examples.+"]
+
+# definitions and proofs that more than one system uses; it has no premises
+[[lean_lib]]
+name = "Shared"
+globs = ["Shared.+"]
+
+# 25 files of "Quantum topology in Lean" (Anthropic), unchanged
+[[lean_lib]]
+name = "Canon"
+globs = ["Canon.+"]

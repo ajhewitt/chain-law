@@ -6,17 +6,18 @@
 \begin{tikzpicture}[every node/.style={align=center,text=ink},
   tab/.style={circle,draw=tabline,fill=tabfill,line width=1pt,minimum size=2.9cm,inner sep=0pt,font=\large},
   seq/.style={circle,draw=seqline,fill=seqfill,line width=1pt,minimum size=2.9cm,inner sep=0pt,font=\large},
-  used/.style={-{Stealth[length=2.8mm,width=2.2mm]},line width=1pt,draw=ink,shorten >=2pt,shorten <=2pt},
-  idea/.style={used,dash pattern=on 3.6pt off 2.6pt}]
+  used/.style={-{Stealth[length=3.2mm,width=2.6mm]},line width=1.7pt,draw=ink,shorten >=2pt,shorten <=2pt},
+  idea/.style={used,line width=0.9pt,dash pattern=on 3.6pt off 2.6pt}]
 \begin{scope}[on background layer]\fill[white,rounded corners=8pt] (-1.75,-7.75) rectangle (11.0,1.75);\end{scope}
 \node[tab] (p1) at (0,0) {{\LARGE\bfseries 1}\\without a\\number system};
 \node[tab] (p2) at (0,-4.3) {{\LARGE\bfseries 2}\\without\\coordinates};
 \node[tab] (p3) at (4.6,-2.15) {{\LARGE\bfseries 3}\\without\\sums};
 \node[seq] (p4) at (9.2,0) {{\LARGE\bfseries 4}\\without\\numbers};
 \node[seq] (p5) at (9.2,-4.3) {{\LARGE\bfseries 5}\\without\\a space};
-\draw[used] (p1) -- (p2);\draw[idea] (p1) -- (p3);\draw[used] (p2) -- (p3);\draw[idea] (p1) -- (p4);\draw[used] (p2) -- (p5);\draw[used] (p3) -- (p4);\draw[idea] (p3) -- (p5);\draw[idea] (p4) -- (p5);
+\draw[used] (p1) -- (p2);\draw[used] (p2) -- (p3);
+\draw[idea] (p1) -- (p3);\draw[idea] (p1) -- (p4);\draw[idea] (p2) -- (p5);\draw[idea] (p3) -- (p4);\draw[idea] (p3) -- (p5);\draw[idea] (p4) -- (p5);
 \begin{scope}[shift={(-1.35,-6.35)},font=\normalsize]
-\draw[used] (0,0) -- (1.0,0); \node[anchor=west] at (1.05,0) {a result is used};
+\draw[used] (0,0) -- (1.0,0); \node[anchor=west] at (1.05,0) {a theorem needs it};
 \draw[idea] (0,-0.72) -- (1.0,-0.72); \node[anchor=west] at (1.05,-0.72) {an idea goes on, with new proofs};
 \draw[draw=tabline,fill=tabfill,line width=1pt] (6.55,0) circle (0.17); \node[anchor=west] at (6.75,0) {begins with probabilities};
 \draw[draw=seqline,fill=seqfill,line width=1pt] (6.55,-0.72) circle (0.17); \node[anchor=west] at (6.75,-0.72) {begins with sequences of answers};
