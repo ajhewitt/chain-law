@@ -4,17 +4,17 @@
 
 In QBism, the Born rule compares two experiments. In one you put a question to a system at once. In the other you make a certain measurement beforehand. The rule, called the *Urgleichung*, says how your expectations for the two should fit together. In 2010 Christopher Fuchs placed it in [a family of rules](https://arxiv.org/abs/1003.5209) with a whole number *q*. Ordinary probability has *q* = 0, and quantum theory has *q* = 2. What does *q* count, and when is it 2?
 
-**In short.** It counts the independent directions in which two ways can interfere. With three or more exclusive states, the [chain law](../README.md#when-asking-makes-no-difference) and a question for every state leave only 1, 2, 4 and 8. And *q* is 2 exactly when the order of two questions in a round trip can matter, but the order of two round trips cannot. A system that obeys the Urgleichung is quantum if all its smaller parts are.
+**In short.** It counts the independent directions in which two ways can interfere. With three or more exclusive states, the [chain law](../README.md#when-asking-makes-no-difference) and a question for every state leave only 1, 2, 4 and 8. And *q* is 2 exactly when the order of two questions in a round trip can matter, but the order of two round trips cannot. A system that obeys the Urgleichung is quantum if its exclusive states, taken two at a time, define qubits.
 
-## When the parts are quantum
+## When any two states define a qubit
 
-A *qplex* is a set of states that fits the Urgleichung and cannot be made larger. The states of quantum theory form one of many. In 2017 [Appleby, Fuchs, Stacey and Zhu](https://doi.org/10.1140/epjd/e2017-80024-y) asked what follows if any *d* − 1 of *d* exclusive states define a smaller qplex, and so on down to two, which define a qubit. They saw no way to meet this condition other than quantum theory. There is none, as long as it is asked of every set of *d* exclusive states. The condition gives the chain law, and the chain law does the rest.
+A *qplex* is a set of states that fits the Urgleichung and cannot be made larger. The states of quantum theory form one of many. In 2017 [Appleby, Fuchs, Stacey and Zhu](https://doi.org/10.1140/epjd/e2017-80024-y) asked what follows if any *d* − 1 of *d* exclusive states define a smaller qplex, and so on down to two, which define a qubit. They saw no way to meet this condition other than quantum theory. There is none, and the qubits are enough: if any two states of every set of *d* exclusive states define a qubit, and there is such a set, the whole is quantum theory.
 
-1. **What a no leaves.** A qplex does not say what becomes of a state *y* after a no to *x*. But project *y* on the states that exclude *x*. They form a smaller qplex, and so the projection is again one of them, up to a factor. It is the only state that a no can leave if the chain law is to hold.
-2. **A question for every state.** For this a no has to leave pure states pure. It does if any two of them are excluded by a common third. For three ways this is a matter of topology, and it uses that the states span 3² = 9 dimensions, as the Urgleichung says. From four ways on it follows step by step.
-3. **Quantum theory.** Now Theorem 2 of [Paper 5](../README.md#five-papers) leaves real and complex numbers, quaternions and octonions. The surface of a qubit’s ball has two dimensions, and these belong to the complex numbers.
+1. **Every state is a mixture of *d* exclusive ones.** Given a state, take *d* exclusive states for which the squares of its probabilities have the greatest sum. Could the given state have a part that lies between two of the *d*? Then these two could be turned in the ball of their qubit, towards this part, and the sum would grow. So there is no such part.
+2. **Filters leave pure states pure.** What a no to *x* leaves of a state is its projection on the states that exclude *x*. That a pure state stays pure in this way used to be an assumption. [Paper 0](../README.md#six-papers) shows that it follows from the point above. With it comes the chain law.
+3. **Quantum theory.** So the states belong to one of a few algebras of matrices. In *d*² dimensions, and with a qubit for any two exclusive states, only the matrices with complex numbers are left.
 
-The *d*² dimensions are needed. With one more there is a set of states all of whose smaller parts are quantum, while the whole is not. [The proof](recursive-condition.pdf) has four pages, with this example and with another way to the end that does not need Paper 5.
+The *d*² dimensions are needed. With one more there is a set of states that meets the condition and is not quantum. [The proof](any-two-states.md) is a page of its own and uses a theorem of Paper 0.
 
 ## The rule
 
@@ -73,7 +73,7 @@ The converse holds too. The chain law, a question for every state, three or more
 
 ## The argument in brief
 
-The numbers in brackets refer to [Paper 5](../README.md#five-papers).
+The numbers in brackets refer to [Paper 5](../README.md#six-papers).
 
 1. Let *p*(*x*, *y*) be the probability *P* above. The functions *f*<sub>*x*</sub> = *p*(*x*, ·) span a space with the inner product ⟨*f*<sub>*x*</sub>, *f*<sub>*y*</sub>⟩ = *p*(*x*, *y*). By the chain law it is made up of *d* lines, one for each of *d* exclusive states, and of spaces that all have the same dimension *q*, one for every two of these states (Lemmas 8 and 11, formula 4.6). They hold what a question changes. So the whole space has *d* + *qd*(*d* − 1)/2 dimensions.
 2. Let the measurement have the outcomes *s*<sub>*i*</sub>, with the probabilities *w*<sub>*i*</sub> *p*(*x*, *s*<sub>*i*</sub>) in the state *x*. These add up to 1, and it follows that the *w*<sub>*i*</sub> add up to *d*. The Urgleichung says that *p*(*x*, *y*) = (*d* + 1) Σ *w*<sub>*i*</sub> *p*(*x*, *s*<sub>*i*</sub>) *p*(*s*<sub>*i*</sub>, *y*) − 1. Both sides are bilinear forms on the space, so they have the same trace. On the left it is the number of dimensions. On the right the sum contributes the *w*<sub>*i*</sub>, and the 1 stands for the constant function 1, whose squared length is *d*. This makes (*d* + 1)*d* − *d* = *d*². So *d* + *qd*(*d* − 1)/2 = *d*², and *q* = 2.

@@ -47,7 +47,7 @@ Make the arms unequal: let a photon take arm 1 with probability *q* and arm 2 wi
 |:-:|:-:|:-:|
 | *q* | *p*² | *p* · *q* |
 
-The chance to find the bomb is the product of the probabilities of the two answers. This product measures in general how much a question changes. In [Paper 5](../README.md#five-papers) it is the square of the length of a vector, and the Hilbert space is built from such vectors. It is zero as soon as one of the answers is certain.
+The chance to find the bomb is the product of the probabilities of the two answers. This product measures in general how much a question changes. In [Paper 5](../README.md#six-papers) it is the square of the length of a vector, and the Hilbert space is built from such vectors. It is zero as soon as one of the answers is certain.
 
 With a small *q* you risk little, but you also find little. For every *q* explosions there are *p* · *q* finds. So with this test you never save more than half of the bombs that work.
 

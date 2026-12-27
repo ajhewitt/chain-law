@@ -86,6 +86,6 @@ You can ask for the arm in time. Then you know it, but D clicks twice as often, 
 
 Contrary statements about the past, each of them certain, are also known from the [three boxes](https://doi.org/10.1088/0305-4470/24/10/018) of Aharonov and Vaidman, from [consistent histories](https://doi.org/10.1103/PhysRevLett.78.2874), and from [an experiment with three sources of light](https://doi.org/10.1038/s41467-026-69034-7). There, three ways are divided into two in different manners, and the contrary answers belong to different questions. In the quantum liar there are two ways and one question, and only what you ask after the click is different.
 
-An earlier paper by [Elitzur, Dolev and Zeilinger](https://doi.org/10.1142/9789812704634_0028) describes the experiment and the choice between tests that show one path and tests that show both. The chain law in the general form used here is Corollary 5 of [Paper 5](../README.md#five-papers).
+An earlier paper by [Elitzur, Dolev and Zeilinger](https://doi.org/10.1142/9789812704634_0028) describes the experiment and the choice between tests that show one path and tests that show both. The chain law in the general form used here is Corollary 5 of [Paper 5](../README.md#six-papers).
 
 [All worked examples](README.md) · [Back to the main page](../README.md)

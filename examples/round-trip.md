@@ -66,6 +66,6 @@ The [chain law](../README.md#when-asking-makes-no-difference) and the assumption
 
 Is it so in nature? Asher Peres [proposed a test in 1979](https://doi.org/10.1103/PhysRevLett.42.683). Experiments [with neutrons](https://doi.org/10.1103/PhysRevA.29.2276) and [with photons](https://doi.org/10.1038/ncomms15044) have found no effect of the order. Whether they could have found one [is disputed](https://doi.org/10.1103/PhysRevA.95.060101).
 
-So the imaginary unit has a plain meaning. Up to a factor, *i* is the difference between the two orders: here (1 + *i*)/4 − (1 − *i*)/4 = *i*/2. This is how [Paper 5](../README.md#five-papers) finds it.
+So the imaginary unit has a plain meaning. Up to a factor, *i* is the difference between the two orders: here (1 + *i*)/4 − (1 − *i*)/4 = *i*/2. This is how [Paper 5](../README.md#six-papers) finds it.
 
 [All worked examples](README.md) · [Back to the main page](../README.md)

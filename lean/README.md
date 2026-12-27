@@ -1,6 +1,6 @@
 # The boundary of the project
 
-This folder says exactly what the project assumes and what it proves. It is written in [Lean](https://lean-lang.org), a language for mathematics in which a computer checks every step of every proof. It is a statement of its own. The [papers](../README.md#five-papers) explain the results in words; here you find what goes in, what comes out, and where it ends.
+This folder says exactly what the project assumes and what it proves, apart from Paper 0, which is not part of it. It is written in [Lean](https://lean-lang.org), a language for mathematics in which a computer checks every step of every proof. It is a statement of its own. The [papers](../README.md#six-papers) explain the results in words; here you find what goes in, what comes out, and where it ends.
 
 There are three systems. Each has its own premises and its own results, and none uses another.
 
