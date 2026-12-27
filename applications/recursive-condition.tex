@@ -1,0 +1,112 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}\usepackage[hidelinks]{hyperref}
+\newcommand{\lin}[1]{\langle #1\rangle}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\HH}{\mathbb H}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\bd}{\partial}
+\newtheorem*{theorem}{Theorem}\newtheorem{lemma}{Lemma}
+\hypersetup{pdftitle={When the parts of a qplex are qubits}}
+\begin{document}
+\begin{center}{\Large When the parts of a qplex are qubits}\\[1ex]
+The proof for the page \href{https://ajhewitt.github.io/chain-law/applications/urgleichung.html}{\emph{What does $q$ count, and when is it $2$?}}\end{center}
+
+\paragraph{The question.} Appleby, Fuchs, Stacey and Zhu consider a qplex with $d$ mutually maximally distant pure states, and ask what follows if any $d-1$ of them define a smaller qplex, and so on down to two, which define a Bloch ball. They saw no way to meet this condition other than quantum theory \cite[\S VII]{AFSZ}. If the condition is asked of every set of $d$ such states, there is none. If it is asked of a single set, there are others (Remark~1).
+
+\begin{theorem}
+Let $K$ be a qplex of dimension $d\ge3$ that meets the recursive condition {\rm(R)} below. Then $K$ is isomorphic to the set of density matrices of $\C^d$.
+\end{theorem}
+
+The proof goes by the \emph{chain law}: if what is found leaves only one possible answer to a question, it makes no difference whether the question was asked beforehand. A qplex gives the probability of an answer, but apart from the reference measurement it does not say what an answer leaves. Lemma~\ref{l:no} shows that under (R) there is exactly one state that a no can leave if the chain law is to hold, and that this state always belongs to the qplex. Lemmas~\ref{l:three} and~\ref{l:more} show that a no leaves pure states pure. From there two ways lead to the Hilbert space, one by \cite[Theorem~2]{K} and one by the classification of Jordan algebras.
+
+\paragraph{Setting.} On $V=\R^{d^2}$ we use the scalar product $\lin{p,s}=d(d+1)\sum p_is_i-\sum p_i\sum s_i$. For two states it is the probability of a yes to $s$ in the state $p$. The vector $1=(\frac1d,\dots,\frac1d)$ has $\lin{1,p}=\sum p_i$ and $\lin{1,1}=d$. In these terms a qplex of dimension $d$ is a compact convex set $K$ that spans $V$, lies in the hyperplane $\lin{1,x}=1$, and has the following two properties.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item[(a)] $0\le\lin{x,y}\le1$ for $x,y\in K$.
+\item[(b)] If $\lin{1,v}=1$ and $\lin{v,x}\ge0$ for all $x\in K$, then $v\in K$.
+\end{itemize}
+This is the definition of \cite{AFSZ}, self-polar and inside the out-ball, but we do not ask that $K$ lies in the probability simplex. A \emph{smaller qplex} of dimension $m$ is a subset of $K$ with the same properties in its own span, which has the dimension $m^2$, and with a vector $1'$ of square length $m$ in the place of $1$. We use the same scalar product for all of them, since it is a probability.
+
+Two states \emph{exclude} one another if both have length $1$ and their scalar product is $0$. In \cite{AFSZ} they are maximally distant pure states. A \emph{frame} is a set of $d$ states that exclude one another. Its sum is $1$, because $|\sum x_i-1|^2=d-2d+d=0$. Let $S$ be the set of all members of frames; it is compact. For $x\in S$ let $K_x=\{y\in K:\lin{x,y}=0\}$.
+\begin{itemize}
+\item[(R)] There is a frame. For every frame $x_1,\dots,x_d$ and $2\le m<d$ the set of all $y\in K$ with $\lin{y,x_i}=0$ for $i>m$ is a smaller qplex of dimension $m$, with $1'=x_1+\dots+x_m$.
+\end{itemize}
+For $m=2$ this set is a ball of dimension three with the center $\frac12(x_1+x_2)$ and the radius $1/\sqrt2$: by (a) it lies in this ball, any two points of the ball have a scalar product $\ge0$, and so by (b) all of the ball belongs to it. The points of its surface have length $1$, and two of them exclude one another if and only if they are antipodes. A frame of $K_x$ becomes one of $K$ if $x$ is added. So $K_x$ meets (R) in dimension $d-1$.
+
+\begin{lemma}\label{l:no}
+Let {\rm(R)} hold, and let $x\in S$, $y\in K$, $y\ne x$. There is exactly one $y_x\in K_x$ with
+\begin{equation}\tag{C}\label{e:cl}
+(1-\lin{x,y})\,\lin{y_x,z}=\lin{y,z}\qquad\text{for all }z\in K_x .
+\end{equation}
+\end{lemma}
+\begin{proof}
+By (R), $K_x$ is a smaller qplex with $1'=1-x$. Let $T_x$ be the orthogonal projection of $V$ on the span of $K_x$. For $z\in K_x$ we have $\lin{T_xy,z}=\lin{y,z}\ge0$, and $\lin{T_xy,1-x}=1-\lin{x,y}>0$. So $y_x=T_xy/(1-\lin{x,y})$ belongs to $K_x$, by (b) for $K_x$, and it satisfies \eqref{e:cl}. A vector in the span of $K_x$ is known from its scalar products with $K_x$, so there is no other.
+\end{proof}
+
+If a no to $x$ takes $y$ to $y_x$, then \eqref{e:cl} is the chain law: a state $z$ in which the no is certain is found with the same probability whether $x$ is asked for beforehand or not.
+
+\begin{lemma}\label{l:three}
+Let $d=3$, and let {\rm(R)} hold. There is a nonempty compact set $C\subset S$ that contains with a state all states of $S$ that exclude it, and such that for $x\ne y$ in $C$ exactly one $z\in S$ excludes both. Then $y_x=1-x-z\in C$.
+\end{lemma}
+\begin{proof}
+For $z\in S$ the set $K_z$ is a ball. Its surface $\bd K_z$ is a sphere of dimension two and consists of the states of $S$ that exclude $z$. It depends continuously on $z$, because limits of such balls are balls of the same size.
+
+\emph{At most one.} Let $x\ne y$ in $S$, and let $z\in S$ exclude both. By \eqref{e:cl}, $\lin{y_x,z}=0$ in the ball $K_x$. So $y_x$ is the antipode of $z$, which is $1-x-z$. This gives $z$, and $y_x\in S$.
+
+\emph{An open map.} Let $A_x$ be the set of all $y\in S$, $y\ne x$, for which there is such a $z$. The triples $(z,y,w)$ with $z\in\bd K_x$, $x\ne y\in\bd K_z$ and $w\in\bd K_y$ form a manifold $M$ of dimension $2+2+2$. Let $\Lambda\subset\R^3$ be the open set $\lambda_1>\lambda_2>\lambda_3$. The map
+\[M\times\Lambda\to V,\qquad v=\lambda_1y+\lambda_2w+\lambda_3(1-y-w)\]
+is continuous. It is injective: for $s\in K$ the number $\lin{v,s}$ is a mean of the $\lambda_i$ with the weights $\lin{y,s}$, $\lin{w,s}$ and $\lin{1-y-w,s}$. So its greatest value on $K$ is $\lambda_1$, at $s=y$ alone, and its least value is $\lambda_3$, at $s=1-y-w$ alone. Hence $v$ gives $y$, $w$ and the $\lambda_i$, and $y$ gives $z$. Both sides have the dimension $9$. By Brouwer's invariance of domain, a continuous injective map between manifolds of the same dimension is open.
+
+\emph{$S$ is a manifold.} Let $y_n\in S$ converge to $y\in A_x$. Take $w_n\in\bd K_{y_n}$; for a subsequence they converge to some $w\in\bd K_y$. For a fixed $\lambda\in\Lambda$ the points $\lambda_1y_n+\lambda_2w_n+\lambda_3(1-y_n-w_n)$ converge to a point of the image of $M\times\Lambda$. The image is open, so it contains them for large $n$. As such a point gives $y_n$, we have $y_n\in A_x$. So $A_x$ is open in $S$. The pairs $(z,y)$ form a manifold of dimension four, $(z,y)\mapsto y$ is a continuous bijection on $A_x$, and its inverse is continuous, as $\bd K_x$ is compact. Every $y\in S$ belongs to some $A_x$: take a frame $x,y,z$. So $S$ is a compact manifold of dimension four.
+
+\emph{The set $C$.} Let $C$ be a connected component of $S$. If $x\in C$ and $z\in S$ exclude one another, both lie on the sphere $\bd K_{1-x-z}\subset S$, so $z\in C$. Hence $A_x\subset C$ for $x\in C$. The set $A_x\cup\{x\}$ is closed, as $\bd K_x$ is compact. So $A_x$ is open and closed in $C\setminus\{x\}$, and it is not empty. But $C$ is a connected manifold of dimension four, and remains connected without the point $x$. So $A_x=C\setminus\{x\}$.
+\end{proof}
+
+\begin{lemma}\label{l:more}
+Let $d\ge4$, let {\rm(R)} hold, and suppose the Theorem for $d-1$. Then there is a nonempty compact set $C\subset S$ that contains with a state all states of $S$ that exclude it, and such that $y_x\in C$ for all $x\ne y$ in $C$.
+\end{lemma}
+\begin{proof}
+For $x\in S$ the set $K_x$ is a set of density matrices of $\C^{d-1}$. Write $x\sim y$ if some $z\in S$ excludes both $x$ and $y$.
+
+\emph{If $x\sim y$ and $x\ne y$, then $y_x\in S$.} Let $z$ exclude both. In $K_z$ the matrix $u=(1-x)y(1-x)/(1-\lin{x,y})$ is a pure state that excludes $x$, and $(1-\lin{x,y})\lin{u,g}=\lin{y,g}$ for all $g\in K_x\cap K_z$. By \eqref{e:cl} the same holds for $y_x$ in the place of $u$, and $\lin{y_x,z}=0$, so $y_x\in K_x\cap K_z$. Thus $y_x-u$ lies in the span of $K_x\cap K_z$ and is orthogonal to it. So $y_x=u\in S$.
+
+\emph{If $x\sim y$, and $w\in S$ excludes $y$, then $x\sim w$.} For $x=y$ take a further member of a frame that contains $x$ and $w$. Otherwise $x_y$ is a pure state of $K_y$, and so is $w$. As $d-1\ge3$, a pure state $z$ of $K_y$ excludes both. By \eqref{e:cl}, $\lin{x,z}=(1-\lin{x,y})\lin{x_y,z}=0$.
+
+Let $C$ be the set of all states that are reached from some $x_0\in S$ by a chain of states of $S$, each of which excludes the next. Since $x\sim x$, we have $x\sim y$ for all $x,y\in C$. So $C$ is the set of all $y\in S$ with $x_0\sim y$, and it is compact. For $x\ne y$ in $C$ we have $y_x\in S$, and $y_x\in C$ because it excludes $x$.
+\end{proof}
+
+\paragraph{The end of the proof, by the chain law.} Paper 5 \cite{K} assumes the following. \emph{For every state $x$ there is an answer $x$ that is certain in $x$ and in no other state, and if an answer $Q$ is certain in $x$, then $P(wQx)=P(wx)$ for every sequence $w$ of answers.} By its Theorem~2, if three states exclude one another, the states are then a dense set of rays of a Hilbert space over $\R$, $\C$ or $\HH$, or of points of the octonion plane, with the usual transition probability.
+
+Let $C$ be as in Lemma~\ref{l:three} or~\ref{l:more}, by induction on $d$. For every $x\in C$ there is a question. In the state $y\in C$ its answer $x$ has the probability $\lin{x,y}$ and leaves the state $x$; the no has the probability $1-\lin{x,y}$ and leaves $y_x\in C$. This gives the probability of every sequence of answers, from any initial state in $C$. Every $x\in C$ is left by some sequence: by the answer $x$ if $\lin{x,y}>0$, and otherwise by $w$ and then $x$, for a third point $w$ on the surface of the ball of $x$ and $y$. A question put again at once gets the same answer. The answer $x$ is certain in the state $x$ and in no other. The answers that are certain in $x$ are $x$ itself and the noes to states that exclude $x$. In either case it makes no difference for finding $x$ to put the question beforehand, in the latter by \eqref{e:cl}. So the assumption holds, and $C$ contains a frame $x_1,\dots,x_d$.
+
+For $y\in C$ the numbers $\lin{x_i,y}$ have the sum $1$. As $C$ is dense, the $x_i$ are an orthonormal basis, and the space has the dimension $d$. The projections on the rays of $C$ span the Hermitian $d\times d$ matrices over the numbers in question, so these have at most the dimension $\dim V=d^2$. This leaves the real and the complex numbers. The states that exclude $x_3,\dots,x_d$ form a sphere of dimension two, which is not part of a circle. So the numbers are complex. Thus $C$ spans $V$, and its closed convex hull $D$ is the set of density matrices. It contains every $v$ with $\lin{1,v}=1$ and $\lin{v,x}\ge0$ for all $x\in D$. By (a) this includes $K$. As $D\subset K$, we have $K=D$.\qed
+
+\paragraph{The same without Paper 5.} Let $W$ be the span of $C$. For $x\in C$ let $P_xv=\lin{x,v}x$, and let $T_x$ be as in the proof of Lemma~\ref{l:no}. So $T_xx=0$, and $T_xy=(1-\lin{x,y})\,y_x$ for $y\ne x$.
+
+(i) \emph{$x+y_x=y+x_y$ for $x\ne y$ in $C$.} For $d=3$ both sides are $1-z$ with the $z$ of Lemma~\ref{l:three}. For $d\ge4$ all four states belong to $K_z$ for some $z\in S$, and as matrices both sides are the projection on the plane of $x$ and $y$.
+
+(ii) \emph{A product.} Let $L_x=\frac12(1+P_x-T_x)$, where $1$ is the identity. By (i), $L_xy=\frac12\bigl(x+y-(1-\lin{x,y})(x+y_x)\bigr)=L_yx$ for $x,y\in C$. So $W$ has a commutative bilinear product with $x\circ y=L_xy$. We have $x\circ x=x$, and $x\circ y=0$ if $x$ and $y$ exclude one another. The sum $1$ of a frame is the unit, since $L_y1=\frac12(1+y-(1-y))=y$. And $\lin{a\circ b,c}=\lin{b,a\circ c}$, since the $L_x$ are symmetric.
+
+(iii) \emph{Every $a\in W$ is $\sum\lambda_ix_i$ with a frame in $C$.} Let $\lin{a,\cdot}$ be greatest on $C$ at $x_1$, and $\lambda_1=\lin{a,x_1}$. For $x_1\ne y\in C$ let $u=y_{x_1}$. By \eqref{e:cl} and (R), $y$ is on the surface of the ball of $x_1$ and $u$, which is contained in $C$. As an affine function on this ball, $\lin{a,\cdot}$ is greatest at $x_1$, so it depends on $\lin{x_1,\cdot}$ alone. Hence $\lin{a,y}=\lambda_1\lin{x_1,y}+(1-\lin{x_1,y})\lin{a,u}=\lin{\lambda_1x_1+T_{x_1}a,y}$ for all $y\in C$, and $a=\lambda_1x_1+T_{x_1}a$. Go on with $T_{x_1}a$ in $K_{x_1}$, a ball or a set of density matrices.
+
+(iv) \emph{If $x$ and $y$ exclude one another, $L_x$ and $L_y$ commute.} We have $P_xP_y=0$, and $P_xT_y=T_yP_x=P_x$. For $c\in C$ the vector $T_xT_yc$ is a multiple of a state in $K_x\cap K_y$, by \eqref{e:cl}, and $\lin{T_xT_yc,g}=\lin{c,g}$ for $g\in K_x\cap K_y$. The same holds for $T_yT_xc$. So the two are equal.
+
+For $a$ as in (iii) we have $a\circ a=\sum\lambda_i^2x_i$. By (iv), $L_a$ and $L_{a\circ a}$ commute, so $W$ is a Euclidean Jordan algebra. By (iii) the square length of an idempotent is an integer, so the members of a frame are primitive, and the rank is $d$. If $b$ is in the span of the ball of $x_i$ and $x_j$ and orthogonal to both, then $P_{x_i}b=T_{x_i}b=0$ and $L_{x_i}b=\frac12b$, and likewise for $x_j$. These $b$ form a space of dimension two. So all Peirce spaces have at least the dimension two, $W$ is simple, and $d^2\ge\dim W\ge d+2\cdot\frac{d(d-1)}2=d^2$. By the classification of Jordan, von Neumann and Wigner \cite{JNW}, $W=V$ is the algebra of the Hermitian matrices of $\C^d$, and $\lin{a,b}=\tr ab$. By (iii), $C$ is the set of all projections of rank one, and $K$ is the set of density matrices as before.
+
+\paragraph{Remarks.} 1. \emph{One frame is not enough.} The words ``any two maximally distant points'' in \cite{AFSZ} suggest that the condition is meant for every frame. If it is asked of a single one, there are other qplexes. Let $K_0$ be the set of density matrices of $\C^3$ and $t\in K_0$ the projection on $(1,1,1)$. Put $g=\frac{11}{20}(1-t)-\frac1{10}t$. Then $\tr g=1$, $\tr g^2=\frac{123}{200}$, $\tr gt=-\frac1{10}$, and $\tr gy\ge\frac7{60}$ for the states $y$ of the three qubits that belong to the coordinate axes $e_1,e_2,e_3$. Let $K_1$ be the set of all $y\in K_0$ with $\tr gy\ge0$. It contains these three balls, and also the nine states of the SIC of the vectors $(0,1,-\zeta)$, $(-\zeta,0,1)$, $(1,-\zeta,0)$ with $\zeta^3=1$. A maximal set with (a) that contains $K_1$ and $g$ is a qplex $K$ \cite[\S III]{AFSZ}. Every $y\in K$ has the form $ak+bg$ with $k\in K_0$ and $a,b\ge0$, and $\tr ge_i=\frac13$. So the $y\in K$ with $\lin{y,e_i}=0$ are the states of the qubit, and every two of $e_1,e_2,e_3$ define a Bloch ball. But $t\notin K$. The projections $z$ on $(1,-1,0)$, on $(1,1,0)$ and $e_3$ are a frame in $K$, and $K_z$ contains a Bloch ball except for a cap around $t$. If (R) held, it would contain $t$.
+
+2. \emph{The dimension $d^2$ is needed.} Let $K^+$ be the set of all pairs $(\rho,s)$ of a density matrix $\rho$ of $\C^d$ and a number $s$ with $|s|\le\sqrt d\,(\det\rho)^{1/d}$, with the scalar product $\tr\rho\rho'+ss'$. It has the properties (a), (b) and (R) in a space of dimension $d^2+1$, because $\tr\rho\rho'\ge d\,(\det\rho\,\det\rho')^{1/d}$, with equality if $\rho\rho'$ is a multiple of $1$, and because $\det\rho=0$ on every $K^+_x$. All its smaller parts are quantum, but for $d\ge3$ it is not.
+
+3. \emph{Other readings.} The Theorem also holds, with small changes in the proof, if ``define'' means the smallest face of $K$ that contains $x_1,\dots,x_m$. An isomorphism keeps the scalar product, as in \cite[Definition~6]{AFSZ}, and the proof uses this.
+
+4. \emph{Other numbers $q$.} In Fuchs's family of rules (\href{https://arxiv.org/abs/1003.5209}{arXiv:1003.5209}, formula~(12)) $V$ has the dimension $d+qd(d-1)/2$, and two states that exclude one another define a ball of dimension $q+1$. For $q\ge1$ the proof is the same. In Lemma~\ref{l:three} the manifolds have the dimensions $3q$ and $2q$, and $V$ has $3+3q$. In Lemma~\ref{l:more} the matrices are real, complex or quaternionic, and for $d=4$ also octonionic. So the recursive condition leaves $q=1$, $2$, $4$ and, for $d=3$ only, $8$, besides the simplex with $q=0$. These are the cases that the chain law leaves.
+
+5. \emph{What is known.} That every face of the cone over $K$ is self-dual in its span is the definition of a perfect cone \cite{Ba}. A theorem of Alfsen and Shultz gives Jordan algebras if, among other things, any two pure states lie on the surface of a ball that is a face \cite{AS}. Araki takes filters that leave pure states pure, and conjectured that this property need not be assumed, see \cite[\S10]{BH}. Condition (R) speaks only of states that exclude one another, and for these sets Lemmas~\ref{l:three} and~\ref{l:more} prove the property. Convex bodies whose faces form a projective space are studied in \cite{LNT}. From projective dimension three on they are sets of density matrices over $\R$, $\C$ or $\HH$ up to a homeomorphism that preserves faces. For planes, the case $d=3$ here, the faces alone leave open whether there are others.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{0pt}
+\bibitem{AFSZ} M.~Appleby, C.~A.~Fuchs, B.~C.~Stacey, H.~Zhu, \emph{Introducing the Qplex: a novel arena for quantum theory}, Eur. Phys. J. D \textbf{71} (2017), 197. \href{https://doi.org/10.1140/epjd/e2017-80024-y}{doi:10.1140/epjd/e2017-80024-y}
+\bibitem{AS} E.~M.~Alfsen, F.~W.~Shultz, \emph{State spaces of Jordan algebras}, Acta Math. \textbf{140} (1978), 155--190. \href{https://doi.org/10.1007/BF02392307}{doi:10.1007/BF02392307}
+\bibitem{Ba} G.~P.~Barker, \emph{Perfect cones}, Linear Algebra Appl. \textbf{22} (1978), 211--221. \href{https://doi.org/10.1016/0024-3795(78)90072-1}{doi:10.1016/0024-3795(78)90072-1}
+\bibitem{BH} H.~Barnum, J.~Hilgert, \emph{Strongly symmetric spectral convex bodies are Jordan algebra state spaces}, 2019. \href{https://arxiv.org/abs/1904.03753}{arXiv:1904.03753}
+\bibitem{JNW} P.~Jordan, J.~von Neumann, E.~Wigner, \emph{On an algebraic generalization of the quantum mechanical formalism}, Ann. of Math. \textbf{35} (1934), 29--64. \href{https://doi.org/10.2307/1968117}{doi:10.2307/1968117}
+\bibitem{LNT} D.~Labardini-Fragoso, M.~Neumann-Coto, M.~Takane, \emph{Cones and convex bodies with modular face lattices}, Proc. Amer. Math. Soc. \textbf{140} (2012), 4337--4350. \href{https://doi.org/10.1090/S0002-9939-2012-11278-X}{doi:10.1090/S0002-9939-2012-11278-X}
+\bibitem{K} Paper 5 of \href{https://ajhewitt.github.io/chain-law/}{\emph{The chain law}}: \emph{Quantum kinematics from sequences of answers}, version 1.0, 2026. \href{https://doi.org/10.5281/zenodo.25580797}{doi:10.5281/zenodo.25580797}
+\end{thebibliography}
+\end{document}

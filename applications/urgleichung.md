@@ -4,7 +4,17 @@
 
 In QBism, the Born rule compares two experiments. In one you put a question to a system at once. In the other you make a certain measurement beforehand. The rule, called the *Urgleichung*, says how your expectations for the two should fit together. In 2010 Christopher Fuchs placed it in [a family of rules](https://arxiv.org/abs/1003.5209) with a whole number *q*. Ordinary probability has *q* = 0, and quantum theory has *q* = 2. What does *q* count, and when is it 2?
 
-**In short.** It counts the independent directions in which two ways can interfere. With three or more exclusive states, the [chain law](../README.md#when-asking-makes-no-difference) and a question for every state leave only 1, 2, 4 and 8. And *q* is 2 exactly when the order of two questions in a round trip can matter, but the order of two round trips cannot.
+**In short.** It counts the independent directions in which two ways can interfere. With three or more exclusive states, the [chain law](../README.md#when-asking-makes-no-difference) and a question for every state leave only 1, 2, 4 and 8. And *q* is 2 exactly when the order of two questions in a round trip can matter, but the order of two round trips cannot. A system that obeys the Urgleichung is quantum if all its smaller parts are.
+
+## When the parts are quantum
+
+A *qplex* is a set of states that fits the Urgleichung and cannot be made larger. The states of quantum theory form one of many. In 2017 [Appleby, Fuchs, Stacey and Zhu](https://doi.org/10.1140/epjd/e2017-80024-y) asked what follows if any *d* − 1 of *d* exclusive states define a smaller qplex, and so on down to two, which define a qubit. They saw no way to meet this condition other than quantum theory. There is none, as long as it is asked of every set of *d* exclusive states. The condition gives the chain law, and the chain law does the rest.
+
+1. **What a no leaves.** A qplex does not say what becomes of a state *y* after a no to *x*. But project *y* on the states that exclude *x*. They form a smaller qplex, and so the projection is again one of them, up to a factor. It is the only state that a no can leave if the chain law is to hold.
+2. **A question for every state.** For this a no has to leave pure states pure. It does if any two of them are excluded by a common third. For three ways this is a matter of topology, and it uses that the states span 3² = 9 dimensions, as the Urgleichung says. From four ways on it follows step by step.
+3. **Quantum theory.** Now Theorem 2 of [Paper 5](../README.md#five-papers) leaves real and complex numbers, quaternions and octonions. The surface of a qubit’s ball has two dimensions, and these belong to the complex numbers.
+
+The *d*² dimensions are needed. With one more there is a set of states all of whose smaller parts are quantum, while the whole is not. [The proof](recursive-condition.pdf) has four pages, with this example and with another way to the end that does not need Paper 5.
 
 ## The rule
 
@@ -79,7 +89,7 @@ With free constants in the rule, the same count gives those of the family. That 
 
 ## Where the rule comes from
 
-The Urgleichung is the subject of [Fuchs and Schack 2013](https://doi.org/10.1103/RevModPhys.85.1693), and the family is formula (12) of [Fuchs 2010](https://arxiv.org/abs/1003.5209). Fuchs and Schack get *q* = 2 from an assumption about any two exclusive states of any system: written as vectors, their probabilities form an angle of 60 degrees. In later work it follows from [other assumptions about the states](https://arxiv.org/abs/1907.02432) or from [the number of outcomes](https://doi.org/10.1103/PhysRevA.104.022207). [Appleby, Fuchs, Stacey and Zhu 2017](https://doi.org/10.1140/epjd/e2017-80024-y) get from the Urgleichung to quantum theory with a symmetry group, and ask for a more basic way. They also consider the condition that any *d* − 1 of *d* exclusive states define a smaller system of the same kind. The chain law and a question for every state give this condition.
+The Urgleichung is the subject of [Fuchs and Schack 2013](https://doi.org/10.1103/RevModPhys.85.1693), and the family is formula (12) of [Fuchs 2010](https://arxiv.org/abs/1003.5209). Fuchs and Schack get *q* = 2 from an assumption about any two exclusive states of any system: written as vectors, their probabilities form an angle of 60 degrees. In later work it follows from [other assumptions about the states](https://arxiv.org/abs/1907.02432) or from [the number of outcomes](https://doi.org/10.1103/PhysRevA.104.022207). [Appleby, Fuchs, Stacey and Zhu 2017](https://doi.org/10.1140/epjd/e2017-80024-y) get from the Urgleichung to quantum theory with a symmetry group, and ask for a more basic way. The condition on the smaller parts is theirs as well. The chain law and a question for every state give it back, so the two say the same.
 
 The nine states are [Example 5 of Słomczyński and Szymusiak 2020](https://doi.org/10.22331/q-2020-09-30-338). What becomes of the rule over the real numbers is studied by [Fuchs, Olshanii and Weiss 2022](https://arxiv.org/abs/2206.15343) and [Weiss 2026](https://arxiv.org/abs/2609.03333).
 
