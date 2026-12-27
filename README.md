@@ -106,7 +106,7 @@ The two assumptions hold if and only if the answers follow quantum theory on a c
 - *You know quantum mechanics from a course:* begin with the introduction and the conclusion of Paper 5, then read the introduction of Paper 4.
 - *You want to see it at work:* go through a [worked example](examples/README.md).
 - *You like geometry:* begin with Paper 2, then read Papers 1 and 3.
-- *You come from QBism:* read [what *q* counts, and why it is 2](applications/urgleichung.md).
+- *You come from QBism:* read [what *q* counts, and when it is 2](applications/urgleichung.md).
 - *You want to know exactly what goes in and what comes out:* the folder [`lean`](lean/README.md) states the premises and the results of the whole project in the language of the proof checker Lean, which has checked every proof.
 - *You want to check a formula or an example:* every repository has a folder `anc` with scripts for this.
 

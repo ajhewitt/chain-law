@@ -1,8 +1,8 @@
-# What is q, and why is it 2?
+# What does q count, and when is it 2?
 
 *An application: the chain law and the Born rule in QBism*
 
-In QBism, the view of quantum theory that Christopher Fuchs, Rüdiger Schack and others have worked out, the Born rule compares two experiments. In one you put a question to a system at once. In the other you make a certain measurement beforehand. The rule, called the *Urgleichung*, says how your expectations for the two should fit together. In 2010 Fuchs placed it in [a family of rules](https://arxiv.org/abs/1003.5209) with a whole number *q*. Ordinary probability has *q* = 0, and quantum theory has *q* = 2. What does *q* count, and why is it 2?
+In QBism, the Born rule compares two experiments. In one you put a question to a system at once. In the other you make a certain measurement beforehand. The rule, called the *Urgleichung*, says how your expectations for the two should fit together. In 2010 Christopher Fuchs placed it in [a family of rules](https://arxiv.org/abs/1003.5209) with a whole number *q*. Ordinary probability has *q* = 0, and quantum theory has *q* = 2. What does *q* count, and when is it 2?
 
 **In short.** It counts the independent directions in which two ways can interfere. With three or more exclusive states, the [chain law](../README.md#when-asking-makes-no-difference) and a question for every state leave only 1, 2, 4 and 8. And *q* is 2 exactly when the order of two questions in a round trip can matter, but the order of two round trips cannot.
 
