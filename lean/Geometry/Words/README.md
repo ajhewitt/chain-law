@@ -6,3 +6,4 @@ The premises are in [`Premises.lean`](../Premises.lean). These definitions are f
 |---|---|
 | [`Moufang`](Moufang.lean) | Elations and translation lines |
 | [`Jordan`](Jordan.lean) | Euclidean Jordan algebras |
+| [`Algebras`](Algebras.lean) | The algebras of the list, the tests of a model, complementary filters, and cones |

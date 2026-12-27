@@ -14,6 +14,12 @@ import Geometry.Proofs.Spaces.ProductFormula
 import Geometry.Proofs.Spaces.RenormDual
 import Geometry.Proofs.Spaces.StandardModel
 import Geometry.Proofs.Spaces.TypesMore
+import Geometry.Proofs.States.Complementary
+import Geometry.Proofs.States.Cones
+import Geometry.Proofs.States.Occur
+import Geometry.Proofs.States.Parts
+import Geometry.Proofs.States.Pillow
+import Geometry.Proofs.States.TwoStates
 
 /-!
 # Geometry: the proofs
@@ -796,6 +802,65 @@ theorem vanishing_occurs_proved : vanishing_occurs := by
 
 end Grades
 
+/-! ### A test for every pure state -/
+
+section States
+
+open scoped RightActions Quaternion InnerProductSpace
+
+open ChainLaw ChainLaw.StateSpace
+
+theorem purity_proved : purity.{w} := fun _ hS _ hx _ hy ne => Tests.purity hS hx hy ne
+
+theorem jordan_algebra_proved : jordan_algebra.{w} := fun _ hS => Tests.exists_algebra hS
+
+theorem postulate_from_tests_proved : postulate_from_tests.{w} := by
+  intro W _ _ _ M T hS
+  obtain ⟨V, _, _, _, J, φ, A, -, -, link⟩ := Tests.exists_postulate hS
+  exact ⟨J.Idem, inferInstance, inferInstance, _, A, fun x hx => (link x hx).imp fun p h => h.2⟩
+
+theorem algebras_proved : algebras.{w} := fun _ hS hw h3 => Tests.algebras hS hw h3
+
+theorem algebras_occur_proved : algebras_occur :=
+  ⟨fun _ hn => ⟨matrices_have_tests ℝ hn, matrices_have_tests ℂ hn, matrices_have_tests ℍ hn⟩, octonions_have_tests⟩
+
+theorem symmetric_or_pure_proved : symmetric_or_pure.{w} := fun T =>
+  ⟨fun h => Tests.symmetric_iff_pure h, fun hS hw h3 => Tests.noTwo_of_three hS hw h3⟩
+
+theorem filters_compose_proved : filters_compose.{u, w} := by
+  intro W _ _ M L _ _ O A a φ hop he F1
+  refine ⟨fun b hb => A.compose hb hop he F1, fun P1 => ⟨fun x h => ?_, A.second hop he F1 P1, A.ideal hop he F1 P1⟩⟩
+  obtain ⟨r, -, β, hβ, e⟩ := P1 _ (A.st_pure x)
+  obtain ⟨y, hy, rfl, rfl, -, -⟩ := A.foot_of_pure h hop he F1 hβ e
+  exact ⟨y, hy, e⟩
+
+theorem only_itself_proved : only_itself.{w} := fun T _ hx _ hy h => T.only hx hy h
+
+theorem complementary_filters_proved : complementary_filters.{w} := tests_iff_filters
+
+theorem postulate_has_tests_proved : postulate_has_tests.{u, w} := fun A => ⟨A.tests, A.tests_link, A.tests_pure_left⟩
+
+theorem two_states_proved : two_states.{w} := fun _ hS h2 h3 => Tests.ball hS h2 h3
+
+theorem jordan_has_tests_proved : jordan_has_tests.{v} := by
+  intro V _ _ _ J
+  refine ⟨J.spectral.W, inferInstance, inferInstance, J.spectral.states, J.spectral.vec, J.tests, J.tests_symmetric,
+    fun w => EuclideanJordan.Idem.pos_iff J, fun w => J.spectral.e_apply w, J.tests_pure, fun x hx w => J.tests_formulas hx w⟩
+
+theorem every_body_proved : every_body.{v} := fun B => ⟨B.Space, _, _, B.states, B.vec, fun _ => Iff.rfl, fun _ => rfl⟩
+
+theorem cones_proved : cones.{v} := by
+  intro V _ _ _ C one h1 h2 h3 h4 h5 h6
+  have D : ConeFrames.Data C one := ⟨h1, h2, h3, h4, h5, h6⟩
+  exact ⟨D.stateCone.jordan, rfl, D.stateCone.mem_iff_square⟩
+
+theorem symmetry_needed_proved : symmetry_needed :=
+  ⟨Pillow.body.Space, _, _, Pillow.body.states, by
+    show Module.finrank ℝ ((Fin 3 → ℝ) × ℝ) = 4
+    simp [Module.finrank_prod], Pillow.exists_tests, Pillow.not_pure⟩
+
+end States
+
 end Geometry
 
 /-! ### The axioms on which the proofs rest -/
@@ -927,3 +992,18 @@ end Geometry
 #print axioms Geometry.products_proved
 #print axioms Geometry.maximum_occurs_proved
 #print axioms Geometry.vanishing_occurs_proved
+#print axioms Geometry.purity_proved
+#print axioms Geometry.jordan_algebra_proved
+#print axioms Geometry.postulate_from_tests_proved
+#print axioms Geometry.algebras_proved
+#print axioms Geometry.algebras_occur_proved
+#print axioms Geometry.symmetric_or_pure_proved
+#print axioms Geometry.filters_compose_proved
+#print axioms Geometry.only_itself_proved
+#print axioms Geometry.complementary_filters_proved
+#print axioms Geometry.postulate_has_tests_proved
+#print axioms Geometry.two_states_proved
+#print axioms Geometry.jordan_has_tests_proved
+#print axioms Geometry.every_body_proved
+#print axioms Geometry.symmetry_needed_proved
+#print axioms Geometry.cones_proved

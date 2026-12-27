@@ -1,6 +1,6 @@
 # The boundary of the project
 
-This folder says exactly what the project assumes and what it proves, apart from Paper 0, which is not part of it. It is written in [Lean](https://lean-lang.org), a language for mathematics in which a computer checks every step of every proof. It is a statement of its own. The [papers](../README.md#six-papers) explain the results in words; here you find what goes in, what comes out, and where it ends.
+This folder says exactly what the project assumes and what it proves. It is written in [Lean](https://lean-lang.org), a language for mathematics in which a computer checks every step of every proof. It is a statement of its own. The [papers](../README.md#six-papers) explain the results in words; here you find what goes in, what comes out, and where it ends.
 
 There are three systems. Each has its own premises and its own results, and none uses another.
 
@@ -8,9 +8,9 @@ There are three systems. Each has its own premises and its own results, and none
 |---|---|---|
 | **[Answers](Answers)** | Questions are put one after the other, and every sequence of answers has a probability. Two premises: what a state settles makes no difference to it; and the order of two noes in a round trip can matter, but that of two round trips cannot. | A complex Hilbert space of dimension at least three, the Born rule, and Lüders' change of state. |
 | **[Rankings](Rankings)** | Some states exclude each other, and of two sequences of states one can be the more plausible. Six rules for this ranking and three conditions on the states, but no number. | The states are the rays of a space over the real numbers, the complex numbers or the quaternions, and the ranking is that of the Born rule. |
-| **[Geometry](Geometry)** | A plane or a space with right angles, and numbers on it that obey the chain law. | With a rule for sums, only the classical planes and spaces, with the Born weight. Without it, three cases. |
+| **[Geometry](Geometry)** | A plane or a space with right angles, and numbers on it that obey the chain law. Or, in their place, states that can be mixed: every pure state has a test, and the probabilities are symmetric. | With a rule for sums, only the classical planes and spaces, with the Born weight. Without it, three cases. From the states the chain law itself comes out, and with three exclusive states and no separate parts only the density matrices over `ℝ`, `ℂ` and `ℍ` and the states of `H₃(𝕆)` are left. |
 
-In each system the main result holds in both directions: what comes out also gives back what went in. And one idea goes into all three systems, the [**chain law**](../README.md#when-asking-makes-no-difference): if the end of a sequence settles the answer to a question, it makes no difference whether this question is put before.
+In each system the main result holds in both directions: what comes out also gives back what went in. And one idea goes into all three systems, the [**chain law**](../README.md#when-asking-makes-no-difference): if the end of a sequence settles the answer to a question, it makes no difference whether this question is put before. In Geometry it can also be a result, if one begins with states.
 
 In every system the file `Premises.lean` holds what goes in, and `Results.lean` what comes out. Both can be read without reading a proof. `Limits.lean` shows why the premises are there and where the results end, `Further.lean` has more results, and `Proofs.lean` has a proof for each. The file [`Boundary.lean`](Boundary.lean) puts the main results together, as one theorem:
 
@@ -18,7 +18,8 @@ In every system the file `Premises.lean` holds what goes in, and `Results.lean` 
 theorem boundary :
     (Answers.hilbert_space.{u} ∧ Answers.unique.{u}) ∧
     (Rankings.born_ranking.{v} ∧ Rankings.hilbert_space.{u}) ∧
-    (Geometry.planes.{u} ∧ Geometry.spaces.{u, v} ∧ Geometry.three_cases.{u} ∧ Geometry.postulate.{u, w})
+    (Geometry.planes.{u} ∧ Geometry.spaces.{u, v} ∧ Geometry.three_cases.{u} ∧ Geometry.postulate.{u, w} ∧
+      Geometry.postulate_from_tests.{w} ∧ Geometry.algebras.{w})
 ```
 
 Every folder has a page like this one, with a line for each of its files. The pages of [Answers](Answers), [Rankings](Rankings) and [Geometry](Geometry) also list the results, and say for each of them in which file its proof comes together.
@@ -218,6 +219,28 @@ theorem transition_written_out (p : Point L → L → ℝ) : O.IsTransition p �
       ∀ y : Point L, y.1 = (x.1 ⊔ O.perp P) ⊓ P → p x Q = p x P * p y Q
 ```
 
+**Or states, in the place of a geometry.** The states can be mixed: they are the points of a compact convex set of finite dimension, which can be any such set (`every_body`), and the pure states are its extreme points. In Lean the states are the elements of a cone `M.cone` with the intensity `M.e` equal to one. Every pure state `x` has a test, the least of all tests that `x` is sure to pass. And the no of this test leaves alone every state that is sure to give it.
+
+```lean
+structure Tests (M : StateSpace W) where
+  test : W → (W →L[ℝ] ℝ)
+  no : W → (W →ₗ[ℝ] W)
+  effect : ∀ x ∈ M.pure, test x ∈ M.effects
+  sure : ∀ x ∈ M.pure, test x x = 1
+  least : ∀ x ∈ M.pure, ∀ f ∈ M.effects, f x = 1 → ∀ w ∈ M.cone, test x w ≤ f w
+  maps : ∀ x ∈ M.pure, ∀ w ∈ M.cone, no x w ∈ M.cone
+  weight : ∀ x ∈ M.pure, ∀ w ∈ M.cone, M.e (no x w) = M.e w - test x w
+  alone : ∀ x ∈ M.pure, ∀ y ∈ M.states, test x y = 0 → no x y = y
+```
+
+The probabilities are symmetric: `y` passes the test for `x` as often as `x` passes the test for `y`.
+
+```lean
+def Symmetric : Prop := ∀ x ∈ M.pure, ∀ y ∈ M.pure, T.test x y = T.test y x
+```
+
+Such tests are the same as complementary filters in the sense of Alfsen and Shultz for the pure states (`complementary_filters`). Nothing is said here of a geometry, of the chain law, or of what a no leaves of a pure state.
+
 ### Results
 
 **A plane with a rule for sums is classical.** It carries a transition probability if and only if it is a part of the real, complex, quaternionic or octonion plane, and the numbers are the ones of that plane.
@@ -239,11 +262,23 @@ def spaces : Prop := ∀ {D : Type u} {V : Type v} [DivisionRing D] [StarRing D]
 
 **Without a rule for sums there are three cases** (`three_cases`). The larger of two numbers takes the place of their sum. Or a power of the numbers is a transition probability. Or on every line through a point there are two orthogonal points that both get numbers as small as you like. In greater heights one of the three holds for all lines at once (`three_cases_high`).
 
-**The premises can be results themselves.** From the axioms of Cassinelli and Lahti for states and tests, with von Neumann's projection postulate, the chain law comes out (`postulate`). And from tests alone, with a family of weights, the geometry comes out (`test_spaces`).
+**From the states the chain law comes out, and then a list.** What a no leaves of a pure state is pure (`purity`). The states are those of a Euclidean Jordan algebra (`jordan_algebra`). Von Neumann's projection postulate comes out, with a lattice of propositions (`postulate_from_tests`), and the chain law follows from the postulate (`postulate`). Now let three pure states exclude one another (`Three`), and let there be no separate parts (`Whole`), so that for any two pure states there is one that excludes neither of them. Then only these algebras are left:
+
+```lean
+def algebras : Prop := ∀ {W : Type w} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+    {M : StateSpace W} (T : M.Tests), T.Symmetric → T.Whole → T.Three →
+  ∃ n : ℕ, 3 ≤ n ∧ ((∃ Θ : W ≃ₗ[ℝ] HermMat ℝ (Fin n), T.IsMatrices Θ) ∨
+    (∃ Θ : W ≃ₗ[ℝ] HermMat ℂ (Fin n), T.IsMatrices Θ) ∨ (∃ Θ : W ≃ₗ[ℝ] HermMat ℍ (Fin n), T.IsMatrices Θ) ∨
+    n = 3 ∧ ∃ Θ : W ≃ₗ[ℝ] HO, T.IsOctonions Θ)
+```
+
+`T.IsMatrices Θ` says that the states are the density matrices, that the test for `x` is `ρ ↦ Re tr(ρ x)`, and that its no leaves `(1 - x) ρ (1 - x)`; `T.IsOctonions Θ` says the same in the words of `H₃(𝕆)`. All of them occur (`algebras_occur`). With only two exclusive states the states are the points of a ball (`two_states`). And if no part has only two exclusive states, the symmetry of the probabilities and the purity say the same (`symmetric_or_pure`).
+
+**Two more ways in.** The projection postulate can be a premise itself: from the axioms of Cassinelli and Lahti for states and tests, in any dimension, the chain law comes out (`postulate`). And from tests alone, with a family of weights, the geometry comes out (`test_spaces`).
 
 ### Limits
 
-[`Limits.lean`](Geometry/Limits.lean) says that in dimension two the chain law follows from the rest (`dimension_two`), that in dimension three neither the rule for sums nor the chain law follows from the other (`sums_and_chain_law`), and that some geometries carry no such numbers (`no_numbers`). Each of the three cases occurs, and in the third the plane need not be classical (`not_classical`).
+[`Limits.lean`](Geometry/Limits.lean) says that in dimension two the chain law follows from the rest (`dimension_two`), that in dimension three neither the rule for sums nor the chain law follows from the other (`sums_and_chain_law`), and that some geometries carry no such numbers (`no_numbers`). Each of the three cases occurs, and in the third the plane need not be classical (`not_classical`). If every pure state has a test but the probabilities are not symmetric, a no can leave a mixture of a pure state (`symmetry_needed`).
 
 ## How to check it
 
@@ -254,7 +289,7 @@ lake exe cache get
 lake build
 ```
 
-The command `lake exe cache get` fetches [Mathlib](https://github.com/leanprover-community/mathlib4), the library of the mathematics that Lean knows already. Then `lake build` checks everything, in about a quarter of an hour on a small machine with two processors. To check one system alone, name it: `lake build Answers` takes about five minutes.
+The command `lake exe cache get` fetches [Mathlib](https://github.com/leanprover-community/mathlib4), the library of the mathematics that Lean knows already. Then `lake build` checks everything, in less than half an hour on a small machine with two processors. To check one system alone, name it: `lake build Answers` takes about five minutes.
 
 Lean prints on what each result rests, and at the end on what the whole rests:
 
@@ -272,7 +307,7 @@ These are the three axioms of Lean's own logic, and all of Mathlib uses them. No
 
 ## Where to read more
 
-The papers have the same mathematics in words, and say what it means. *Quantum kinematics from sequences of answers* is about **Answers**, and *The Born rule without probabilities* about **Rankings**. Three papers are about **Geometry**: *Transition probabilities with the chain law fix the scalars of a Hermitian space*, *Transition probabilities on orthocomplemented projective planes* and *A trichotomy for the chain law on orthocomplemented projective planes*. They overlap, and here they are one system.
+The papers have the same mathematics in words, and say what it means. *Quantum kinematics from sequences of answers* is about **Answers**, and *The Born rule without probabilities* about **Rankings**. Four papers are about **Geometry**: *Filters leave pure states pure*, *Transition probabilities with the chain law fix the scalars of a Hermitian space*, *Transition probabilities on orthocomplemented projective planes* and *A trichotomy for the chain law on orthocomplemented projective planes*. They overlap, and here they are one system. What *Filters leave pure states pure* says on infinite dimension is not in this folder.
 
 ## The folders
 

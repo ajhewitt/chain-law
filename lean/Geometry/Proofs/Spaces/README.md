@@ -14,6 +14,7 @@ Numbers on spaces, gauges, and models with the projection postulate. Each file u
 | [`ModelLattice`](ModelLattice.lean) | The projection postulate: additivity, projections, and the composition of filters |
 | [`ModelPlane`](ModelPlane.lean) | The projection postulate: the faces of planes are smooth |
 | [`ModelEffects`](ModelEffects.lean) | What holds without the compactness of the faces |
+| [`Compose`](Compose.lean) | What a filter needs for the chain law |
 | [`ModelFree`](ModelFree.lean) | The projection postulate implies the chain law |
 | [`ClosedLattice`](ClosedLattice.lean) | The lattice of orthoclosed subspaces |
 | [`HermMatrix`](HermMatrix.lean) | Hermitian matrices over `ℝ`, `ℂ` and `ℍ` |

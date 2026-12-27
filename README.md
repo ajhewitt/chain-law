@@ -115,7 +115,7 @@ The two assumptions hold if and only if the answers follow quantum theory on a c
 - *You like geometry:* begin with Paper 2, then read Papers 1 and 3.
 - *You think of states as the points of a convex set:* begin with Paper 0.
 - *You come from QBism:* read [what *q* counts, and when it is 2](applications/urgleichung.md).
-- *You want to know exactly what goes in and what comes out:* the folder [`lean`](lean/README.md) states the premises and the results of the whole project, apart from Paper 0, in the language of the proof checker Lean, which has checked every proof.
+- *You want to know exactly what goes in and what comes out:* the folder [`lean`](lean/README.md) states the premises and the results of the whole project in the language of the proof checker Lean, which has checked every proof. Of Paper 0 it has the main results in finite dimension.
 - *You want to check a formula or an example:* every repository has a folder `anc` with scripts for this.
 
 ## Citing and licence

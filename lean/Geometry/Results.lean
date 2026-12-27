@@ -7,6 +7,8 @@ import Geometry.Proofs.Spaces.Diag
 import Geometry.Proofs.Spaces.Extras
 import Geometry.Proofs.Spaces.InfiniteStates
 import Geometry.Proofs.Spaces.StandardStates
+import Geometry.Words.Algebras
+import Geometry.Words.Jordan
 
 /-!
 # Geometry: the results
@@ -17,8 +19,11 @@ import Geometry.Proofs.Spaces.StandardStates
 * **Without the rule for sums** there are exactly three cases (`three_cases`): the maximum takes the place of the sum,
   or a power of the numbers is a transition probability, or on every line there are orthogonal points that both have
   numbers as small as you like.
-* **The premises as results.**  The chain law comes out of von Neumann's projection postulate (`postulate`), and the
-  geometry comes out of tests alone (`test_spaces`).
+* **The premises as results.**  If every pure state has a test, with symmetric probabilities, then what a no leaves of a
+  pure state is pure (`purity`), the states are those of a Euclidean Jordan algebra (`jordan_algebra`), and von
+  Neumann's projection postulate comes out (`postulate_from_tests`).  The chain law comes out of the postulate
+  (`postulate`).  With three exclusive states and no separate parts there is a list of these algebras (`algebras`).
+  And the geometry comes out of tests alone (`test_spaces`).
 
 This file holds statements: `Geometry/Proofs.lean` has a proof for each, and prints the axioms on which it
 rests.  More results are in `Geometry/Further.lean`, and `Geometry/Limits.lean` shows where these end.
@@ -315,6 +320,67 @@ def at_most_one : Prop := ∀ {D : Type u} {V : Type v} [DivisionRing D] [StarRi
   ((∀ x P, p x P ≤ 1) ↔ ∀ u w, H.form u w = 0 → N u ≤ N (u + w)) ∧
   ((∀ x P, p x P ≤ 1) → ∀ u w, H.form u w = 0 → u ≠ 0 → N (u + w) * c ((H.q (u + w))⁻¹ * H.q u) ≤ N u ∧
     c (H.q u) ≤ c (H.q (u + w)))
+
+/-! ### A test for every pure state: the purity comes out -/
+
+section
+open StateSpace
+
+/-- **What a no leaves of a pure state is pure.**  Let the state space have finite dimension, and let every pure state
+    have a least test that it is sure to pass, with a no that leaves alone every state that is sure to give it
+    (`StateSpace.Tests`).  If the probabilities are symmetric, then the no to `x` takes every other pure state to a
+    positive multiple of a pure state. -/
+def purity : Prop := ∀ {W : Type w} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+    {M : StateSpace W} (T : M.Tests), T.Symmetric →
+  ∀ x ∈ M.pure, ∀ y ∈ M.pure, x ≠ y → ∃ r : ℝ, 0 < r ∧ ∃ z ∈ M.pure, T.no x y = r • z
+
+/-- **The states are those of a Euclidean Jordan algebra.**  The cone is the set of its squares, the intensity is its
+    trace, and the probabilities are its inner product.  The product with a pure state `x` comes from the test for `x`:
+    `x ∘ v` is half of `v`, with what the yes to `x` leaves of `v` and without what the no leaves. -/
+def jordan_algebra : Prop := ∀ {W : Type w} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+    {M : StateSpace W} (T : M.Tests), T.Symmetric →
+  ∃ (V : Type w) (_ : NormedAddCommGroup V) (_ : InnerProductSpace ℝ V) (_ : FiniteDimensional ℝ V)
+    (J : EuclideanJordan V) (φ : W ≃ₗ[ℝ] V),
+    (∀ v, v ∈ M.cone ↔ ∃ a, φ v = J.mul a a) ∧ (∀ v, M.e v = ⟪φ v, J.one⟫_ℝ) ∧
+    ∀ x ∈ M.pure, ∀ v, T.test x v = ⟪φ x, φ v⟫_ℝ ∧
+      J.mul (φ x) (φ v) = (1 / 2 : ℝ) • φ (v + T.test x v • x - T.no x v)
+
+/-- **The projection postulate comes out**, with its lattice and with the purity.  The test for a pure state is the
+    proposition of an atom, and what its no leaves is the filter of the complement (`PostulateOn.Gives`).  So `postulate`
+    applies, and the chain law holds. -/
+def postulate_from_tests : Prop := ∀ {W : Type w} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+    {M : StateSpace W} (T : M.Tests), T.Symmetric →
+  ∃ (L : Type w) (_ : Lattice L) (_ : BoundedOrder L) (O : Ortho L) (A : Postulate M O), A.Gives T
+
+/-- **The list of the algebras.**  Let there be three pure states that exclude one another (`Tests.Three`), and for any
+    two pure states a pure state that excludes neither of them (`Tests.Whole`).  Then the states are the density
+    matrices of a size `n ≥ 3` over `ℝ`, `ℂ` or `ℍ`, or they are the states of `H₃(𝕆)`. -/
+def algebras : Prop := ∀ {W : Type w} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+    {M : StateSpace W} (T : M.Tests), T.Symmetric → T.Whole → T.Three →
+  ∃ n : ℕ, 3 ≤ n ∧ ((∃ Θ : W ≃ₗ[ℝ] HermMat ℝ (Fin n), T.IsMatrices Θ) ∨
+    (∃ Θ : W ≃ₗ[ℝ] HermMat ℂ (Fin n), T.IsMatrices Θ) ∨ (∃ Θ : W ≃ₗ[ℝ] HermMat ℍ (Fin n), T.IsMatrices Θ) ∨
+    n = 3 ∧ ∃ Θ : W ≃ₗ[ℝ] HO, T.IsOctonions Θ)
+
+/-- **All of them occur.**  For every size `n ≥ 3` the density matrices over `ℝ`, `ℂ` and `ℍ` have such tests, and so have
+    the states of `H₃(𝕆)`. -/
+def algebras_occur : Prop :=
+  (∀ n : ℕ, 3 ≤ n →
+    (∃ T : (stdStates ℝ (Fin n)).Tests, T.Symmetric ∧ T.Whole ∧ T.Three ∧ T.IsMatrices (matL (K := ℝ) (ι := Fin n))) ∧
+    (∃ T : (stdStates ℂ (Fin n)).Tests, T.Symmetric ∧ T.Whole ∧ T.Three ∧ T.IsMatrices (matL (K := ℂ) (ι := Fin n))) ∧
+    ∃ T : (stdStates ℍ (Fin n)).Tests, T.Symmetric ∧ T.Whole ∧ T.Three ∧ T.IsMatrices (matL (K := ℍ) (ι := Fin n))) ∧
+  ∃ (W : Type) (_ : NormedAddCommGroup W) (_ : NormedSpace ℝ W) (_ : FiniteDimensional ℝ W) (M : StateSpace W)
+    (T : M.Tests), T.Symmetric ∧ T.Whole ∧ T.Three ∧ ∃ Θ : W ≃ₗ[ℝ] HO, T.IsOctonions Θ
+
+/-- **The symmetry and the purity say the same, if no part has two exclusive states only** (`Tests.NoTwo`): the
+    probabilities are symmetric if and only if every no leaves of every pure state a multiple of a pure state.  Nothing
+    but the tests for the pure states is needed for this, no filter for a larger face and no lattice.  With three
+    exclusive states and no separate parts the condition holds. -/
+def symmetric_or_pure : Prop := ∀ {W : Type w} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+    {M : StateSpace W} (T : M.Tests),
+  (T.NoTwo → (T.Symmetric ↔ ∀ x ∈ M.pure, ∀ y ∈ M.pure, ∃ r : ℝ, ∃ z ∈ M.pure, T.no x y = r • z)) ∧
+  (T.Symmetric → T.Whole → T.Three → T.NoTwo)
+
+end
 
 /-! ### States and tests: the chain law comes out -/
 

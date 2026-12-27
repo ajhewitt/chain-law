@@ -1,6 +1,6 @@
 # Geometry
 
-A plane or a space with right angles, and numbers on it that obey the chain law. With a rule for sums only the classical planes and spaces are left, and without it there are three cases.
+A plane or a space with right angles, and numbers on it that obey the chain law. With a rule for sums only the classical planes and spaces are left, and without it there are three cases. The chain law itself comes out if the states can be mixed, every pure state has a test, and the probabilities are symmetric.
 
 | File | What it holds |
 |---|---|
@@ -57,6 +57,15 @@ The folder [`Words`](Words) holds more definitions, and [`Proofs`](Proofs) the w
 - `map_has_size`: Every map with the chain law comes from a size. Proof: [`Shared/Space/Weights`](../Shared/Space/Weights.lean)
 - `at_most_one`: Numbers up to one. Proof: [`Shared/Space/Weights`](../Shared/Space/Weights.lean)
 
+**A test for every pure state: the purity comes out**
+
+- `purity`: What a no leaves of a pure state is pure. Proof: [`States/Purity`](Proofs/States/Purity.lean), [`States/Algebra`](Proofs/States/Algebra.lean)
+- `jordan_algebra`: The states are those of a Euclidean Jordan algebra. Proof: [`States/Jordan`](Proofs/States/Jordan.lean), [`States/Algebra`](Proofs/States/Algebra.lean)
+- `postulate_from_tests`: The projection postulate comes out. Proof: [`States/ToPostulate`](Proofs/States/ToPostulate.lean)
+- `algebras`: The list of the algebras. Proof: [`States/Algebras`](Proofs/States/Algebras.lean)
+- `algebras_occur`: All of them occur. Proof: [`States/Occur`](Proofs/States/Occur.lean)
+- `symmetric_or_pure`: The symmetry and the purity say the same, if no part has two exclusive states only. Proof: [`States/Parts`](Proofs/States/Parts.lean)
+
 **States and tests: the chain law comes out**
 
 - `postulate`: The postulate gives the chain law. Proof: [`Spaces/ModelFree`](Proofs/Spaces/ModelFree.lean)
@@ -103,6 +112,10 @@ The folder [`Words`](Words) holds more definitions, and [`Proofs`](Proofs) the w
 - `vanishing_occurs`: Case (V) on a classical plane. Proof: [`Grades/VanishingExample`](Proofs/Grades/VanishingExample.lean)
 - `not_classical`: Case (V) on a plane that is not classical. Proof: [`Grades/SharpMain`](Proofs/Grades/SharpMain.lean)
 - `products`: Products. Proof: [`Grades/Support`](Proofs/Grades/Support.lean)
+
+**A test for every pure state**
+
+- `symmetry_needed`: The symmetry is needed. Proof: [`States/Pillow`](Proofs/States/Pillow.lean)
 
 **Conditions**
 
@@ -186,16 +199,27 @@ The folder [`Words`](Words) holds more definitions, and [`Proofs`](Proofs) the w
 - `postulate_infinite_H`: Infinite dimension with (H). Proof: [`Spaces/InfiniteStates`](Proofs/Spaces/InfiniteStates.lean)
 - `fewer_effects`: Fewer effects. Proof: [`Spaces/ModelChain`](Proofs/Spaces/ModelChain.lean)
 - `fewer_effects_free`: Fewer effects, without (H). Proof: [`Spaces/ModelFree`](Proofs/Spaces/ModelFree.lean)
+- `filters_compose`: What a filter needs for the chain law. Proof: [`Spaces/Compose`](Proofs/Spaces/Compose.lean)
 - `balls`: Balls. Proof: [`Spaces/Balls`](Proofs/Spaces/Balls.lean)
 - `balls_as_models`: Balls as models. Proof: [`Spaces/BallModel`](Proofs/Spaces/BallModel.lean)
 - `balls_of_lp`: The balls of `ℓᵖ`. Proof: [`Spaces/BallLp`](Proofs/Spaces/BallLp.lean)
 - `smooth_norm`: A smooth norm on `c₀`. Proof: [`Spaces/RenormDual`](Proofs/Spaces/RenormDual.lean)
+
+**A test for every pure state**
+
+- `only_itself`: Only `x` itself is sure to pass the test for `x`. Proof: [`States/Exposed`](Proofs/States/Exposed.lean)
+- `complementary_filters`: Tests are the same as complementary filters. Proof: [`States/Complementary`](Proofs/States/Complementary.lean)
+- `postulate_has_tests`: The postulate gives such tests. Proof: [`States/Back`](Proofs/States/Back.lean)
+- `every_body`: Every convex body is a state space. Proof: [`States/Bodies`](Proofs/States/Bodies.lean)
+- `two_states`: Two exclusive states only: a ball. Proof: [`States/TwoStates`](Proofs/States/TwoStates.lean)
+- `jordan_has_tests`: Every Euclidean Jordan algebra has such tests. Proof: [`States/Occur`](Proofs/States/Occur.lean)
 
 **Jordan algebras**
 
 - `jordan_filters`: Filters in a Euclidean Jordan algebra. Proof: [`Spaces/JordanModel`](Proofs/Spaces/JordanModel.lean)
 - `jordan_lattice`: The lattice of the idempotents of a Jordan algebra. Proof: [`Spaces/JordanModel`](Proofs/Spaces/JordanModel.lean)
 - `jordan_model`: The model is that of the algebra. Proof: [`Spaces/JordanModel`](Proofs/Spaces/JordanModel.lean)
+- `cones`: Cones. Proof: [`States/Cones`](Proofs/States/Cones.lean)
 - `matrices_jordan`: The Hermitian matrices. Proof: [`Spaces/JordanMatrix`](Proofs/Spaces/JordanMatrix.lean)
 - `octonions_jordan`: `H₃(𝕆)` is a Euclidean Jordan algebra. Proof: [`Proofs.lean`](Proofs.lean)
 

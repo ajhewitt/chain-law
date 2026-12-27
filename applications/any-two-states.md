@@ -24,7 +24,7 @@ Two states are *maximally distant* if ⟨*p*, *s*⟩ = 0. The members of a se
 
 > 0 ≤ ‖**1** − Σ *x*<sub>*i*</sub>‖² = *d* − 2*d* + Σ ‖*x*<sub>*i*</sub>‖² ≤ 0, so ‖*x*<sub>*i*</sub>‖ = 1 and Σ *x*<sub>*i*</sub> = **1**.
 
-Both proofs end with a theorem on cones, Corollary 11 of [Paper 0](../README.md#six-papers). It does not assume a Hilbert space.
+Both proofs end with a theorem on cones, Corollary 11 of [Paper 0](../README.md#six-papers). It does not assume a Hilbert space. The proof checker Lean has checked it, as the result `cones` in the folder [`lean`](../lean/Geometry/README.md).
 
 > **Theorem A.** Let *V* be a Euclidean space of finite dimension, let *V*<sub>+</sub> be a closed convex cone in *V* with ⟨*v*, *w*⟩ ≥ 0 for all *v* and *w* in *V*<sub>+</sub>, and let **1** be a vector in *V*. Suppose that every *v* in *V* has the form *v* = Σ *λ*<sub>*i*</sub> *x*<sub>*i*</sub> with orthonormal vectors *x*<sub>1</sub>, …, *x*<sub>*d*</sub> in *V*<sub>+</sub> whose sum is **1**. Then *V* is a Euclidean Jordan algebra with the unit **1**, and *V*<sub>+</sub> is the cone of its squares.
 
