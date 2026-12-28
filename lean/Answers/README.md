@@ -12,6 +12,103 @@ Questions are put one after the other, and every sequence of answers has a proba
 
 The folder [`Words`](Words) holds more definitions, and [`Proofs`](Proofs) the work. What more than one system uses is in [`Shared`](../Shared).
 
+## Premises
+
+**The setting.** There are answers, each with its no, and a probability `P` for every finite sequence of answers. A question gets one of its two answers (`split`), and put again at once it gets the same answer (`again`).
+
+```lean
+structure World (A : Type*) where
+  no : A → A
+  no_no : ∀ Q, no (no Q) = Q
+  no_ne : ∀ Q, no Q ≠ Q
+  P : List A → ℝ
+  nonneg : ∀ w, 0 ≤ P w
+  le_one : ∀ w, P w ≤ 1
+  nil : P [] = 1
+  split : ∀ w Q, P (w ++ [Q]) + P (w ++ [no Q]) = P w
+  again : ∀ w Q, P (w ++ [Q, no Q]) = 0
+```
+
+A **state** is what a possible sequence leaves: the probabilities of all that may follow. A sequence `v` can lead one state to another. (`w ++ v` is the sequence `w` followed by `v`.)
+
+```lean
+def State : Type _ := {s : List A → ℝ // ∃ w, 0 < W.P w ∧ ∀ v, s v = W.P (w ++ v) / W.P w}
+
+def State.prob (x : W.State) (v : List A) : ℝ := x.1 v
+
+def Leads (x : W.State) (v : List A) (y : W.State) : Prop :=
+  0 < x.prob v ∧ ∀ u, y.prob u = x.prob (v ++ u) / x.prob v
+```
+
+**Premise (1): what a state settles makes no difference to it.** Every state `x` has an answer `ans x` that asks for it: it is certain in `x` and in no other state. And if the answer `Q` is certain in `x`, then asking `Q` beforehand makes no difference to finding `x`. This is the chain law.
+
+```lean
+structure Premise1 (ans : W.State → A) : Prop where
+  certain : ∀ x y : W.State, y.prob [ans x] = 1 ↔ y = x
+  chain : ∀ (x : W.State) (Q : A), x.prob [Q] = 1 →
+    ∀ w, W.P (w ++ [Q, ans x]) = W.P (w ++ [ans x])
+```
+
+**Premise (2): the order of two noes in a round trip can matter, that of two round trips cannot.** A *round trip* begins in a state `a`. It is a row of noes to states between `a` and `b`, with the no to `b` at its end, and it is possible in `a`. The premise is made for some three states `a`, `b`, `c` that exclude one another, and it speaks of the states between `a` and `c`: two noes in a round trip can lead one of them to different states in the two orders, but two round trips lead each of them to the same state in either order.
+
+```lean
+def Excludes (x y : W.State) : Prop := x.prob [ans y] = 0
+
+def Between (a b y : W.State) : Prop :=
+  ∀ z, Excludes ans z a → Excludes ans z b → Excludes ans y z
+
+def noes (ys : List W.State) (b : W.State) : List A :=
+  ys.map (fun y => W.no (ans y)) ++ [W.no (ans b)]
+
+def Excursion (a b : W.State) (L : List A) : Prop :=
+  ∃ ys : List W.State, (∀ y ∈ ys, Between ans a b y) ∧ L = noes ans ys b ∧ 0 < a.prob L
+
+def OrderMatters (a b c : W.State) : Prop :=
+  ∃ y z : W.State, Between ans a b y ∧ Between ans a b z ∧
+    Excursion ans a b (noes ans [y, z] b) ∧ Excursion ans a b (noes ans [z, y] b) ∧
+    ∃ x s t : W.State, Between ans a c x ∧
+      Leads x (noes ans [y, z] b) s ∧ Leads x (noes ans [z, y] b) t ∧ s ≠ t
+
+def RoundTripsExchange (a b c : W.State) : Prop :=
+  ∀ L₁ L₂, Excursion ans a b L₁ → Excursion ans a b L₂ →
+    ∀ x, Between ans a c x → ∃ s, Leads x (L₁ ++ L₂) s ∧ Leads x (L₂ ++ L₁) s
+
+def Premise2 : Prop :=
+  ∃ a b c : W.State, Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
+    OrderMatters ans a b c ∧ RoundTripsExchange ans a b c
+```
+
+That is all. [`Premises.lean`](Premises.lean) imports the real numbers and lists, and nothing else. There is no vector in it, no complex number, and no formula for a probability.
+
+## Results
+
+**The two premises hold if and only if the answers are projections of a complex Hilbert space of dimension at least three, with the probabilities of the Born rule.**
+
+```lean
+def hilbert_space : Prop := ∀ (A : Type u) (W : World A), (∃ ans, W.Premise1 ans ∧ W.Premise2 ans) ↔
+  ∃ (H : Type u) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H) (_ : CompleteSpace H)
+    (e : H) (Qh : A → H →L[ℂ] H), Rep W e Qh ∧ 3 ≤ Module.rank ℂ H
+```
+
+`Rep W e Qh` says what this means. Every answer `Q` is a projection `Qh Q`, and its no is `1 - Qh Q`. A sequence of answers has the probability `‖Q̂ₙ ⋯ Q̂₁ e‖²`, with one unit vector `e`: these are the rules of Born and Lüders. And the rays that such sequences reach are dense, and each of them has an answer of its own.
+
+```lean
+structure Rep [CompleteSpace H] (W : World A) (e : H) (Qh : A → H →L[𝕜] H) : Prop where
+  unit : ‖e‖ = 1
+  proj : ∀ Q, IsStarProjection (Qh Q)
+  no : ∀ Q, Qh (W.no Q) = 1 - Qh Q
+  born : ∀ w, W.P w = ‖apply Qh w e‖ ^ 2
+  dense : Dense {v : H | ∃ (w : List A) (z : 𝕜), v = z • apply Qh w e}
+  ray : ∀ w, apply Qh w e ≠ 0 →
+    ∃ Q, Qh Q = (Submodule.span 𝕜 {apply Qh w e}).starProjection
+```
+
+There is only one such system, up to a unitary or antiunitary map (`unique`). [`Further.lean`](Further.lean) says what Premise (1) gives alone (`from_premise1`), and that two systems are a tensor product (`two_systems`).
+
+## Limits
+
+[`Limits.lean`](Limits.lean) has an example without each part of the premises: `needed_chain` and `needed_questions` for (1), `needed_order` and `needed_exchange` for (2), and `needed_again` for the setting. Two states that exclude each other, with no third, have no law at all: any numbers will do (`pairs_are_arbitrary`).
+
 ## The results, and where their proofs come together
 
 ### In [`Results.lean`](Results.lean)

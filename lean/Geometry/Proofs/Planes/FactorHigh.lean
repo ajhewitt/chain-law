@@ -139,7 +139,7 @@ theorem Table.exists_high {X : Type u} (T : Table X) (sym : ∀ x y, T.p x y = T
           H.ortho.IsTransition p ∧ ∀ x y, p (e x) (e y).1 = T.p x y := by
     intro K _ _ _ _ _ R
     obtain ⟨V, _, _, H, C, H₀, φ, S, w⟩ := T.exists_space (perp := fun x y => T.p x y = 0) (fun _ _ => Iff.rfl) sym
-      ⟨a, b, c, d, oab, oac, oad, obc, obd, ocd⟩ a R
+      ⟨a, b, c, oab, oac, obc⟩ a R
     let := S.starC
     let := S.modC
     let G : Herm C H₀ := S.hermC

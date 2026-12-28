@@ -1,6 +1,6 @@
 # Geometry
 
-A plane or a space with right angles, and numbers on it that obey the chain law. With a rule for sums only the classical planes and spaces are left, and without it there are three cases.
+A plane or a space with right angles, and numbers on it that obey the chain law. With a rule for sums only the classical planes and spaces are left, and without it there are three cases. The chain law itself comes out if the states can be mixed, every pure state has a test, and the probabilities are symmetric.
 
 | File | What it holds |
 |---|---|
@@ -11,6 +11,92 @@ A plane or a space with right angles, and numbers on it that obey the chain law.
 | [`Proofs`](Proofs.lean) | A proof for every result; `foo_proved` proves `foo` |
 
 The folder [`Words`](Words) holds more definitions, and [`Proofs`](Proofs) the work. What more than one system uses is in [`Shared`](../Shared).
+
+## Premises
+
+**A geometry.** Its elements form a lattice, and every element `P` has an orthogonal one, `P^⊥`. Two kinds are used. A *plane* is a projective plane without any coordinates. A *space* `V` has dimension at least three over any division ring with an involution, with a Hermitian form that vanishes at no vector but zero; its elements are the subspaces. The two overlap: in dimension three the subspaces of a space form a plane, and the results on both apply.
+
+**Numbers.** There is a number for every point `x` and every element `P`. It is 0 exactly when `x` is orthogonal to `P`, and the numbers obey the chain law, at the end of this list; `y` is the projection of `x` on `P`. This is a *grade*.
+
+```lean
+theorem grade_written_out (g : Point L → L → ℝ) : O.IsGrade g ↔
+    (∀ x P, 0 ≤ g x P ∧ g x P ≤ 1) ∧
+    (∀ x P, g x P = 0 ↔ x.1 ≤ O.perp P) ∧
+    ∀ (x : Point L) (P Q : L), Q ≤ P → ¬ x.1 ≤ O.perp P →
+      ∀ y : Point L, y.1 = (x.1 ⊔ O.perp P) ⊓ P → g x Q = g x P * g y Q
+```
+
+With a rule for sums it is a *transition probability*: the number is also 1 exactly when `x` lies in `P`, and the numbers for `P` and `P^⊥` add to one.
+
+```lean
+theorem transition_written_out (p : Point L → L → ℝ) : O.IsTransition p ↔
+    (∀ x P, 0 ≤ p x P ∧ p x P ≤ 1) ∧
+    (∀ x P, (p x P = 1 ↔ x.1 ≤ P) ∧ (p x P = 0 ↔ x.1 ≤ O.perp P)) ∧
+    (∀ x P, p x P + p x (O.perp P) = 1) ∧
+    ∀ (x : Point L) (P Q : L), Q ≤ P → ¬ x.1 ≤ O.perp P →
+      ∀ y : Point L, y.1 = (x.1 ⊔ O.perp P) ⊓ P → p x Q = p x P * p y Q
+```
+
+**Or states, in the place of a geometry.** The states can be mixed: they are the points of a compact convex set of finite dimension, which can be any such set (`every_body`), and the pure states are its extreme points. In Lean the states are the elements of a cone `M.cone` with the intensity `M.e` equal to one. Every pure state `x` has a test, the least of all tests that `x` is sure to pass. And the no of this test leaves alone every state that is sure to give it.
+
+```lean
+structure Tests (M : StateSpace W) where
+  test : W → (W →L[ℝ] ℝ)
+  no : W → (W →ₗ[ℝ] W)
+  effect : ∀ x ∈ M.pure, test x ∈ M.effects
+  sure : ∀ x ∈ M.pure, test x x = 1
+  least : ∀ x ∈ M.pure, ∀ f ∈ M.effects, f x = 1 → ∀ w ∈ M.cone, test x w ≤ f w
+  maps : ∀ x ∈ M.pure, ∀ w ∈ M.cone, no x w ∈ M.cone
+  weight : ∀ x ∈ M.pure, ∀ w ∈ M.cone, M.e (no x w) = M.e w - test x w
+  alone : ∀ x ∈ M.pure, ∀ y ∈ M.states, test x y = 0 → no x y = y
+```
+
+The probabilities are symmetric: `y` passes the test for `x` as often as `x` passes the test for `y`.
+
+```lean
+def Symmetric : Prop := ∀ x ∈ M.pure, ∀ y ∈ M.pure, T.test x y = T.test y x
+```
+
+Such tests are the same as complementary filters in the sense of Alfsen and Shultz for the pure states (`complementary_filters`). Nothing is said here of a geometry, of the chain law, or of what a no leaves of a pure state.
+
+## Results
+
+**A plane with a rule for sums is classical.** It carries a transition probability if and only if it is a part of the real, complex, quaternionic or octonion plane, and the numbers are the ones of that plane.
+
+```lean
+def planes : Prop := ∀ {L : Type u} [Lattice L] [BoundedOrder L] {O : Ortho L}, O.IsPlane →
+    ((∃ p, O.IsTransition p) ↔ O.Classical) ∧ ∀ p, O.IsTransition p → (∀ x y : Point L, p x y.1 = p y x.1) ∧
+    O.IsStandard p
+```
+
+**A space with a rule for sums is real, complex or quaternionic.** Its scalars can be embedded densely in `ℝ`, `ℂ` or `ℍ`, and `p` is the Born weight.
+
+```lean
+def spaces : Prop := ∀ {D : Type u} {V : Type v} [DivisionRing D] [StarRing D] [AddCommGroup V] [Module Dᵐᵒᵖ V]
+    [FiniteDimensional Dᵐᵒᵖ V] (H : Herm D V)
+  (p : Point (Submodule Dᵐᵒᵖ V) → Submodule Dᵐᵒᵖ V → ℝ), 3 ≤ Module.finrank Dᵐᵒᵖ V → H.ortho.IsTransition p →
+    CharZero D ∧ ((∃ φ : D →+* ℝ, H.Fits p φ) ∨ (∃ φ : D →+* ℂ, H.Fits p φ) ∨ ∃ φ : D →+* ℍ, H.Fits p φ)
+```
+
+**Without a rule for sums there are three cases** (`three_cases`). The larger of two numbers takes the place of their sum. Or a power of the numbers is a transition probability. Or on every line through a point there are two orthogonal points that both get numbers as small as you like. In greater heights one of the three holds for all lines at once (`three_cases_high`).
+
+**From the states the chain law comes out, and then a list.** What a no leaves of a pure state is pure (`purity`). The states are those of a Euclidean Jordan algebra (`jordan_algebra`). Von Neumann's projection postulate comes out, with a lattice of propositions (`postulate_from_tests`), and the chain law follows from the postulate (`postulate`). Now let three pure states exclude one another (`Three`), and let there be no separate parts (`Whole`), so that for any two pure states there is one that excludes neither of them. Then only these algebras are left:
+
+```lean
+def algebras : Prop := ∀ {W : Type w} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+    {M : StateSpace W} (T : M.Tests), T.Symmetric → T.Whole → T.Three →
+  ∃ n : ℕ, 3 ≤ n ∧ ((∃ Θ : W ≃ₗ[ℝ] HermMat ℝ (Fin n), T.IsMatrices Θ) ∨
+    (∃ Θ : W ≃ₗ[ℝ] HermMat ℂ (Fin n), T.IsMatrices Θ) ∨ (∃ Θ : W ≃ₗ[ℝ] HermMat ℍ (Fin n), T.IsMatrices Θ) ∨
+    n = 3 ∧ ∃ Θ : W ≃ₗ[ℝ] HO, T.IsOctonions Θ)
+```
+
+`T.IsMatrices Θ` says that the states are the density matrices, that the test for `x` is `ρ ↦ Re tr(ρ x)`, and that its no leaves `(1 - x) ρ (1 - x)`; `T.IsOctonions Θ` says the same in the words of `H₃(𝕆)`. All of them occur (`algebras_occur`). With only two exclusive states the states are the points of a ball (`two_states`). And if no part has only two exclusive states, the symmetry of the probabilities and the purity say the same (`symmetric_or_pure`).
+
+**Two more ways in.** The projection postulate can be a premise itself: from the axioms of Cassinelli and Lahti for states and tests, in any dimension, the chain law comes out (`postulate`). And from tests alone, with a family of weights, the geometry comes out (`test_spaces`).
+
+## Limits
+
+[`Limits.lean`](Limits.lean) says that in dimension two the chain law follows from the rest (`dimension_two`), that in dimension three neither the rule for sums nor the chain law follows from the other (`sums_and_chain_law`), and that some geometries carry no such numbers (`no_numbers`). Each of the three cases occurs, and in the third the plane need not be classical (`not_classical`). If every pure state has a test but the probabilities are not symmetric, a no can leave a mixture of a pure state (`symmetry_needed`).
 
 ## The results, and where their proofs come together
 
@@ -56,6 +142,15 @@ The folder [`Words`](Words) holds more definitions, and [`Proofs`](Proofs) the w
 - `size_gives_map`: A size gives a map with the chain law. Proof: [`Shared/Space/Weights`](../Shared/Space/Weights.lean)
 - `map_has_size`: Every map with the chain law comes from a size. Proof: [`Shared/Space/Weights`](../Shared/Space/Weights.lean)
 - `at_most_one`: Numbers up to one. Proof: [`Shared/Space/Weights`](../Shared/Space/Weights.lean)
+
+**A test for every pure state: the purity comes out**
+
+- `purity`: What a no leaves of a pure state is pure. Proof: [`States/Purity`](Proofs/States/Purity.lean), [`States/Algebra`](Proofs/States/Algebra.lean)
+- `jordan_algebra`: The states are those of a Euclidean Jordan algebra. Proof: [`States/Jordan`](Proofs/States/Jordan.lean), [`States/Algebra`](Proofs/States/Algebra.lean)
+- `postulate_from_tests`: The projection postulate comes out. Proof: [`States/ToPostulate`](Proofs/States/ToPostulate.lean)
+- `algebras`: The list of the algebras. Proof: [`States/Algebras`](Proofs/States/Algebras.lean)
+- `algebras_occur`: All of them occur. Proof: [`States/Occur`](Proofs/States/Occur.lean)
+- `symmetric_or_pure`: The symmetry and the purity say the same, if no part has two exclusive states only. Proof: [`States/Parts`](Proofs/States/Parts.lean)
 
 **States and tests: the chain law comes out**
 
@@ -103,6 +198,10 @@ The folder [`Words`](Words) holds more definitions, and [`Proofs`](Proofs) the w
 - `vanishing_occurs`: Case (V) on a classical plane. Proof: [`Grades/VanishingExample`](Proofs/Grades/VanishingExample.lean)
 - `not_classical`: Case (V) on a plane that is not classical. Proof: [`Grades/SharpMain`](Proofs/Grades/SharpMain.lean)
 - `products`: Products. Proof: [`Grades/Support`](Proofs/Grades/Support.lean)
+
+**A test for every pure state**
+
+- `symmetry_needed`: The symmetry is needed. Proof: [`States/Pillow`](Proofs/States/Pillow.lean)
 
 **Conditions**
 
@@ -186,16 +285,27 @@ The folder [`Words`](Words) holds more definitions, and [`Proofs`](Proofs) the w
 - `postulate_infinite_H`: Infinite dimension with (H). Proof: [`Spaces/InfiniteStates`](Proofs/Spaces/InfiniteStates.lean)
 - `fewer_effects`: Fewer effects. Proof: [`Spaces/ModelChain`](Proofs/Spaces/ModelChain.lean)
 - `fewer_effects_free`: Fewer effects, without (H). Proof: [`Spaces/ModelFree`](Proofs/Spaces/ModelFree.lean)
+- `filters_compose`: What a filter needs for the chain law. Proof: [`Spaces/Compose`](Proofs/Spaces/Compose.lean)
 - `balls`: Balls. Proof: [`Spaces/Balls`](Proofs/Spaces/Balls.lean)
 - `balls_as_models`: Balls as models. Proof: [`Spaces/BallModel`](Proofs/Spaces/BallModel.lean)
 - `balls_of_lp`: The balls of `ℓᵖ`. Proof: [`Spaces/BallLp`](Proofs/Spaces/BallLp.lean)
 - `smooth_norm`: A smooth norm on `c₀`. Proof: [`Spaces/RenormDual`](Proofs/Spaces/RenormDual.lean)
+
+**A test for every pure state**
+
+- `only_itself`: Only `x` itself is sure to pass the test for `x`. Proof: [`States/Exposed`](Proofs/States/Exposed.lean)
+- `complementary_filters`: Tests are the same as complementary filters. Proof: [`States/Complementary`](Proofs/States/Complementary.lean)
+- `postulate_has_tests`: The postulate gives such tests. Proof: [`States/Back`](Proofs/States/Back.lean)
+- `every_body`: Every convex body is a state space. Proof: [`States/Bodies`](Proofs/States/Bodies.lean)
+- `two_states`: Two exclusive states only: a ball. Proof: [`States/TwoStates`](Proofs/States/TwoStates.lean)
+- `jordan_has_tests`: Every Euclidean Jordan algebra has such tests. Proof: [`States/Occur`](Proofs/States/Occur.lean)
 
 **Jordan algebras**
 
 - `jordan_filters`: Filters in a Euclidean Jordan algebra. Proof: [`Spaces/JordanModel`](Proofs/Spaces/JordanModel.lean)
 - `jordan_lattice`: The lattice of the idempotents of a Jordan algebra. Proof: [`Spaces/JordanModel`](Proofs/Spaces/JordanModel.lean)
 - `jordan_model`: The model is that of the algebra. Proof: [`Spaces/JordanModel`](Proofs/Spaces/JordanModel.lean)
+- `cones`: Cones. Proof: [`States/Cones`](Proofs/States/Cones.lean)
 - `matrices_jordan`: The Hermitian matrices. Proof: [`Spaces/JordanMatrix`](Proofs/Spaces/JordanMatrix.lean)
 - `octonions_jordan`: `H₃(𝕆)` is a Euclidean Jordan algebra. Proof: [`Proofs.lean`](Proofs.lean)
 

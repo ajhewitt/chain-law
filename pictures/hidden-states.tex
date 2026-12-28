@@ -1,0 +1,30 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,backgrounds,calc}
+\definecolor{light}{HTML}{E8A33D}\definecolor{glass}{HTML}{E6EEF6}\definecolor{rim}{HTML}{1F4E79}\definecolor{ink}{HTML}{24292F}\definecolor{soft}{HTML}{57606A}
+\begin{document}
+\begin{tikzpicture}[font=\large]
+% the hidden states that fit x, and those that fit y
+\fill[glass] (-1.55,0) ellipse (2.75 and 2.05);
+\fill[light,fill opacity=0.28] (1.55,0) ellipse (2.75 and 2.05);
+\draw[rim,line width=1.4pt] (-1.55,0) ellipse (2.75 and 2.05);
+\draw[light!80!black,line width=1.4pt] (1.55,0) ellipse (2.75 and 2.05);
+% those that fit z1 and z2: they have nothing in common
+\fill[white,fill opacity=0.8] (0,1.95) ellipse (1.75 and 0.72);
+\fill[white,fill opacity=0.8] (0,-1.95) ellipse (1.75 and 0.72);
+\draw[ink,line width=1.2pt] (0,1.95) ellipse (1.75 and 0.72);
+\draw[ink,line width=1.2pt] (0,-1.95) ellipse (1.75 and 0.72);
+\node[ink] at (-0.95,1.98) {\textit{A}\raisebox{-0.45ex}{\small 1}};
+\node[ink] at (-0.95,-1.96) {\textit{A}\raisebox{-0.45ex}{\small 2}};
+% the hidden state that fits both, and where the two questions take it
+\draw[ink,line width=1.3pt,-{Stealth[length=3mm]}] (0,0.24)--(0,1.72);
+\draw[ink,line width=1.3pt,-{Stealth[length=3mm]}] (0,-0.24)--(0,-1.72);
+\draw[ink,fill=light,line width=1pt] (0,0) circle (0.17);
+\node[ink,anchor=west] at (0.1,0.78) {1};
+\node[ink,anchor=west] at (0.1,-0.8) {2};
+\node[rim,anchor=center] at (-2.75,0) {fits \textit{x}};
+\node[light!55!black,anchor=center] at (2.75,0) {fits \textit{y}};
+% the white card behind everything: it follows the picture, with the same margin on all sides
+\begin{scope}[on background layer]\fill[white,rounded corners=8pt] ($(current bounding box.south west)+(-0.35,-0.3)$) rectangle ($(current bounding box.north east)+(0.35,0.3)$);\end{scope}
+\end{tikzpicture}
+\end{document}

@@ -169,6 +169,15 @@ def products : Prop := ∀ {L₁ : Type u} {L₂ : Type v} [Lattice L₁] [Bound
     ∃ g : Point (L₁ × L₂) → L₁ × L₂ → ℝ, (O₁.prod O₂).IsGrade g ∧
     (∀ a P, g (Ortho.inl a) P = p₁ a P.1 ^ γ₁) ∧ ∀ b P, g (Ortho.inr b) P = p₂ b P.2 ^ γ₂
 
+/-! ### A test for every pure state -/
+
+/-- **The symmetry is needed.**  There is a state space of dimension four in which every pure state has a test as in
+    `StateSpace.Tests`, while the probabilities are not symmetric, and some no leaves of a pure state a state that is not
+    pure.  The convex body is a triangle that is thickened to a pillow. -/
+def symmetry_needed : Prop := ∃ (W : Type) (_ : NormedAddCommGroup W) (_ : NormedSpace ℝ W) (M : StateSpace W),
+    Module.finrank ℝ W = 4 ∧ Nonempty M.Tests ∧ ∀ T : M.Tests, ¬ T.Symmetric ∧
+  ∃ x ∈ M.pure, ∃ y ∈ M.pure, x ≠ y ∧ ¬ ∃ r : ℝ, ∃ z ∈ M.pure, T.no x y = r • z
+
 /-! ### Conditions -/
 
 /-- **(H) can fail.**  Axioms 2, 4 and 7 do not imply (H): on `c₀` with the norm of `smooth_norm` the pure

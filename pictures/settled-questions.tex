@@ -1,0 +1,23 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,backgrounds,calc}
+\definecolor{light}{HTML}{E8A33D}\definecolor{glass}{HTML}{E6EEF6}\definecolor{rim}{HTML}{1F4E79}\definecolor{ink}{HTML}{24292F}\definecolor{soft}{HTML}{57606A}
+\begin{document}
+\begin{tikzpicture}[font=\large,scale=1.7]
+% the plane of the states x + zeta: x in the centre, y at the distance sqrt 8, z1 and z2 at the distance sqrt 2 and 60 degrees
+\coordinate (x) at (0,0); \coordinate (y) at (2.8284,0); \coordinate (p) at (0.7071,1.2247); \coordinate (q) at (0.7071,-1.2247);
+\fill[glass] (1.4142,0) circle (1.4142); \draw[rim,line width=1.4pt] (1.4142,0) circle (1.4142);
+\draw[soft,line width=1pt] (-0.42,-0.7275)--(1.05,1.8187) node[anchor=west,soft] {question 1};
+\draw[soft,line width=1pt] (-0.42,0.7275)--(1.05,-1.8187) node[anchor=west,soft] {question 2};
+\draw[ink,line width=1.2pt,-{Stealth[length=2.6mm]}] ($(y)!0.06!(p)$)--($(y)!0.955!(p)$);
+\draw[ink,line width=1.2pt,-{Stealth[length=2.6mm]}] ($(y)!0.06!(q)$)--($(y)!0.955!(q)$);
+\foreach \s in {p,q} \draw[ink,fill=light,line width=0.9pt] (\s) circle (0.06);
+\fill[ink] (x) circle (0.055); \fill[ink] (y) circle (0.055);
+\node[ink,anchor=east] at (-0.12,0) {\textit{x}};
+\node[ink,anchor=west] at (2.92,0) {\textit{y}};
+\node[ink,anchor=south east] at (0.66,1.24) {\textit{z}\raisebox{-0.45ex}{\small 1}};
+\node[ink,anchor=north east] at (0.66,-1.24) {\textit{z}\raisebox{-0.45ex}{\small 2}};
+% the white card behind everything: it follows the picture, with the same margin on all sides
+\begin{scope}[on background layer]\fill[white,rounded corners=8pt] ($(current bounding box.south west)+(-0.35,-0.3)$) rectangle ($(current bounding box.north east)+(0.35,0.3)$);\end{scope}
+\end{tikzpicture}
+\end{document}

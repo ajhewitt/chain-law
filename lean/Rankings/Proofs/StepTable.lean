@@ -89,13 +89,13 @@ namespace Ranking
 
 variable {R : E.Ranking a}
 
-/-- **Costs of the steps.**  Under (R1)–(R5) every step has a cost such that the returns are ranked by the
-    sums of the costs of their steps, and the costs obey the chain law. -/
-theorem exists_costs (t : R.Total) (h1 : R.R1) (h2 : R.R2) (h3 : R.R3) (h4 : R.R4) (h5 : R.R5)
-    (conn : ∀ x y, Nonempty (E.Seq x y)) (d : ∃ L : E.Seq a a, L.length ≠ 0) :
+/-- **Costs of the steps.**  If the returns have numbers that are added, and that rank them, then every step has a cost
+    such that the returns are ranked by the sums of the costs of their steps, and the costs obey the chain law.  Used are
+    (R1) and (R4). -/
+theorem exists_costs_of (h1 : R.R1) (h4 : R.R4) (conn : ∀ x y, Nonempty (E.Seq x y)) {ν : E.Seq a a → ℝ}
+    (add : ∀ U V, ν (U.app V) = ν U + ν V) (ord : ∀ U V : E.Seq a a, R.ge U.fr V.fr ↔ ν U ≤ ν V) (ν0 : ∀ U, 0 ≤ ν U) :
     ∃ w : X → X → ℝ, E.Costs a w ∧ (∀ U : E.Seq a a, 0 ≤ U.cost w) ∧
       ∀ U V : E.Seq a a, R.ge U.fr V.fr ↔ U.cost w ≤ V.cost w := by
-  obtain ⟨ν, add, ord, ν0, -⟩ := exists_numbers t h2 h3 h4 h5 d
   -- the difference of two ways to `a` does not depend on the past
   have swap : ∀ {x : X} (A B : E.Seq x a) (P P' : E.Seq a x),
       ν (P.app A) + ν (P'.app B) = ν (P'.app A) + ν (P.app B) := by
@@ -127,6 +127,14 @@ theorem exists_costs (t : R.Total) (h1 : R.R1) (h2 : R.R2) (h3 : R.R3) (h4 : R.R
   · rw [← imp xy xz zy i, toAdd_mul, add_comm]
   · rw [cost]; exact ν0 U
   · rw [cost, cost]; exact ord U V
+
+/-- **Costs of the steps**, under (R1)–(R5) -/
+theorem exists_costs (t : R.Total) (h1 : R.R1) (h2 : R.R2) (h3 : R.R3) (h4 : R.R4) (h5 : R.R5)
+    (conn : ∀ x y, Nonempty (E.Seq x y)) (d : ∃ L : E.Seq a a, L.length ≠ 0) :
+    ∃ w : X → X → ℝ, E.Costs a w ∧ (∀ U : E.Seq a a, 0 ≤ U.cost w) ∧
+      ∀ U V : E.Seq a a, R.ge U.fr V.fr ↔ U.cost w ≤ V.cost w := by
+  obtain ⟨ν, add, ord, ν0, -⟩ := exists_numbers t h2 h3 h4 h5 d
+  exact exists_costs_of h1 h4 conn add ord ν0
 
 end Ranking
 

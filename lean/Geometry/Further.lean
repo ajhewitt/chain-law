@@ -693,6 +693,20 @@ def fewer_effects_free : Prop := ∀ {W : Type w} [NormedAddCommGroup W] [Normed
   ∃ A : PostulateRest M O E, A.toPostulateBase = B ∧ (∀ a b, b ≤ a → ∀ w, A.eff b (A.Φ a w) = A.eff b w) ∧
     O.IsTransition A.p
 
+/-- **What a filter needs for the chain law.**  Let `φ` be an operation with the intensity of the proposition `a`, and
+    let it leave every pure state as it is in which `a` is certain (F1).  Then `b ∘ φ = b` for all `b ≤ a`: to filter by
+    `φ` before the test `b` makes no difference to it.  The purity (P1) is not needed for this.  With the purity, `φ`
+    takes the state of `x` to `p(x, a)` times the state of the foot of `x`, and the conditions (F2) and (I1) hold; so
+    these two need not be assumed. -/
+def filters_compose : Prop := ∀ {W : Type w} [NormedAddCommGroup W] [NormedSpace ℝ W] {M : StateSpace W} {L : Type u}
+    [Lattice L] [BoundedOrder L] {O : Ortho L} (A : Postulate M O) (a : L) (φ : W →ₗ[ℝ] W), M.IsOperation φ →
+    (∀ α ∈ M.pure, M.e (φ α) = A.eff a α) → (∀ α ∈ M.pure, A.eff a α = 1 → φ α = α) →
+  (∀ b, b ≤ a → ∀ w ∈ M.cone, A.eff b (φ w) = A.eff b w) ∧
+  ((∀ α ∈ M.pure, ∃ r : ℝ, 0 ≤ r ∧ ∃ β ∈ M.pure, φ α = r • β) →
+    (∀ x : Point L, ¬ x.1 ≤ O.perp a → ∃ y : Point L, y.1 = O.foot x.1 a ∧ φ (A.st x) = A.p x a • A.st y) ∧
+    (∀ α ∈ M.pure, M.e (φ (φ α)) = M.e (φ α)) ∧
+    ∀ α ∈ M.pure, φ α ≠ 0 → M.e (φ α) = M.e (A.fil ((M.e (φ α))⁻¹ • φ α) α))
+
 /-- **Balls.**  Let `X` be a real normed space of dimension at least two whose norm is smooth and strictly
     convex, and `W = ℝ ⊕ X` with the cone `‖y‖ ≤ t`, the intensity `t` and the norm `max(|t|, ‖y‖)`.  For a unit
     vector `x` let `f_x` be its norming functional (`NBall.nf x`) and `a_x(t, y) = (t + f_x(y))/2`.  The pure
@@ -739,6 +753,54 @@ def smooth_norm : Prop := Nonempty (C0.Seq0 ≃L[ℝ] C0.X) ∧ IsSmoothNorm C0.
   ∀ (f : C0.Seq0 →L[ℝ] ℝ) (C : ℝ), 0 ≤ C → ((∀ x, |f x| ≤ C * Renorm.eta C0.j x) ↔
     √((∑' k : ℕ, |f (C0.e k)|) ^ 2 + ∑' k : ℕ, (1 / 4 : ℝ) ^ (k + 1) * f (C0.e k) ^ 2) ≤ C)
 
+/-! ### A test for every pure state -/
+
+/-- **Only `x` itself is sure to pass the test for `x`.**  The symmetry of the probabilities is not needed for this. -/
+def only_itself : Prop := ∀ {W : Type w} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+    {M : StateSpace W} (T : M.Tests), ∀ x ∈ M.pure, ∀ y ∈ M.states, T.test x y = 1 → y = x
+
+/-- **Tests are the same as complementary filters.**  Filters in the sense of Alfsen and Shultz come in pairs, and one
+    stops exactly what the other lets pass as it is (`StateSpace.IsComplementary`).  Every pure state `x` has such a
+    pair, whose one filter lets only `x` pass, if and only if every pure state has a test as in `StateSpace.Tests`.  And
+    there is just one such pair for `x`: `w ↦ (test x w) x`, and what the no to `x` leaves. -/
+def complementary_filters : Prop := ∀ {W : Type w} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+    {M : StateSpace W},
+  ((∀ x ∈ M.pure, ∃ P Q : W →ₗ[ℝ] W, M.IsComplementary P Q ∧
+      P '' M.cone = {v | ∃ r : ℝ, 0 ≤ r ∧ v = r • x}) ↔ Nonempty M.Tests) ∧
+  ∀ T : M.Tests, ∀ x ∈ M.pure, ∀ P Q : W →ₗ[ℝ] W,
+    (M.IsComplementary P Q ∧ P '' M.cone = {v | ∃ r : ℝ, 0 ≤ r ∧ v = r • x}) ↔
+      (∀ w, P w = T.test x w • x) ∧ Q = T.no x
+
+/-- **The postulate gives such tests**, in finite dimension (`PostulateOn.Gives`), and every no leaves of every pure state a
+    multiple of a pure state. -/
+def postulate_has_tests : Prop := ∀ {W : Type w} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+    {M : StateSpace W} {L : Type u} [Lattice L] [BoundedOrder L] {O : Ortho L} (A : Postulate M O),
+  ∃ T : M.Tests, A.Gives T ∧ ∀ x ∈ M.pure, ∀ y ∈ M.pure, ∃ r : ℝ, ∃ z ∈ M.pure, T.no x y = r • z
+
+/-- **Every convex body is a state space.**  A closed cone in a space of finite dimension, with a weight that is positive on
+    it, is the cone of a state space, whose norm is the base norm.  So in finite dimension the norm of a state space is no
+    restriction, and the states can be the points of any compact convex set. -/
+def every_body : Prop := ∀ {V : Type v} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+    (B : WeightedCone V), ∃ (W : Type v) (_ : NormedAddCommGroup W) (_ : NormedSpace ℝ W) (M : StateSpace W)
+    (Θ : W ≃ₗ[ℝ] V), (∀ w, w ∈ M.cone ↔ Θ w ∈ B.cone) ∧ ∀ w, M.e w = B.u (Θ w)
+
+/-- **Two exclusive states only: a ball.**  Let the probabilities be symmetric, let two pure states exclude each other,
+    and let no three pure states exclude one another.  Then the states are the points of a ball of radius one in a
+    Euclidean space, in the plane `e = 1`. -/
+def two_states : Prop := ∀ {W : Type w} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+    {M : StateSpace W} (T : M.Tests), T.Symmetric → (∃ x ∈ M.pure, ∃ y ∈ M.pure, T.test x y = 0) → ¬ T.Three →
+  ∃ (V : Type w) (_ : NormedAddCommGroup V) (_ : InnerProductSpace ℝ V) (φ : W ≃ₗ[ℝ] V) (c : W), c ∈ M.states ∧
+    ∀ w, M.e w = 1 → (w ∈ M.states ↔ ‖φ (w - c)‖ ≤ 1)
+
+/-- **Every Euclidean Jordan algebra has such tests**, with the squares as the cone and the trace as the intensity.  The
+    pure states are the minimal idempotents, the probabilities are the inner product, and what the no to `x` leaves is
+    `U_{1 - x}`. -/
+def jordan_has_tests : Prop := ∀ {V : Type v} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    (J : EuclideanJordan V), ∃ (W : Type v) (_ : NormedAddCommGroup W) (_ : NormedSpace ℝ W) (M : StateSpace W)
+    (Θ : W ≃ₗ[ℝ] V) (T : M.Tests), T.Symmetric ∧ (∀ w, w ∈ M.cone ↔ ∃ b, Θ w = J.mul b b) ∧
+    (∀ w, M.e w = ⟪Θ w, J.one⟫_ℝ) ∧ (∀ w, w ∈ M.pure ↔ J.IsMinimal (Θ w)) ∧
+    ∀ x ∈ M.pure, ∀ w, T.test x w = ⟪Θ x, Θ w⟫_ℝ ∧ Θ (T.no x w) = J.U (J.one - Θ x) (Θ w)
+
 /-! ### Jordan algebras -/
 
 /-- **Filters in a Euclidean Jordan algebra.**  Let `P` be an idempotent and `x` a minimal idempotent with
@@ -777,6 +839,17 @@ def jordan_model : Prop := ∀ {V : Type v} [NormedAddCommGroup V] [InnerProduct
     (A : Postulate M O) (e : L ≃o J.Idem), (∀ a, (e (O.perp a)).1 = J.one - (e a).1) →
   (∀ x a, A.p x a = ⟪(e x.1).1, (e a).1⟫_ℝ) → ∃ Θ, J.IsModel A e Θ ∧ ∀ Θ' : W →ₗ[ℝ] V,
     (∀ x, Θ' (A.st x) = (e x.1).1) → Θ' = Θ.toLinearMap
+
+/-- **Cones.**  Let `C` be a closed convex cone in a Euclidean space of finite dimension, no two vectors of which have a
+    negative inner product.  Let every vector of the space be a combination of orthonormal vectors of `C` whose sum is a
+    fixed vector `one`.  Then `C` is the cone of the squares of a Euclidean Jordan algebra with the unit `one` and with
+    the given inner product. -/
+def cones : Prop := ∀ {V : Type v} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    (C : Set V) (one : V), IsClosed C → (0 : V) ∈ C → (∀ v ∈ C, ∀ w ∈ C, v + w ∈ C) →
+    (∀ r : ℝ, 0 ≤ r → ∀ v ∈ C, r • v ∈ C) → (∀ v ∈ C, ∀ w ∈ C, 0 ≤ ⟪v, w⟫_ℝ) →
+    (∀ v, ∃ (t : Finset V) (c : V → ℝ), (∀ x ∈ t, x ∈ C ∧ ⟪x, x⟫_ℝ = 1) ∧
+      (∀ x ∈ t, ∀ y ∈ t, x ≠ y → ⟪x, y⟫_ℝ = 0) ∧ ∑ x ∈ t, x = one ∧ v = ∑ x ∈ t, c x • x) →
+  ∃ J : EuclideanJordan V, J.one = one ∧ ∀ v, v ∈ C ↔ ∃ a, v = J.mul a a
 
 /-- **The Hermitian matrices** over `ℝ`, `ℂ` and `ℍ`, with `a ∘ b = (a b + b a)/2` and `⟨a, b⟩ = Re tr(a b)`,
     are Euclidean Jordan algebras. -/

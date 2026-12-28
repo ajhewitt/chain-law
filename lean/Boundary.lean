@@ -1,31 +1,27 @@
-import Answers.Proofs
-import Geometry.Proofs
-import Rankings.Proofs
+import Reconstruction.Proofs
 
 /-!
 # The boundary of the project
 
-Three systems, each with premises of its own.  This file puts the main results next to one another, as one theorem.
+One theorem.
 
-* `Answers`: two premises on sequences of answers are the kinematics of quantum theory, and nothing else has them.
-* `Rankings`: three rules for a ranking leave only the Born ranking on a space, and six rules give the space as well.
-* `Geometry`: numbers that obey the chain law and the rule for sums leave only the classical planes and spaces, and
-  without the rule for sums there are three cases.  The chain law itself comes out of the projection postulate.
+* **What goes in** is in `Reconstruction/Premises.lean`: questions are put one after the other, and of two sequences of answers one is
+  the more plausible.  Ten clauses say how.  No number is given to anything.
+* **What comes out** is in `Reconstruction/Results.lean`: a complex Hilbert space of dimension at least three, the only one, with its
+  rays as the states, the rule of Born and the rule of Lüders.  What comes out also gives back what went in.
+* **Nothing of what goes in can be left out**: `Reconstruction/Limits.lean`.
 
-What goes in is in `Answers/Premises.lean`, `Rankings/Premises.lean` and `Geometry/Premises.lean`.  When this file is
-built, Lean prints the axioms on which the whole rests.
+When this file is built, Lean prints the axioms on which the whole rests.
 -/
 
 set_option autoImplicit false
 
-universe u v w
+universe u
 
 theorem boundary :
-    (Answers.hilbert_space.{u} ∧ Answers.unique.{u}) ∧
-    (Rankings.born_ranking.{v} ∧ Rankings.hilbert_space.{u}) ∧
-    (Geometry.planes.{u} ∧ Geometry.spaces.{u, v} ∧ Geometry.three_cases.{u} ∧ Geometry.postulate.{u, w}) :=
-  ⟨⟨Answers.hilbert_space_proved, Answers.unique_proved⟩,
-    ⟨Rankings.born_ranking_proved, Rankings.hilbert_space_proved⟩,
-    ⟨Geometry.planes_proved, Geometry.spaces_proved, Geometry.three_cases_proved, Geometry.postulate_proved⟩⟩
+    Reconstruction.space.{u} ∧ Reconstruction.born.{u} ∧ Reconstruction.states.{u} ∧ Reconstruction.unique.{u} ∧
+      Reconstruction.occurs.{u} ∧ Reconstruction.minimal :=
+  ⟨Reconstruction.space_proved, Reconstruction.born_proved, Reconstruction.states_proved, Reconstruction.unique_proved,
+    Reconstruction.occurs_proved, Reconstruction.minimal_proved⟩
 
 #print axioms boundary

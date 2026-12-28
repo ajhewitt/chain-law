@@ -1,0 +1,25 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,backgrounds,calc}
+\definecolor{light}{HTML}{E8A33D}\definecolor{glass}{HTML}{E6EEF6}\definecolor{rim}{HTML}{1F4E79}\definecolor{ink}{HTML}{24292F}\definecolor{soft}{HTML}{57606A}
+\begin{document}
+\begin{tikzpicture}[font=\large]
+\coordinate (a) at (0,0); \coordinate (b) at (7.2,0); \coordinate (c) at (3.6,4.7);
+\draw[soft,line width=1pt] (a)--(b)--(c)--cycle;
+% on every side a circle of halfway states, and three of them
+\foreach \p/\q/\r in {a/b/90,b/c/20,a/c/160}{
+  \coordinate (m) at ($(\p)!0.5!(\q)$);
+  \fill[glass] (m) circle (0.78); \draw[rim,line width=1.4pt] (m) circle (0.78);
+  \foreach \t in {0,120,240} \draw[ink,fill=light,line width=0.9pt] ($(m)+(\r+\t:0.78)$) circle (0.13);
+  \node[ink] at (m) {1/4};}
+% between two sides: the chain law
+\draw[soft,line width=1pt,{Stealth[length=2.4mm]}-{Stealth[length=2.4mm]}] (4.4,0.7)--(4.98,1.62);
+\node[soft,anchor=east] at (4.5,1.5) {1/2\,$\times$\,1/2};
+\foreach \p in {a,b,c} \fill[ink] (\p) circle (0.11);
+\node[ink,anchor=north east] at ($(a)+(-0.05,-0.05)$) {\textit{a}};
+\node[ink,anchor=north west] at ($(b)+(0.05,-0.05)$) {\textit{b}};
+\node[ink,anchor=south] at ($(c)+(0,0.12)$) {\textit{c}};
+% the white card behind everything: it follows the picture, with the same margin on all sides
+\begin{scope}[on background layer]\fill[white,rounded corners=8pt] ($(current bounding box.south west)+(-0.35,-0.3)$) rectangle ($(current bounding box.north east)+(0.35,0.3)$);\end{scope}
+\end{tikzpicture}
+\end{document}

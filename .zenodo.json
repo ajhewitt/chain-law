@@ -1,0 +1,66 @@
+{
+  "title": "The chain law: quantum kinematics from a ranking of answers",
+  "upload_type": "software",
+  "version": "1.0",
+  "language": "eng",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "creators": [
+    {
+      "name": "Hewitt, Alastair",
+      "affiliation": "antÉ – Institute for Research in Anticipatory Systems",
+      "orcid": "0009-0005-0373-993X"
+    }
+  ],
+  "description": "<p>Questions are put to a system one after another, and each is answered yes or no. Given is which of two sequences of answers is the more plausible, and nothing else: no probability, no state and no space. We prove that ten conditions on this ranking hold if and only if the answers are projections of a complex Hilbert space of dimension at least three and the sequences are ranked by the Born rule. Six conditions are general: any two sequences can be compared, the comparison is transitive, to have asked nothing is not the least plausible, a question put again at once gets the same answer, of two answers the more plausible one has the less plausible no, and an advantage adds up. The other four are the parts of two assumptions. (1) What a state settles makes no difference to it: every state has a question of its own, and asking beforehand what the state settles makes no difference to finding it. This is the chain law. (2) The order of two noes in a round trip can matter, that of two round trips cannot. The space is unique, the probabilities of the Born rule are the only ones that fit the ranking, the states are the rays, and answers change them by the rule of Lüders. None of the ten conditions can be left out: for each there is a ranking that has the other nine and does not come from a complex Hilbert space. The proof is checked in Lean 4. The library also has the main results of six papers on the chain law, and pages with worked examples explain them. One of the pages proves a theorem on hidden states. Suppose that a hidden state lies behind the quantum state, and that a question whose answer is certain does not change the probabilities of the hidden states. Then no hidden state belongs to two different pure states, from dimension three on.</p>",
+  "notes": "<p>Read the pages: <a href=\"https://ajhewitt.github.io/chain-law/\">ajhewitt.github.io/chain-law</a>. The theorem and its proof in outline: <a href=\"https://ajhewitt.github.io/chain-law/lean/Reconstruction/\">lean/Reconstruction</a>.</p><p>The record holds the pages with their pictures, and the folder lean with the library: premises, results and proofs, for Lean 4.33.1 and Mathlib. The pages are licensed under CC BY 4.0, the Lean files under the Apache License 2.0. The 25 files in lean/Canon are from <i>Quantum topology in Lean</i>, Copyright 2026 Anthropic PBC, and are unchanged. Version 1.0. The papers: <i>Filters leave pure states pure</i>, <a href=\"https://doi.org/10.5281/zenodo.25702842\">doi:10.5281/zenodo.25702842</a>, <i>Transition probabilities with the chain law fix the scalars of a Hermitian space</i>, <a href=\"https://doi.org/10.5281/zenodo.25033266\">doi:10.5281/zenodo.25033266</a>, <i>Transition probabilities on orthocomplemented projective planes</i>, <a href=\"https://doi.org/10.5281/zenodo.25033319\">doi:10.5281/zenodo.25033319</a>, <i>A trichotomy for the chain law on orthocomplemented projective planes</i>, <a href=\"https://doi.org/10.5281/zenodo.25506379\">doi:10.5281/zenodo.25506379</a>, <i>The Born rule without probabilities</i>, <a href=\"https://doi.org/10.5281/zenodo.25575390\">doi:10.5281/zenodo.25575390</a>, and <i>Quantum kinematics from sequences of answers</i>, <a href=\"https://doi.org/10.5281/zenodo.25580797\">doi:10.5281/zenodo.25580797</a>.</p>",
+  "keywords": [
+    "reconstruction of quantum theory",
+    "chain law",
+    "Born rule",
+    "comparative probability",
+    "sequential measurement",
+    "complex numbers in quantum theory",
+    "hidden variables",
+    "Lean 4",
+    "formal proof"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25702842",
+      "relation": "cites",
+      "resource_type": "publication-preprint",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25033266",
+      "relation": "cites",
+      "resource_type": "publication-preprint",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25033319",
+      "relation": "cites",
+      "resource_type": "publication-preprint",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25506379",
+      "relation": "cites",
+      "resource_type": "publication-preprint",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25575390",
+      "relation": "cites",
+      "resource_type": "publication-preprint",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25580797",
+      "relation": "cites",
+      "resource_type": "publication-preprint",
+      "scheme": "doi"
+    }
+  ]
+}

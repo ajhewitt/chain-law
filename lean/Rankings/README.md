@@ -12,6 +12,73 @@ Of two sequences of states, which one is the more plausible? Three rules for a r
 
 The folder [`Proofs`](Proofs) holds the work. What more than one system uses is in [`Shared`](../Shared).
 
+## Premises
+
+**States and tests.** Some states exclude each other. If a test for the state `z` gets the answer no, a state `w` is left. A state `z` is *implied* between `x` and `y` if it is `x`, or if the answer no to `z` would lead from `x` to a state that excludes `y`. A sequence is a row of tests that all get the answer yes.
+
+```lean
+structure Excl (X : Type*) where
+  perp : X → X → Prop
+  symm : ∀ {x y}, perp x y → perp y x
+  irrefl : ∀ x, ¬ perp x x
+
+def Leaves (x z w : X) : Prop := E.perp w z ∧ ¬ E.perp x w ∧ ∀ y, E.perp y z → (E.perp w y ↔ E.perp x y)
+
+def Implied (x z y : X) : Prop := z = x ∨ z ≠ x ∧ ∃ w, E.Leaves x z w ∧ E.perp y w
+
+inductive Seq : X → X → Type _
+  | nil (x : X) : Seq x x
+  | cons (x : X) {y z : X} (ne : x ≠ y) (h : ¬ E.perp x y) (S : Seq y z) : Seq x z
+```
+
+**A ranking, and no numbers.** Of two sequences that begin in the state `a`, which one is the more plausible?
+
+```lean
+structure Ranking (a : X) where
+  ge : E.From a → E.From a → Prop
+  refl : ∀ U, ge U U
+  trans : ∀ {U V W}, ge U V → ge V W → ge U W
+```
+
+**The rules.** An implied state makes no difference (R1). This is the chain law. A further yes costs (R2). An advantage makes up for some detour (R3). (`P.app S` is `P` followed by `S`, `Seq.step` is one test, `R.tie` says that two sequences tie, and `R.gt` that the one is more plausible than the other.)
+
+```lean
+def R1 : Prop := ∀ {x y z b : X} (P : E.Seq a x) (S : E.Seq y b) (xy : ¬ E.perp x y) (xz : ¬ E.perp x z)
+  (zy : ¬ E.perp z y), E.Implied x z y →
+    R.tie (P.app ((Seq.step xy).app S)).fr (P.app ((Seq.step xz).app ((Seq.step zy).app S))).fr
+
+def R2 : Prop := ∀ {x y : X} (P : E.Seq a x) (h : ¬ E.perp x y), x ≠ y → R.gt P.fr (P.app (Seq.step h)).fr
+
+def R3 : Prop := ∀ {x : X} (U : E.Seq a x) (V : E.From a), R.gt U.fr V →
+  ∃ L : E.Seq x x, L.length ≠ 0 ∧ R.ge (U.app L).fr V
+```
+
+[`Premises.lean`](Premises.lean) has three more rules, `R4` to `R6`, and three conditions on the states, `Rich`. They are needed only if there is no space to begin with.
+
+## Results
+
+**With a space, the rules leave only the Born rule.** On the rays of a real, complex or quaternionic inner-product space of dimension at least three, a ranking that compares any two sequences has the rules (R1) to (R3) if and only if it is the order by the products of the Born weights, `H.pi`.
+
+```lean
+def born_ranking : Prop := ∀ {K : Type} [NormedDivisionRing K] [NormedAlgebra ℝ K] [StarRing K] [Scalars K]
+    {V : Type v} [AddCommGroup V] [Module Kᵐᵒᵖ V] (H : Herm K V), H.Inner → 3 ≤ Module.rank Kᵐᵒᵖ V →
+    ∀ (a : Point (Submodule Kᵐᵒᵖ V)) (R : H.excl.Ranking a),
+  R.Total → ((R.R1 ∧ R.R2 ∧ R.R3) ↔ ∀ U W : H.excl.From a, R.ge U W ↔ H.pi W.2 ≤ H.pi U.2)
+```
+
+From dimension four on, implied states know the amplitudes as well (`amplitudes`), and the sequences that return to their beginning tell the real numbers, the complex numbers and the quaternions apart (`returns`).
+
+**Without a space, the space comes out.** Let the states have the three conditions, and let the ranking compare any two sequences. Then the six rules hold if and only if the states are the rays of a dense part of a Hilbert space over `ℝ`, `ℂ` or `ℍ`, two states exclude each other when their rays are orthogonal, and the ranking is the Born ranking. The space is unique (`unique`).
+
+```lean
+def hilbert_space : Prop := ∀ {X : Type u} (E : Excl X), E.Rich → ∀ (a : X) (R : E.Ranking a), R.Total →
+  ((R.R1 ∧ R.R2 ∧ R.R3 ∧ R.R4 ∧ R.R5 ∧ R.R6) ↔ R.HasSpace ℝ ∨ R.HasSpace ℂ ∨ R.HasSpace ℍ)
+```
+
+## Limits
+
+[`Limits.lean`](Limits.lean) has an example for each of the six rules in which it alone fails (`needed_R1` to `needed_R6`), and examples for two of the conditions on the states. The third condition asks for four states that exclude one another; with only three the octonion plane is possible as well (`three_states`, in `Further.lean`). In dimension two the rules (R1) to (R3) leave other rankings (`dimension_two`).
+
 ## The results, and where their proofs come together
 
 ### In [`Results.lean`](Results.lean)

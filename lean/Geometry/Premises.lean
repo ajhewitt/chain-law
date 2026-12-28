@@ -17,8 +17,12 @@ A geometry with right angles, and numbers on it that obey the chain law.  This f
   angles, with the chain law.  If they obey the rule for sums as well, they are a *transition probability*
   (`Ortho.IsTransition`).  Both are written out below, in `grade_written_out` and `transition_written_out`.
 
-Two parts of this can themselves be results, from other premises:
+Parts of this can themselves be results, from other premises:
 
+* **A test for every pure state.**  A state space of finite dimension, in which every pure state has a least test that it
+  is sure to pass, with a no that leaves alone every state that is sure to give it (`StateSpace.Tests`).  If the
+  probabilities are symmetric (`Tests.Symmetric`), what a no leaves of a pure state is pure, and the axioms of the next
+  item come out, with their lattice.
 * **States and tests.**  A state space, its effects and its filters, with the axioms of Cassinelli and Lahti
   (`StateSpace`, `Postulate`; the numbers of the axioms are theirs).  Axiom 7 is von Neumann's projection postulate.
   Here the chain law comes out.
@@ -137,6 +141,36 @@ structure IsFilter (fil : W → (W →ₗ[ℝ] W)) (φ : W →ₗ[ℝ] W) : Prop
   F1 : ∀ α ∈ M.pure, M.e (φ α) = 1 → φ α = α
   F2 : ∀ α ∈ M.pure, M.e (φ (φ α)) = M.e (φ α)
   I1 : ∀ α ∈ M.pure, φ α ≠ 0 → M.e (φ α) = M.e (fil ((M.e (φ α))⁻¹ • φ α) α)
+
+/-! #### A test for every pure state -/
+
+/-- **A test for every pure state.**  For every pure state `x` there is a test `test x` that `x` is sure to pass, and it is
+    the least of all these tests.  And there is what its no leaves: `no x` is a positive linear map, what it leaves of `w`
+    has the intensity `e(w) - test x w`, and a state that is sure to give the no is left as it is. -/
+structure Tests (M : StateSpace W) where
+  test : W → (W →L[ℝ] ℝ)
+  no : W → (W →ₗ[ℝ] W)
+  effect : ∀ x ∈ M.pure, test x ∈ M.effects
+  sure : ∀ x ∈ M.pure, test x x = 1
+  least : ∀ x ∈ M.pure, ∀ f ∈ M.effects, f x = 1 → ∀ w ∈ M.cone, test x w ≤ f w
+  maps : ∀ x ∈ M.pure, ∀ w ∈ M.cone, no x w ∈ M.cone
+  weight : ∀ x ∈ M.pure, ∀ w ∈ M.cone, M.e (no x w) = M.e w - test x w
+  alone : ∀ x ∈ M.pure, ∀ y ∈ M.states, test x y = 0 → no x y = y
+
+namespace Tests
+
+variable {M} (T : M.Tests)
+
+/-- **The probabilities are symmetric**: `y` passes the test for `x` as often as `x` passes the test for `y`. -/
+def Symmetric : Prop := ∀ x ∈ M.pure, ∀ y ∈ M.pure, T.test x y = T.test y x
+
+/-- **Three pure states that exclude one another** -/
+def Three : Prop := ∃ x ∈ M.pure, ∃ y ∈ M.pure, ∃ z ∈ M.pure, T.test x y = 0 ∧ T.test x z = 0 ∧ T.test y z = 0
+
+/-- **No separate parts**: for any two pure states there is a pure state that excludes neither of them. -/
+def Whole : Prop := ∀ x ∈ M.pure, ∀ y ∈ M.pure, ∃ z ∈ M.pure, T.test x z ≠ 0 ∧ T.test y z ≠ 0
+
+end Tests
 
 end StateSpace
 

@@ -2,7 +2,7 @@
 
 *How much of quantum theory follows from one small [rule of probability](https://en.wikipedia.org/wiki/Chain_rule_%28probability%29)?*
 
-This page is for readers who have met quantum mechanics in a course and have wondered where its rules come from. It explains the idea behind [five papers](#five-papers). You do not need the papers to follow it.
+This page is for readers who have met quantum mechanics in a course and have wondered where its rules come from. It explains the idea behind [six papers](#six-papers) and [the result](#what-it-takes-in-the-end) to which they lead. You do not need the papers to follow it.
 
 ## What question does a polarizer ask of a photon?
 
@@ -61,33 +61,44 @@ Many have looked for a better beginning. Each school has to put something in, an
 | Information and circuits | [Hardy 2001](https://arxiv.org/abs/quant-ph/0101012); [Chiribella, D’Ariano and Perinotti 2011](https://doi.org/10.1103/PhysRevA.84.012311); [Masanes and Müller 2011](https://doi.org/10.1088/1367-2630/13/6/063001) | Several systems side by side, reversible transformations, finite dimension | Complex quantum theory in finite dimension |
 | Questions in a row | these papers; in other ways [Goyal, Knuth and Skilling 2010](https://doi.org/10.1103/PhysRevA.81.022109) and [van de Wetering 2019](https://doi.org/10.1063/1.5093504) | The chain law, a question of its own for every state, and a rule about order | Complex Hilbert space, finite or infinite, from three dimensions on |
 
-## Five papers
+## Six papers
 
-Each paper takes away something that is usually given, and asks what the chain law leaves. “Dimension” counts exclusive answers: a qubit has two.
+Paper 0 asks where the chain law comes from. Papers 1 to 5 begin with it. Each of them takes away something that is usually given, and asks what the chain law leaves. At the end stands the **result**, [a theorem from which nothing more can be taken away](#what-it-takes-in-the-end). “Dimension” counts exclusive answers: a qubit has two.
 
-<p align="center"><img src="pictures/papers.svg" width="560" alt="The five papers as a diagram. Paper 2 needs theorems of Paper 1, and Paper 3 needs one of Paper 2. Ideas go on with new proofs from 1 to 3 and 4, from 2 to 5, from 3 to 4 and 5, and from 4 to 5."></p>
+<p align="center"><img src="pictures/papers.svg" width="640" alt="The six papers and their result as a diagram. Paper 0 stands at the left and gives the chain law to Papers 1 and 2. Paper 2 needs theorems of Paper 1, and Paper 3 needs one of Paper 2. Ideas go on with new proofs from 1 to 3 and 4, from 2 to 5, and from 3 to 4 and 5. The result stands at the right and needs theorems of Papers 3, 4 and 5."></p>
 
-1. **Without a number system.** The space has an inner product, but nobody says which numbers it is built on. Only the real numbers, the complex numbers and the quaternions remain, or parts of them such as the fractions, and the probabilities have to follow the Born rule.<br>
-   *Transition probabilities with the chain law fix the scalars of a Hermitian space*: [PDF](https://github.com/ajhewitt/chain-law-hermitian/blob/main/chain_law_hermitian_spaces.pdf), [repository](https://github.com/ajhewitt/chain-law-hermitian), [doi:10.5281/zenodo.25033266](https://doi.org/10.5281/zenodo.25033266)
-2. **Without coordinates.** In three dimensions there are geometries without any good system of coordinates. Only four kinds of planes remain, the real, complex, quaternionic and octonionic ones, or parts of them.<br>
-   *Transition probabilities on orthocomplemented projective planes*: [PDF](https://github.com/ajhewitt/chain-law-planes/blob/main/chain_law_projective_planes.pdf), [repository](https://github.com/ajhewitt/chain-law-planes), [doi:10.5281/zenodo.25033319](https://doi.org/10.5281/zenodo.25033319)
-3. **Without sums.** Nobody says that the probabilities of exclusive answers add up. Exactly three cases remain, each for a whole plane at once. The larger of the two counts alone; or they add up once the scale is changed, and the plane is one of the four kinds above; or both can be as small as you like.<br>
-   *A trichotomy for the chain law on orthocomplemented projective planes*: [PDF](https://github.com/ajhewitt/chain-law-trichotomy/blob/main/chain_law_trichotomy.pdf), [repository](https://github.com/ajhewitt/chain-law-trichotomy), [doi:10.5281/zenodo.25506379](https://doi.org/10.5281/zenodo.25506379)
-4. **Without numbers.** In the place of probabilities there is only a ranking: which of two sequences of tests is the more plausible? On a Hilbert space two rules give the order of the Born rule, and a third leaves no other ranking. From four dimensions on, the space need not be given either. It comes out, and so do the amplitudes.<br>
-   *The Born rule without probabilities*: [PDF](https://github.com/ajhewitt/chain-law-born/blob/main/chain_law_born_rule.pdf), [repository](https://github.com/ajhewitt/chain-law-born), [doi:10.5281/zenodo.25575390](https://doi.org/10.5281/zenodo.25575390)
-5. **Without a space.** Given are the probabilities of sequences of answers, and nothing else. States, superpositions, amplitudes, the Born rule and the change of a state by an answer all come out.<br>
-   *Quantum kinematics from sequences of answers*: [PDF](https://github.com/ajhewitt/chain-law-kinematics/blob/main/chain_law_kinematics.pdf), [repository](https://github.com/ajhewitt/chain-law-kinematics), [doi:10.5281/zenodo.25580797](https://doi.org/10.5281/zenodo.25580797)
+**0. Without the chain law.** Here states can be mixed, and every pure state has a filter, as every polarization has a polarizer. Suppose that *x* passes the filter for *y* with the same probability as *y* the filter for *x*, whatever the two pure states are. Then what a filter leaves of a pure state is always pure, and the chain law follows. What remains are the states of quantum theory and of its few relatives. The converse holds, too, from three exclusive states on: the chain law makes the two probabilities the same. The proof takes this step from Paper 5.<br>
+*Filters leave pure states pure*: [PDF](https://github.com/ajhewitt/chain-law-pure/blob/main/chain_law_pure_states.pdf), [repository](https://github.com/ajhewitt/chain-law-pure), [doi:10.5281/zenodo.25702842](https://doi.org/10.5281/zenodo.25702842); closes [\[1\]](questions.md#q1) [\[2\]](questions.md#q2) [\[3\]](questions.md#q3) [\[4\]](questions.md#q4)
+
+**1. Without a number system.** The space has an inner product, but nobody says which numbers it is built on. Only the real numbers, the complex numbers and the quaternions remain, or parts of them such as the fractions, and the probabilities have to follow the Born rule.<br>
+*Transition probabilities with the chain law fix the scalars of a Hermitian space*: [PDF](https://github.com/ajhewitt/chain-law-hermitian/blob/main/chain_law_hermitian_spaces.pdf), [repository](https://github.com/ajhewitt/chain-law-hermitian), [doi:10.5281/zenodo.25033266](https://doi.org/10.5281/zenodo.25033266); closes [\[5\]](questions.md#q5) [\[6\]](questions.md#q6) [\[7\]](questions.md#q7)
+
+**2. Without coordinates.** In three dimensions there are geometries without any good system of coordinates. Only four kinds of planes remain, the real, complex, quaternionic and octonionic ones, or parts of them.<br>
+*Transition probabilities on orthocomplemented projective planes*: [PDF](https://github.com/ajhewitt/chain-law-planes/blob/main/chain_law_projective_planes.pdf), [repository](https://github.com/ajhewitt/chain-law-planes), [doi:10.5281/zenodo.25033319](https://doi.org/10.5281/zenodo.25033319); closes [\[8\]](questions.md#q8)
+
+**3. Without sums.** Nobody says that the probabilities of exclusive answers add up. Exactly three cases remain, each for a whole plane at once. The larger of the two counts alone; or they add up once the scale is changed, and the plane is one of the four kinds above; or both can be as small as you like.<br>
+*A trichotomy for the chain law on orthocomplemented projective planes*: [PDF](https://github.com/ajhewitt/chain-law-trichotomy/blob/main/chain_law_trichotomy.pdf), [repository](https://github.com/ajhewitt/chain-law-trichotomy), [doi:10.5281/zenodo.25506379](https://doi.org/10.5281/zenodo.25506379)
+
+**4. Without numbers.** In the place of probabilities there is only a ranking: which of two sequences of tests is the more plausible? On a Hilbert space two rules give the order of the Born rule, and a third leaves no other ranking. From four dimensions on, the space need not be given either. It comes out, and so do the amplitudes.<br>
+*The Born rule without probabilities*: [PDF](https://github.com/ajhewitt/chain-law-born/blob/main/chain_law_born_rule.pdf), [repository](https://github.com/ajhewitt/chain-law-born), [doi:10.5281/zenodo.25575390](https://doi.org/10.5281/zenodo.25575390)
+
+**5. Without a space.** Given are the probabilities of sequences of answers, and nothing else. States, superpositions, amplitudes, the Born rule and the change of a state by an answer all come out.<br>
+*Quantum kinematics from sequences of answers*: [PDF](https://github.com/ajhewitt/chain-law-kinematics/blob/main/chain_law_kinematics.pdf), [repository](https://github.com/ajhewitt/chain-law-kinematics), [doi:10.5281/zenodo.25580797](https://doi.org/10.5281/zenodo.25580797)
 
 ## What it takes in the end
 
-Paper 5 makes two assumptions.
+Each paper takes something away. How far can this go? In the end there are only questions, their answers, and a ranking: of two sequences of answers, which is the more plausible? No probability is given, no state and no space. Three plain conditions go with the ranking. A question put again at once gets the same answer. The more plausible a yes, the less plausible its no. And an advantage, repeated often enough, makes up for any loss. Then there are two assumptions.
 
-1. **What a state settles makes no difference to it.** This is the chain law, together with the assumption that every state can be asked for by a question of its own.
+1. **What a state settles makes no difference to it.** Every state is pure: a question of its own singles it out. And asking beforehand what it settles makes no difference to finding it, which is the chain law.
 2. **The order of two questions in a round trip can matter. The order of two round trips cannot.**
+
+> **The result.** Every such ranking comes from quantum theory. Out come a complex Hilbert space of three or more dimensions, its states and its questions, the change that an answer makes, and the Born rule. Nothing else fits, and nothing more can be taken away: without any one of the conditions something else is possible as well.
+
+So four of the six sentences of [the textbook](#what-the-textbook-takes-for-granted) are results, and not even a probability has to be given for them. The converse holds, too: on every such space the Born rule gives a ranking of this kind. A computer has checked every step of the proof. The folder [`lean`](lean/README.md) has the exact words, and for each condition an example that has all the others.
 
 What is a round trip? Send vertically polarized light into the two arms of an interferometer. In one arm, let it pass a polarizer for diagonal light, then one for circular light, and then one for vertical light. It has made a round trip: its polarization is what it was. But it is weaker, and its phase against the other arm has shifted by 45 degrees. Exchange the diagonal and the circular polarizer, and the phase shifts by 45 degrees the other way. So the order of two questions in a round trip matters. Two whole round trips can be exchanged, since each of them only changes the strength and the phase. A [worked example](examples/round-trip.md) has the numbers.
 
-The two assumptions hold if and only if the answers follow quantum theory on a complex Hilbert space of three or more dimensions. The folder [`lean`](lean/README.md#answers) states the two as premises and this as their result, in formal terms, with a proof that a computer has checked. The proof also says what the space is made of:
+Paper 5 makes the same two assumptions about probabilities, and its proof says what the space is made of:
 
 - **Its vectors are changes.** Each records what it changes to put a question.
 - **The imaginary unit is a difference in order.** Up to a factor, it is the difference between the two orders of two questions in a round trip.
@@ -98,7 +109,8 @@ The two assumptions hold if and only if the answers follow quantum theory on a c
 - **Time.** The papers say nothing about what happens while no question is asked.
 - **Why this answer?** Why a question gets the answer that it gets remains as open as before. Paper 5 only notes a price: whatever tells you the answer to an open question beforehand costs something that was certain.
 - **Ideal questions.** That every state has a question of its own is an idealization.
-- **Order.** The chain law can be traced to something simpler, at least for one half of a maximally entangled pair. For the rule about round trips no such source is known.
+- **Order.** The chain law can be traced to something simpler: for states that can be mixed in Paper 0, and for one half of a maximally entangled pair in Paper 5. For the rule about round trips no such source is known.
+- **Weaker conditions.** None of the conditions for the result can be left out. Whether one of them could be weakened is not known.
 - **No new predictions.** The papers ask where the rules come from. They do not change them.
 
 ## Reading on
@@ -106,11 +118,15 @@ The two assumptions hold if and only if the answers follow quantum theory on a c
 - *You know quantum mechanics from a course:* begin with the introduction and the conclusion of Paper 5, then read the introduction of Paper 4.
 - *You want to see it at work:* go through a [worked example](examples/README.md).
 - *You like geometry:* begin with Paper 2, then read Papers 1 and 3.
-- *You want to know exactly what goes in and what comes out:* the folder [`lean`](lean/README.md) states the premises and the results of the whole project in the language of the proof checker Lean, which has checked every proof.
+- *You think of states as the points of a convex set:* begin with Paper 0.
+- *You come from QBism:* read [what *q* counts, and when it is 2](applications/urgleichung.md); closes [\[9\]](questions.md#q9) [\[10\]](questions.md#q10).
+- *You ask whether the state is real or only knowledge:* read [whether something is hidden behind it](applications/hidden-states.md); closes [\[11\]](questions.md#q11).
+- *You want to know exactly what goes in and what comes out:* the folder [`lean`](lean/README.md) states the result in the language of the proof checker Lean, which has checked every proof, and [this page](lean/Reconstruction/README.md) says how the proof goes. The folder has the main results of the papers, too, of Paper 0 those in finite dimension.
+- *You want to know what is settled here:* the page of [closed questions](questions.md) says who asked them, and where the answers are. The numbers behind the word “closes” lead there.
 - *You want to check a formula or an example:* every repository has a folder `anc` with scripts for this.
 
 ## Citing and licence
 
-Please cite the papers; the DOIs above always lead to the current versions. These pages and their pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. The Lean files in the folder `lean` are licensed under the [Apache License 2.0](lean/LICENSE). Claude (Anthropic) was used throughout this work, as each paper says, and also for these pages; the author is responsible for the content.
+Please cite the papers; the DOIs above always lead to the current versions. For the result at the end, for the theorems on the pages of applications, and for the proofs in Lean, please cite version 1.0 of this repository, which is archived on Zenodo. These pages and their pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. The Lean files in the folder `lean` are licensed under the [Apache License 2.0](lean/LICENSE). Claude (Anthropic) was used throughout this work, as each paper says, and also for these pages; a few ideas began with ChatGPT (OpenAI). The author is responsible for the content.
 
 Alastair Hewitt, antÉ – Institute for Research in Anticipatory Systems, ORCID [0009-0005-0373-993X](https://orcid.org/0009-0005-0373-993X)

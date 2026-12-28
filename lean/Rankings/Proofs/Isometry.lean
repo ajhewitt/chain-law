@@ -56,6 +56,10 @@ theorem IsSpace.big (a : X) : ∀ u ∈ (M.ry rich a).W (Table.raySet K (nv H φ
   exact Table.big_vec (T := M.table rich a) M.bw_comm a M.inner M.nv_one M.nv_num (z _ _ bc) (z _ _ bd) (z _ _ be) (z _ _ cd)
     (z _ _ ce) (z _ _ de)
 
+theorem IsSpace.orth (a : X) : ∀ u ∈ (M.ry rich a).W (Table.raySet K (nv H φ)) (nv H φ a),
+    ∃ w ∈ (M.ry rich a).W (Table.raySet K (nv H φ)) (nv H φ a), w ≠ 0 ∧ H.form u w = 0 := fun u hu => by
+  obtain ⟨w, h, n, o, -⟩ := M.big rich a u hu u hu; exact ⟨w, h, n, o⟩
+
 include M rich in
 theorem IsSpace.ray_dense : ∀ v, ∀ ε > 0, ∃ u ∈ Table.raySet K (nv H φ), H.len (v - u) < ε := by
   intro v ε hε
@@ -230,10 +234,11 @@ theorem exists_isometry (rich : E.Rich) (same : ∀ x y, bw H φ x y = bw H' φ'
   have mem' := fun {v} => M'.w_iff rich F' (v := v)
   have hea := M.he a
   have hea' := M'.he a
-  have big := M.big rich a
-  have big' := M'.big rich a
+  have two := M.big rich a
+  have big := M.orth rich a
+  have big' := M'.orth rich a
   -- one direction
-  obtain ⟨w₀, h0, n0, -⟩ := big 0 (R.W_zero hea) 0 (R.W_zero hea)
+  obtain ⟨w₀, h0, n0, -⟩ := big 0 (R.W_zero hea)
   obtain ⟨x₀, hx₀, e0⟩ := mem.1 h0
   have xa₀ : x₀ ≠ a := fun k => n0 (by rw [e0]; exact (M.w_zero F hx₀).2 k)
   have n0' : w' x₀ ≠ 0 := fun k => xa₀ ((M'.w_zero F' hx₀).1 k)
@@ -295,7 +300,7 @@ theorem exists_isometry (rich : E.Rich) (same : ∀ x y, bw H φ x y = bw H' φ'
     · have xa := (M.w_zero F hx).1 x0
       have za := (M.w_zero F hz).1 (by rw [h, x0, smul_zero])
       rw [(M'.w_zero F' hz).2 za, (M'.w_zero F' hx).2 xa, smul_zero]
-    obtain ⟨v, hv, v0, o1, o2⟩ := big _ (mem.2 ⟨x₀, hx₀, rfl⟩) _ (mem.2 ⟨x, hx, rfl⟩)
+    obtain ⟨v, hv, v0, o1, o2⟩ := two _ (mem.2 ⟨x₀, hx₀, rfl⟩) _ (mem.2 ⟨x, hx, rfl⟩)
     obtain ⟨y, hy, rfl⟩ := mem.1 hv
     exact move hy hx ((nz hy).2 v0) ((nz hx).2 x0) (H.symm0 o2) (move hx₀ hy n0' ((nz hy).2 v0) o1 P₀) c hc z hz h
   have cancel : ∀ {p q : K'}, w' x₀ <• p = w' x₀ <• q → p = q := fun {p q} h => by

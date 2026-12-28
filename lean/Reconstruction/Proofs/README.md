@@ -1,0 +1,21 @@
+# Reconstruction: the proofs
+
+The way from the premises to the results. Each file uses, of this folder, only files that stand above it in the list.
+
+| File | What it holds |
+|---|---|
+| [`Cost`](Cost.lean) | A further answer makes no sequence more plausible |
+| [`States`](States.lean) | States of a ranking |
+| [`RoundTrips`](RoundTrips.lean) | What follows makes no difference to a comparison |
+| [`Ranking`](Ranking.lean) | From a ranking of answers to a table of numbers |
+| [`Exclusive`](Exclusive.lean) | Three states that exclude one another |
+| [`Probabilities`](Probabilities.lean) | The probabilities |
+| [`SameStates`](SameStates.lean) | The premises with and without numbers |
+| [`Ties`](Ties.lean) | Equal products tie |
+| [`Forward`](Forward.lean) | The numbers come out |
+| [`Backward`](Backward.lean) | From numbers to the premises |
+| [`Unique`](Unique.lean) | There are no other probabilities |
+
+| Folder | What it holds | Files |
+|---|---|---|
+| [`Limits`](Limits) | The rankings that show that no clause can be left out | 8 |
