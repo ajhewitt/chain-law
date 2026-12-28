@@ -64,30 +64,21 @@ theorem len_add_le (I : H.Inner) (u v : V) : H.len (u + v) ≤ H.len u + H.len v
 namespace Rayed
 
 variable {S : Set V} (R : H.Rayed S) (I : H.Inner) {e : V} (ee : H.form e e = 1) (he : e ∈ S)
-  (big : ∀ u ∈ R.W S e, ∀ v ∈ R.W S e, ∃ w ∈ R.W S e, w ≠ 0 ∧ H.form u w = 0 ∧ H.form v w = 0)
+  (big : ∀ u ∈ R.W S e, ∃ w ∈ R.W S e, w ≠ 0 ∧ H.form u w = 0)
 
 include I ee he big
 
 theorem W_neg {w : V} (hw : w ∈ R.W S e) : w <• (-1 : K) ∈ R.W S e := by
   by_cases w0 : w = 0
   · rw [w0, smul_zero]; exact R.W_zero he
-  obtain ⟨w₁, h1, n1, o, -⟩ := big w hw w hw
+  obtain ⟨w₁, h1, n1, o⟩ := big w hw
   exact R.W_move I ee he h1 hw (H.symm0 o) n1 w0 (by rw [smul_one']; exact h1)
-
-/-- the numbers do not depend on the vector -/
-theorem W_trans {w₁ w₂ : V} (h1 : w₁ ∈ R.W S e) (h2 : w₂ ∈ R.W S e) (n1 : w₁ ≠ 0) {l : K}
-    (hl : w₁ <• l ∈ R.W S e) : w₂ <• l ∈ R.W S e := by
-  by_cases n2 : w₂ = 0
-  · rw [n2, smul_zero]; exact R.W_zero he
-  obtain ⟨w₃, h3, n3, o1, o2⟩ := big w₁ h1 w₂ h2
-  have := R.W_move I ee he h3 h2 (H.symm0 o2) n3 n2 (R.W_move I ee he h1 h3 o1 n1 n3 hl)
-  rwa [neg_neg] at this
 
 theorem W_smul_add {w : V} (hw : w ∈ R.W S e) {l m : K} (hl : w <• l ∈ R.W S e) (hm : w <• m ∈ R.W S e) :
     w <• (l + m) ∈ R.W S e := by
   by_cases w0 : w = 0
   · rw [w0, smul_zero]; exact R.W_zero he
-  obtain ⟨w₂, h2, n2, o, -⟩ := big w hw w hw
+  obtain ⟨w₂, h2, n2, o⟩ := big w hw
   exact R.W_mult_add I ee he hw h2 o w0 n2 (R.W_neg I ee he big h2) hl hm
 
 /-- a vector of `W` in the direction of another one -/
@@ -131,6 +122,24 @@ theorem W_add {w w' : V} (hw : w ∈ R.W S e) (hw' : w' ∈ R.W S e) : w + w' �
   have e1 : w <• (1 + H.co w w') + H.rest w w' = w + w' := by
     rw [MulOpposite.op_add, add_smul, MulOpposite.op_one, one_smul]; unfold Herm.rest; abel
   rwa [e1] at this
+
+/-- the numbers do not depend on the vector -/
+theorem W_trans {w₁ w₂ : V} (h1 : w₁ ∈ R.W S e) (h2 : w₂ ∈ R.W S e) (n1 : w₁ ≠ 0) {l : K}
+    (hl : w₁ <• l ∈ R.W S e) : w₂ <• l ∈ R.W S e := by
+  -- for orthogonal vectors
+  have orth : ∀ {w w' : V}, w ∈ R.W S e → w' ∈ R.W S e → w ≠ 0 → H.form w w' = 0 → w <• l ∈ R.W S e → w' <• l ∈ R.W S e := by
+    intro w w' hw hw' n o h
+    by_cases n' : w' = 0
+    · rw [n', smul_zero]; exact R.W_zero he
+    have := R.W_neg I ee he big (R.W_move I ee he hw hw' o n n' h)
+    rwa [← smul_mul, neg_mul_neg, mul_one] at this
+  obtain ⟨r1, r2⟩ := R.W_parts I ee he big h1 h2 n1
+  obtain ⟨w₃, h3, n3, o3⟩ := big w₁ h1
+  have s1 := orth h1 r1 n1 (H.form_rest n1 w₂) hl
+  have s2 := orth h3 r2 n3 (by rw [H.smul_right, H.symm0 o3, zero_mul]) (orth h1 h3 n1 o3 hl)
+  have e1 : w₂ <• l = H.rest w₁ w₂ <• l + (w₁ <• H.co w₁ w₂) <• l := by
+    rw [← smul_add]; congr 1; unfold Herm.rest; rw [sub_add_cancel]
+  rw [e1]; exact R.W_add I ee he big s1 s2
 
 /-- the number `|w|²` -/
 theorem W_sq {w : V} (hw : w ∈ R.W S e) (w0 : w ≠ 0) : w <• (rk (H.len w ^ 2)⁻¹ : K) ∈ R.W S e := by

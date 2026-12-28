@@ -1,0 +1,195 @@
+import Answers.Proofs.Consequences
+import Answers.Proofs.Projections
+import Answers.Proofs.Register
+import Answers.Proofs.Unique
+import Answers.Words.AllProjections
+import Reconstruction.Proofs.Backward
+import Reconstruction.Further
+import Reconstruction.Limits
+import Reconstruction.Proofs.Forward
+import Reconstruction.Proofs.Limits.Almost
+import Reconstruction.Proofs.Limits.Fields
+import Reconstruction.Proofs.Limits.Machines
+import Reconstruction.Proofs.Unique
+import Reconstruction.Results
+
+/-!
+# The reconstruction: the proofs
+
+A proof for every statement of `Reconstruction/Results.lean`, `Reconstruction/Limits.lean` and `Reconstruction/Further.lean`, and the axioms
+on which it rests: those of Lean and Mathlib.
+-/
+
+set_option autoImplicit false
+
+noncomputable section
+
+universe u
+
+namespace ChainLaw.Plausibility
+
+variable {A : Type u} {R : Plausibility A} {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+
+theorem apply_eq (Qh : A → H →L[ℂ] H) (w : List A) (v : H) : World.apply Qh w v = apply Qh w v := by
+  induction w generalizing v with
+  | nil => rfl
+  | cons Q w ih => exact ih _
+
+variable [CompleteSpace H] {e : H} {Qh : A → H →L[ℂ] H}
+
+/-- the probabilities of the projections -/
+def Kinematics.world (K : R.Kinematics e Qh) : World A :=
+  (allProj e K.unit).pull (fun Q => (⟨Qh Q, K.proj Q⟩ : Proj ℂ H)) R.no R.no_no fun Q => Subtype.ext (K.no Q)
+
+theorem Kinematics.world_P (K : R.Kinematics e Qh) (w : List A) : K.world.P w = ‖apply Qh w e‖ ^ 2 := by
+  have h : ∀ (w : List A) (v : H), World.apply (fun Q : Proj ℂ H => Q.1) (w.map fun Q => (⟨Qh Q, K.proj Q⟩ : Proj ℂ H)) v = apply Qh w v := by
+    intro w
+    induction w with
+    | nil => intro v; rfl
+    | cons Q w ih => intro v; exact ih _
+  show ‖World.apply (fun Q : Proj ℂ H => Q.1) _ e‖ ^ 2 = _
+  rw [h]
+
+theorem Kinematics.order (K : R.Kinematics e Qh) (w v : List A) : R.ge w v ↔ K.world.P v ≤ K.world.P w := by
+  rw [K.world_P, K.world_P]; exact K.born w v
+
+theorem Kinematics.rep (K : R.Kinematics e Qh) {W : World A} (no : W.no = R.no) (h : ∀ w, W.P w = ‖apply Qh w e‖ ^ 2) :
+    World.Rep W e Qh where
+  unit := K.unit
+  proj := K.proj
+  no Q := by rw [no]; exact K.no Q
+  born w := by rw [h, apply_eq]
+  dense := by simp only [apply_eq]; exact K.dense
+  ray w hw := by rw [apply_eq] at hw ⊢; exact K.ray w hw
+
+theorem Kinematics.fit (K : R.Kinematics e Qh) : Fit R K.world :=
+  fit_of_order rfl K.order (K.rep (W := K.world) rfl K.world_P).one
+
+/-- the premises hold for projections -/
+theorem Kinematics.premises (K : R.Kinematics e Qh) : R.Ranks ∧ R.AddsUp ∧ ∃ ans, R.Premise1 ans ∧ R.Premise2 ans := by
+  have r := K.rep (W := K.world) rfl K.world_P
+  have F := K.fit
+  refine ⟨ranks_of_order rfl K.order (r.ans (World.own _)), addsUp_of_order F K.order, fun x => r.ans (F.states x),
+    F.of_one (fun w v h => (K.order w v).2 h.ge) r.one, ?_⟩
+  have : F.ask (fun x => r.ans (F.states x)) = r.ans := funext fun s => by
+    show r.ans (F.states (F.states.symm s)) = _; rw [Equiv.apply_symm_apply]
+  obtain ⟨a, b, c, -, -, -, h⟩ := (F.two_iff _).2 (by rw [this]; exact r.two K.three)
+  exact ⟨a, b, c, h⟩
+
+/-- the probabilities of a ranking -/
+theorem Kinematics.probabilities_iff (K : R.Kinematics e Qh) (P : List A → ℝ) :
+    R.Probabilities P ↔ ∀ w, P w = ‖apply Qh w e‖ ^ 2 := by
+  constructor
+  · intro h w
+    rw [← K.world_P]
+    exact (K.rep (W := K.world) rfl K.world_P).probabilities_unique h.nonneg h.nil h.split
+      (fun w v k => (h.order w v).1 ((K.order w v).2 k)) K.three w
+  · intro h
+    refine ⟨fun w => by rw [h]; positivity, by rw [h]; show ‖e‖ ^ 2 = 1; rw [K.unit, one_pow], fun w Q => ?_, fun w v => ?_⟩
+    · simp only [h, ← K.world_P]; exact K.world.split w Q
+    · rw [h, h]; exact K.born w v
+
+end ChainLaw.Plausibility
+
+namespace Reconstruction
+
+open ChainLaw ChainLaw.Plausibility
+
+theorem space_proved : space.{u} := by
+  intro A R
+  constructor
+  · rintro ⟨K, ad, ans, H1, H2⟩
+    obtain ⟨W, no, ord, ask, h1, h2⟩ := H1.exists_numbers K H2 ad
+    obtain ⟨H, _, _, _, e, Qh, r, hr⟩ := World.premises_iff.1 ⟨ask, h1, h2⟩
+    refine ⟨H, _, _, _, e, Qh, ⟨hr, r.unit, r.proj, fun Q => by rw [← no]; exact r.no Q, fun w v => ?_, ?_, fun w hw => ?_⟩⟩
+    · rw [ord, r.born, r.born, apply_eq, apply_eq]
+    · have := r.dense; simp only [apply_eq] at this; exact this
+    · rw [← apply_eq] at hw ⊢; exact r.ray w hw
+  · rintro ⟨H, _, _, _, e, Qh, K⟩
+    exact K.premises
+
+theorem born_proved : born.{u} := fun _ _ _ _ _ _ _ _ K => K.probabilities_iff
+
+theorem states_proved : states.{u} := by
+  intro A R H _ _ _ e Qh K
+  have r := K.rep (W := K.world) rfl K.world_P
+  have F := K.fit
+  obtain ⟨ψ, h1, h2, h3, h4⟩ := r.born_luders
+  refine ⟨fun x => ψ (F.states x), fun x => h1 _, fun x y h => F.states.injective (h4 _ _ h), fun x v v' => ?_, fun x v y => ?_⟩
+  · rw [F.order K.order, h2, h2, apply_eq, apply_eq]
+  · rw [F.leads_iff, h3]; simp only [apply_eq]
+
+theorem unique_proved : unique.{u} := by
+  intro A R H _ _ _ H₁ _ _ _ e e₁ Qh Qh₁ K K₁
+  have h : ∀ w, K.world.P w = ‖apply Qh₁ w e₁‖ ^ 2 := by
+    refine (K₁.probabilities_iff _).1 ((K.probabilities_iff _).2 K.world_P)
+  exact World.Rep.unique (K.rep (W := K.world) rfl K.world_P) (K₁.rep (W := K.world) rfl h)
+
+theorem occurs_proved : occurs.{u} := by
+  intro H _ _ _ e he hr
+  have r := allProj_rep (𝕜 := ℂ) e he
+  refine ⟨Proj ℂ H, (allProj (𝕜 := ℂ) e he).ranking, Subtype.val, ⟨hr, he, fun Q => Q.2, fun _ => rfl, fun w v => ?_, ?_, fun w hw => ?_⟩,
+    fun P hP => ⟨⟨P, hP⟩, rfl⟩⟩
+  · show (allProj (𝕜 := ℂ) e he).P v ≤ (allProj (𝕜 := ℂ) e he).P w ↔ _
+    rw [r.born, r.born, apply_eq, apply_eq]
+  · have := r.dense; simp only [apply_eq] at this; exact this
+  · have h : World.apply (fun Q : Proj ℂ H => Q.1) w e = apply (fun Q : Proj ℂ H => Q.1) w e := apply_eq _ w e
+    have k := r.ray w (by rw [h]; exact hw)
+    rwa [h] at k
+
+theorem minimal_proved : minimal := by
+  intro k
+  cases k with
+  | total => exact Three.minimalT
+  | transitive => exact Three.minimalL
+  | start => exact Three.minimalS
+  | again => exact Three.minimalCoin
+  | reverse => exact Three.minimalR
+  | addsUp => exact Three.minimalPower
+  | asks => exact Three.minimalLeft
+  | chain => exact Three.minimalAnew
+  | orderMatters => exact minimalReal
+  | roundTripsExchange => exact minimalQuat
+
+theorem further_answers_proved : further_answers.{u} := fun _ _ _ K H => H.cost K
+
+theorem exclusion_mutual_proved : exclusion_mutual.{u} := fun _ _ _ K H _ _ h => by
+  have := H.ranked K
+  exact H.symm h
+
+theorem what_follows_proved : what_follows.{u} := by
+  intro A R ans K ad H H2 x y u v w hu hv hw
+  have := H.ranked K
+  obtain ⟨a, b, c, ab, ac, bc, -⟩ := H.exclusive ad H2
+  exact H.continues ad hv hu (y.leads_after w hw) (H.costly (H.two_of_three ⟨a, b, c, ab, ac, bc⟩))
+
+theorem three_states_proved : three_states.{u} := by
+  intro A R ans K ad H H2
+  have := H.ranked K
+  exact H.exclusive ad H2
+
+theorem three_states_in_a_world_proved : three_states_in_a_world.{u} := by
+  rintro A W ans H ⟨a, b, c, h1, h2⟩
+  have F := Base.frame H
+  have K := W.machine.ranks Base.again (ans (World.own W))
+  have H1 : W.machine.ranking.Premise1 (F.ask ans) := ⟨F.asks ans (Base.good H).rel_iff, W.machine.ranking_chain (Base.good H) F⟩
+  have ad : W.machine.ranking.AddsUp := F.addsUp (fun x v v' h => h.le) fun x u v _ _ h => h
+  have := H1.ranked K
+  have two : W.machine.ranking.Premise2 (F.ask ans) :=
+    ⟨F.states a, F.states b, F.states c, F.order_of ans (Base.order H h1), F.exchange_of ans (Base.exchange H h2)⟩
+  have h := ((Base.fit H).two_iff _).1 (H1.exclusive ad two)
+  rwa [Base.ask_eq H] at h
+
+end Reconstruction
+
+#print axioms Reconstruction.space_proved
+#print axioms Reconstruction.born_proved
+#print axioms Reconstruction.states_proved
+#print axioms Reconstruction.unique_proved
+#print axioms Reconstruction.occurs_proved
+#print axioms Reconstruction.minimal_proved
+#print axioms Reconstruction.further_answers_proved
+#print axioms Reconstruction.exclusion_mutual_proved
+#print axioms Reconstruction.what_follows_proved
+#print axioms Reconstruction.three_states_proved
+#print axioms Reconstruction.three_states_in_a_world_proved

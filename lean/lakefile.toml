@@ -1,6 +1,6 @@
 name = "chain_law"
 version = "1.0.0"
-defaultTargets = ["Boundary", "Answers", "Rankings", "Geometry", "Examples"]
+defaultTargets = ["Boundary", "Reconstruction", "Answers", "Rankings", "Geometry", "Examples"]
 
 [leanOptions]
 autoImplicit = false
@@ -16,9 +16,14 @@ name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "v4.33.1"
 
-# the main results of the three systems, as one theorem
+# the boundary of the project: one theorem
 [[lean_lib]]
 name = "Boundary"
+
+# which of two sequences of answers is the more plausible: what goes in, and what comes out
+[[lean_lib]]
+name = "Reconstruction"
+globs = ["Reconstruction.+"]
 
 # questions put one after the other
 [[lean_lib]]

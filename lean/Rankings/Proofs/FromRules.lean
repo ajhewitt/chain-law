@@ -29,7 +29,7 @@ theorem space_of_table {T : Table X} (zero : ∀ x y, T.p x y = 0 ↔ E.perp x y
     [FiniteDimensional ℝ K] (h : T.Rays K) :
     ∃ (V : Type u) (_ : AddCommGroup V) (_ : Module Kᵐᵒᵖ V) (H : Herm K V) (C : Subfield K) (H₀ : AddSubgroup V)
       (φ : X → V), E.IsSpace H C H₀ φ ∧ ∀ x y, bw H φ x y = T.p x y :=
-  T.exists_space zero sym rich.four a h
+  T.exists_space zero sym rich.toThree.three a h
 
 /-- **`Rankings.hilbert_space`, from the rules to the space** -/
 theorem space_of_rules (rich : E.Rich) (t : R.Total) (h1 : R.R1) (h2 : R.R2) (h3 : R.R3) (h4 : R.R4) (h5 : R.R5)

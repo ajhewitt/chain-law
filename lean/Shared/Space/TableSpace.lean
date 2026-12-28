@@ -8,7 +8,7 @@ import Shared.Space.UnitVectors
 /-!
 # From a table to a space
 
-The points of a table over `ℝ`, `ℂ` or `ℍ` with four points that exclude one another are the rays of a dense part of a
+The points of a table over `ℝ`, `ℂ` or `ℍ` with three points that exclude one another are the rays of a dense part of a
 space, `IsSpaceOf` of `Shared/Words/Spaces.lean`.
 -/
 
@@ -182,6 +182,47 @@ theorem _root_.ChainLaw.Table.third_vec : ∀ x ∈ Table.raySet K ψ, x ≠ 0 �
     rw [e1, smul_add, ← smul_mul, ← smul_mul, ← smul_mul, mul_inv_cancel_left₀ q0, mul_inv_cancel₀ α0, smul_one']
 
 include sym in
+/-- **some vector of `W` is orthogonal to a given one**, if three states exclude one another -/
+theorem _root_.ChainLaw.Table.orth_vec {b c d : X} (bc : T.p b c = 0) (bd : T.p b d = 0) (cd : T.p c d = 0) :
+    ∀ u ∈ (T.rayed I one num).W (Table.raySet K ψ) (ψ a), ∃ w ∈ (T.rayed I one num).W (Table.raySet K ψ) (ψ a),
+      w ≠ 0 ∧ H.form u w = 0 := by
+  have he : ψ a ∈ Table.raySet K ψ := Table.raySet_mem a
+  have vne := Table.vec_ne one
+  intro u hu
+  -- a state `y` that excludes `a`, with `u` on its ray
+  obtain ⟨y, ay, q, rfl⟩ : ∃ y, T.p a y = 0 ∧ ∃ q : K, u = ψ y <• q := by
+    by_cases u0 : u = 0
+    · obtain ⟨y, h1⟩ : ∃ y, T.p a y = 0 := by
+        by_cases k : T.p a b = 0
+        · exact ⟨b, k⟩
+        · by_cases h : b = a
+          · exact ⟨c, by rw [← h]; exact bc⟩
+          · exact ⟨T.lv a b, T.symm0 (T.lv_perp h)⟩
+      exact ⟨y, h1, 0, by rw [u0, smul_zero']⟩
+    · obtain ⟨y, q, rfl⟩ := (T.rayed I one num).W_mem (one a) he hu
+      have q0 : q ≠ 0 := fun h => u0 (by rw [h, smul_zero'])
+      have := hu.1
+      rw [H.smul_right] at this
+      exact ⟨y, by rw [← num, (mul_eq_zero.1 this).resolve_right q0, norm_zero]; ring, q, rfl⟩
+  -- a state that excludes both
+  obtain ⟨z, az, yz⟩ : ∃ z, T.p a z = 0 ∧ T.p y z = 0 := by
+    have hl : [a, y].Pairwise (fun a b => T.p a b = 0) := by simp [ay]
+    by_contra no
+    push Not at no
+    have full : ∀ w, T.sum w [a, y] = 1 := fun w => (T.on_iff hl w).2 fun s hs => by
+      have h1 := hs a (by simp); have h2 := hs y (by simp)
+      exact absurd (T.symm0 h2) (no s (T.symm0 h1))
+    have hm : [b, c, d].Pairwise (fun a b => T.p a b = 0) := by simp [bc, bd, cd]
+    have f1 := full b; have f2 := full c; have f3 := full d
+    have l1 := (T.rem a _ hm).1; have l2 := (T.rem y _ hm).1
+    simp only [Table.sum_cons, Table.sum_nil, add_zero] at f1 f2 f3 l1 l2
+    rw [sym a b, sym a c, sym a d] at l1
+    rw [sym y b, sym y c, sym y d] at l2
+    linarith
+  obtain ⟨k, k0, h4⟩ := Table.third_vec sym a I one num (ψ z) ⟨z, 1, (smul_one' _).symm⟩ (vne z) (T.vec_zero num az)
+  exact ⟨_, h4, smul_ne (vne z) k0, by rw [H.smul_right, H.smul_left, T.vec_zero num yz, mul_zero, zero_mul]⟩
+
+include sym in
 /-- **some vector of `W` is orthogonal to two given ones**, if four states exclude one another -/
 theorem _root_.ChainLaw.Table.big_vec {b c d e : X} (bc : T.p b c = 0) (bd : T.p b d = 0) (be : T.p b e = 0) (cd : T.p c d = 0)
     (ce : T.p c e = 0) (de : T.p d e = 0) : ∀ u ∈ (T.rayed I one num).W (Table.raySet K ψ) (ψ a),
@@ -257,7 +298,7 @@ end facts
 /-- the states of a table over `K` are the rays of a space -/
 theorem _root_.ChainLaw.Table.exists_space {T : Table X} {perp : X → X → Prop} (zero : ∀ x y, T.p x y = 0 ↔ perp x y)
     (sym : ∀ x y, T.p x y = T.p y x)
-    (four : ∃ a b c d, perp a b ∧ perp a c ∧ perp a d ∧ perp b c ∧ perp b d ∧ perp c d) (a : X) {K : Type} [NormedDivisionRing K] [NormedAlgebra ℝ K] [StarRing K] [Scalars K]
+    (three : ∃ a b c, perp a b ∧ perp a c ∧ perp b c) (a : X) {K : Type} [NormedDivisionRing K] [NormedAlgebra ℝ K] [StarRing K] [Scalars K]
     [FiniteDimensional ℝ K] (h : T.Rays K) :
     ∃ (V : Type u) (_ : AddCommGroup V) (_ : Module Kᵐᵒᵖ V) (H : Herm K V) (C : Subfield K) (H₀ : AddSubgroup V)
       (φ : X → V), IsSpaceOf perp H C H₀ φ ∧ ∀ x y, H.wt (φ x) (φ y) = T.p x y := by
@@ -268,13 +309,13 @@ theorem _root_.ChainLaw.Table.exists_space {T : Table X} {perp : X → X → Pro
   have he : ψ a ∈ S := ⟨a, 1, (smul_one' _).symm⟩
   have vz := fun {x y} => T.vec_zero (x := x) (y := y) num
   have vne := Table.vec_ne one
-  obtain ⟨b, c, d, e, bc, bd, be, cd, ce, de⟩ := four
-  rw [← zero] at bc bd be cd ce de
+  obtain ⟨b, c, d, bc, bd, cd⟩ := three
+  rw [← zero] at bc bd cd
   have third := Table.third_vec sym a I one num
-  have big := Table.big_vec sym a I one num bc bd be cd ce de
+  have big := Table.orth_vec sym a I one num bc bd cd
   have dense' : ∀ v, ∀ ε > 0, ∃ u ∈ S, H.len (v - u) < ε := fun v ε hε => by
     obtain ⟨x, q, h1⟩ := dense v ε hε; exact ⟨_, ⟨x, q, rfl⟩, h1⟩
-  obtain ⟨w₀, h0, n0, -⟩ := big 0 (Ry.W_zero he) 0 (Ry.W_zero he)
+  obtain ⟨w₀, h0, n0, -⟩ := big 0 (Ry.W_zero he)
   set C := Ry.C I (one a) he big h0 n0
   set H₀ := Ry.space I (one a) he big h0 n0
   have ex : ∀ x, ∃ h ∈ H₀, ∃ k : K, ψ x = h <• k := fun x =>

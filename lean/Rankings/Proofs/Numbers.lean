@@ -209,11 +209,11 @@ theorem exists_lim (U : E.Seq a a) :
 
 end fits
 
-include t h2 h3 h4 h5 in
-/-- **`Rankings.numbers_of_returns`**: the returns have numbers that are added when one return follows another,
-    and the more plausible return has the smaller one. -/
-theorem exists_numbers (d : ∃ L : E.Seq a a, L.length ≠ 0) : ∃ ν : E.Seq a a → ℝ,
-    (∀ U V, ν (U.app V) = ν U + ν V) ∧ (∀ U V : E.Seq a a, R.ge U.fr V.fr ↔ ν U ≤ ν V) ∧ (∀ U, 0 ≤ ν U) ∧
+include t h2 h4 h5 in
+/-- The returns have numbers that are added when one return follows another, and a more plausible return has no
+    greater one.  Rule (R3) is not used. -/
+theorem exists_monotone (d : ∃ L : E.Seq a a, L.length ≠ 0) : ∃ ν : E.Seq a a → ℝ,
+    (∀ U V, ν (U.app V) = ν U + ν V) ∧ (∀ U V : E.Seq a a, R.ge U.fr V.fr → ν U ≤ ν V) ∧ (∀ U, 0 ≤ ν U) ∧
       ∀ U, U.length ≠ 0 → 0 < ν U := by
   obtain ⟨L₀, d⟩ := d
   choose ν ν0 hν using exists_lim t h2 h4 h5 d
@@ -265,12 +265,64 @@ theorem exists_numbers (d : ∃ L : E.Seq a a, L.length ≠ 0) : ∃ ν : E.Seq 
     push Not at k
     have : (n : ℝ) * ν L ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg n) k
     linarith
-  refine ⟨ν, add, fun U V => ⟨mono, fun h => ?_⟩, ν0, pos⟩
+  exact ⟨ν, add, fun _ _ => mono, ν0, pos⟩
+
+include t h2 h3 h4 h5 in
+/-- **`Rankings.numbers_of_returns`**: the returns have numbers that are added when one return follows another,
+    and the more plausible return has the smaller one. -/
+theorem exists_numbers (d : ∃ L : E.Seq a a, L.length ≠ 0) : ∃ ν : E.Seq a a → ℝ,
+    (∀ U V, ν (U.app V) = ν U + ν V) ∧ (∀ U V : E.Seq a a, R.ge U.fr V.fr ↔ ν U ≤ ν V) ∧ (∀ U, 0 ≤ ν U) ∧
+      ∀ U, U.length ≠ 0 → 0 < ν U := by
+  obtain ⟨ν, add, mono, ν0, pos⟩ := exists_monotone t h2 h4 h5 d
+  refine ⟨ν, add, fun U V => ⟨mono U V, fun h => ?_⟩, ν0, pos⟩
   by_contra k
   obtain ⟨L, hL, h6⟩ := h3 V U.fr ⟨not_ge_iff t k, k⟩
-  have := mono h6
+  have := mono _ _ h6
   rw [add] at this
   have := pos L hL
+  linarith
+
+/-- **An advantage adds up**: often enough repeated, the more plausible of two returns makes up for any return. -/
+def Adds (R : E.Ranking a) : Prop :=
+  ∀ U V : E.Seq a a, R.gt U.fr V.fr → ∀ T : E.Seq a a, ∃ n, R.ge ((U.pow n).app T).fr (V.pow n).fr
+
+include t h2 h4 in
+/-- `exists_numbers`, with the rule that an advantage adds up in the place of (R3) and (R5) -/
+theorem exists_numbers_of_adds (ad : R.Adds) (conn : ∀ x y, Nonempty (E.Seq x y)) (d : ∃ L : E.Seq a a, L.length ≠ 0) :
+    ∃ ν : E.Seq a a → ℝ, (∀ U V, ν (U.app V) = ν U + ν V) ∧ (∀ U V : E.Seq a a, R.ge U.fr V.fr ↔ ν U ≤ ν V) ∧
+      (∀ U, 0 ≤ ν U) := by
+  have h5 : R.R5 := fun L hL V => by
+    obtain ⟨y, V⟩ := V
+    obtain ⟨G⟩ := conn y a
+    obtain ⟨n, hn⟩ := ad (.nil a) L (h2.many (.nil a) L hL) (V.app G)
+    have e : ∀ n, (Seq.nil a : E.Seq a a).pow n = .nil a := fun n => by
+      induction n with
+      | zero => rfl
+      | succ n ih => exact ih
+    rw [e, Seq.nil_app] at hn
+    refine ⟨n, R.trans (V := (V.app G).fr) ?_ hn⟩
+    by_cases l : G.length = 0
+    · cases G with
+      | nil => rw [Seq.app_nil]; exact R.refl _
+      | cons _ _ _ S => exact absurd l (Nat.succ_ne_zero _)
+    · exact (h2.many V G l).1
+  obtain ⟨ν, add, mono, ν0, pos⟩ := exists_monotone t h2 h4 h5 d
+  have nil0 : ν (.nil a) = 0 := by
+    have := add (.nil a) (.nil a)
+    rw [Seq.nil_app] at this; linarith
+  have pow : ∀ (L : E.Seq a a) (n : ℕ), ν (L.pow n) = n * ν L := by
+    intro L n
+    induction n with
+    | zero => show ν (.nil a) = _; rw [nil0]; simp
+    | succ n ih => show ν (L.app (L.pow n)) = _; rw [add, ih]; push_cast; ring
+  refine ⟨ν, add, fun U V => ⟨mono U V, fun h => ?_⟩, ν0⟩
+  by_contra k
+  obtain ⟨L, hL⟩ := d
+  obtain ⟨n, hn⟩ := ad V U ⟨not_ge_iff t k, k⟩ L
+  have h6 := mono _ _ hn
+  rw [add, pow, pow] at h6
+  have := pos L hL
+  have : (n : ℝ) * ν U ≤ n * ν V := mul_le_mul_of_nonneg_left h (Nat.cast_nonneg n)
   linarith
 
 end ChainLaw.Excl.Ranking

@@ -57,8 +57,6 @@ theorem tab_back {u v : X} (uv : ¬ E.perp u v) :
 
 end
 
-variable (rich : E.Rich3) (t : R.Total) (h1 : R.R1) (h2 : R.R2) (h3 : R.R3) (h4 : R.R4) (h5 : R.R5) (h6 : R.R6)
-
 theorem Rich3.detour (rich : E.Rich3) (a : X) : ∃ L : E.Seq a a, L.length ≠ 0 := by
   -- a state that is neither equal nor orthogonal
   obtain ⟨b, c, d, bc, bd, cd⟩ := rich.three
@@ -100,13 +98,38 @@ theorem Seq.val_rev {p : X → X → ℝ} (h : ∀ x y, p x y = p y x) (self : �
     rw [e1, Seq.val_app, Seq.val_step _ _ self, ih, h]
     exact mul_comm _ _
 
-include rich t h1 h2 h3 h4 h5 h6 in
-/-- **`Rankings.hilbert_space`, one half**: a ranking with (R1)–(R6) is the order of the products of the numbers of a
-    table with single exclusion and the sum rule. -/
-theorem exists_table : ∃ T : Table X, (∀ x y, T.p x y = 0 ↔ E.perp x y) ∧ T.own = a ∧
-    (∀ x y, T.p x y = T.p y x) ∧ ∀ U V : E.From a, R.ge U V ↔ V.2.val T.p ≤ U.2.val T.p := by
+/-- the products along a sequence of several steps are less than one -/
+theorem Seq.val_lt_one {T : Table X} (zero : ∀ x y, T.p x y = 0 ↔ E.perp x y) {x y : X} (L : E.Seq x y) (hL : L.length ≠ 0) :
+    L.val T.p < 1 := by
+  have le : ∀ {x y} (U : E.Seq x y), U.val T.p ≤ 1 := by
+    intro x y U
+    induction U with
+    | nil => exact le_rfl
+    | cons x ne h S ih => exact mul_le_one₀ ih (T.nonneg _ _) (T.le_one _ _)
+  cases L with
+  | nil => exact absurd rfl hL
+  | cons _ ne h S =>
+    show S.val T.p * T.p _ _ < 1
+    have := le S
+    have := T.lt_one ne
+    have : 0 < T.p _ _ := lt_of_le_of_ne (T.nonneg _ _) fun e => h ((zero _ _).1 e.symm)
+    have := S.val_pos (p := T.p) fun {x y} h => lt_of_le_of_ne (T.nonneg x y) fun e => h ((zero x y).1 e.symm)
+    nlinarith
+
+/-- **What excludes vanishing readings**: on some line through `a`, the readings of the two alternatives of a test are not
+    both arbitrarily small. -/
+def Readings (E : Excl X) (a : X) (w : X → X → ℝ) : Prop :=
+  ∃ b, b ≠ a ∧ ∃ ε : ℝ, 0 < ε ∧ ∀ z z', z ∈ E.Line a b → z' ∈ E.Line a b → E.perp z z' → z ≠ a →
+    ¬ E.perp a z → ¬ E.perp a z' → ε ≤ E.tab a w a z ∨ ε ≤ E.tab a w a z'
+
+/-- **From costs to a table** with single exclusion and the sum rule.  The returns are ranked by the products of its numbers,
+    and of two sequences with different products the one with the greater product is the more plausible, whatever their ends. -/
+theorem exists_table_of (rich : E.Rich3) (t : R.Total) (h2 : R.R2) (h4 : R.R4) {w : X → X → ℝ} (W : E.Costs a w)
+    (pos : ∀ U : E.Seq a a, 0 ≤ U.cost w) (ord : ∀ U V : E.Seq a a, R.ge U.fr V.fr ↔ U.cost w ≤ V.cost w)
+    (h6 : Readings E a w) : ∃ T : Table X, (∀ x y, T.p x y = 0 ↔ E.perp x y) ∧ T.own = a ∧
+      (∀ x y, T.p x y = T.p y x) ∧ (∀ U V : E.Seq a a, R.ge U.fr V.fr ↔ V.val T.p ≤ U.val T.p) ∧
+      ∀ U V : E.From a, V.2.val T.p < U.2.val T.p → R.gt U V := by
   have conn := rich.conn
-  obtain ⟨w, W, pos, ord⟩ := R.exists_costs t h1 h2 h3 h4 h5 conn (rich.detour a)
   have G := tab_isGTable W pos conn rich
   set g := E.tab a w with hg
   have perp_iff : ∀ {x y}, G.space.orth x y ↔ E.perp x y := tab_zero
@@ -125,7 +148,7 @@ theorem exists_table : ∃ T : Table X, (∀ x y, T.p x y = 0 ↔ E.perp x y) �
   swap
   · -- vanishing readings
     exfalso
-    obtain ⟨b, T, ba, hb⟩ := h6
+    obtain ⟨b, ba, δ, δ0, hb⟩ := h6
     obtain ⟨y, y1, y2⟩ := G.space.ex ba
     have ay : G.space.orth a y := G.space.symm y1
     have span : ∀ z, G.space.Span2 a y z → z ∈ E.Line a b := fun z hz t ta tb => by
@@ -133,9 +156,9 @@ theorem exists_table : ∃ T : Table X, (∀ x y, T.p x y = 0 ↔ E.perp x y) �
       exact perp_iff.1 (hz t ta' ((y2 t ta').1 (perp_iff.2 tb)))
     obtain ⟨u, v, U, hy, -⟩ := exists_plane (S := G.space) (x := a)
       (T := (G.exists_tri' a).choose_spec.choose_spec) (fun _ k _ _ => k) y
-    set ε := Real.exp (-T.cost w) with hε
-    have ε0 : 0 < ε := Real.exp_pos _
-    have ε1 : ε ≤ 1 := by rw [hε, Real.exp_le_one_iff]; linarith [pos T]
+    set ε := min δ 1 with hε
+    have ε0 : 0 < ε := lt_min δ0 one_pos
+    have ε1 : ε ≤ 1 := min_le_right _ _
     have ha : G.space.Span3 a u v a := fun _ k _ _ => k
     have ne : G.pt U a ha ≠ G.pt U y hy := fun e => by
       have := PointPlane.Lat.pt.inj (congrArg Subtype.val e)
@@ -155,20 +178,9 @@ theorem exists_table : ∃ T : Table X, (∀ x y, T.p x y = 0 ↔ E.perp x y) �
     have az' : ¬ E.perp a z' := fun k => by
       have e := on_line_orth ay hz' (perp_iff.2 (E.symm k))
       exact za (on_line_orth ya (flip hz) (by rw [← e]; exact G.space.symm zz))
-    have bound : ∀ {z} (h : ¬ E.perp a z), g a z < ε → ¬ R.ge (Seq.back h).fr T.fr := by
-      intro z h l k
-      rw [ord] at k
-      have h' : ¬ E.perp z a := fun k => h (E.symm k)
-      have e := tab_back W pos conn h
-      have c : (Seq.back h).cost w = w a z + w z a := by
-        unfold Seq.back; rw [Seq.cost_app, Seq.cost_step W.self, Seq.cost_step W.self]
-      rw [← c, ← hg] at e
-      have m1 : g a z * g z a ≤ g a z := mul_le_of_le_one_right (G.nonneg _ _) (G.le_one _ _)
-      have m2 : ε ≤ Real.exp (-(Seq.back h).cost w) := Real.exp_le_exp.2 (by linarith)
-      linarith
     rcases hb z z' (span z hz) (span z' hz') (E.symm (perp_iff.1 zz)) za az az' with k | k
-    · exact bound az l1 k
-    · exact bound az' l2 k
+    · exact absurd l1 (not_lt.2 ((min_le_left _ _).trans k))
+    · exact absurd l2 (not_lt.2 ((min_le_left _ _).trans k))
   -- the sum
   have α0 : 0 < α := (k G.exists_tri.choose_spec.choose_spec.choose_spec).pos
   set T := G.table k a with hT
@@ -187,23 +199,6 @@ theorem exists_table : ∃ T : Table X, (∀ x y, T.p x y = 0 ↔ E.perp x y) �
     intro U V
     rw [ord, val, val, ret, ret, Real.rpow_le_rpow_iff (Real.exp_pos _).le (Real.exp_pos _).le α0,
       Real.exp_le_exp, neg_le_neg_iff]
-  -- detours cost
-  have det : ∀ {x} (L : E.Seq x x), L.length ≠ 0 → L.val T.p < 1 := by
-    intro x L hL
-    have le : ∀ {x y} (U : E.Seq x y), U.val T.p ≤ 1 := by
-      intro x y U
-      induction U with
-      | nil => exact le_rfl
-      | cons x ne h S ih => exact mul_le_one₀ ih (T.nonneg _ _) (T.le_one _ _)
-    cases L with
-    | nil => exact absurd rfl hL
-    | cons _ ne h S =>
-      show S.val T.p * T.p _ _ < 1
-      have := le S
-      have := T.lt_one ne
-      have := ps h
-      have := vp S
-      nlinarith
   -- there are ways between any two states with a product near to one
   have near : ∀ (x y : X) {η : ℝ}, η < 1 → ∃ L : E.Seq x y, η < L.val T.p := by
     have from_a : ∀ (x : X) {η : ℝ}, 0 < η → η < 1 → ∃ S : E.Seq a x, η < S.val T.p := by
@@ -245,17 +240,48 @@ theorem exists_table : ∃ T : Table X, (∀ x y, T.p x y = 0 ↔ E.perp x y) �
         | cons _ _ _ S => exact absurd l0 (Nat.succ_ne_zero _)
       · exact (h2.many U L l0).1
     exact ⟨R.trans e3 e1, fun k => e2 (R.trans k e3)⟩
-  refine ⟨T, zero, rfl, sym, fun U V => ⟨fun h => ?_, fun h => ?_⟩⟩
+  exact ⟨T, zero, rfl, sym, ordr, fun U V => gt U.2 V.2⟩
+
+variable (rich : E.Rich3) (t : R.Total) (h1 : R.R1) (h2 : R.R2) (h3 : R.R3) (h4 : R.R4) (h5 : R.R5) (h6 : R.R6)
+
+include rich t h1 h2 h3 h4 h5 h6 in
+/-- **`Rankings.hilbert_space`, one half**: a ranking with (R1)–(R6) is the order of the products of the numbers of a
+    table with single exclusion and the sum rule. -/
+theorem exists_table : ∃ T : Table X, (∀ x y, T.p x y = 0 ↔ E.perp x y) ∧ T.own = a ∧
+    (∀ x y, T.p x y = T.p y x) ∧ ∀ U V : E.From a, R.ge U V ↔ V.2.val T.p ≤ U.2.val T.p := by
+  have conn := rich.conn
+  obtain ⟨w, W, pos, ord⟩ := R.exists_costs t h1 h2 h3 h4 h5 conn (rich.detour a)
+  have G := tab_isGTable W pos conn rich
+  -- (R6) speaks of the detours
+  have read : Readings E a w := by
+    obtain ⟨b, T, ba, hb⟩ := h6
+    refine ⟨b, ba, Real.exp (-T.cost w), Real.exp_pos _, fun z z' hz hz' zz za az az' => ?_⟩
+    have bound : ∀ {z} (h : ¬ E.perp a z), R.ge (Seq.back h).fr T.fr → Real.exp (-T.cost w) ≤ E.tab a w a z := by
+      intro z h k
+      rw [ord] at k
+      have e := tab_back W pos conn h
+      have c : (Seq.back h).cost w = w a z + w z a := by
+        unfold Seq.back; rw [Seq.cost_app, Seq.cost_step W.self, Seq.cost_step W.self]
+      rw [← c] at e
+      have m1 : E.tab a w a z * E.tab a w z a ≤ E.tab a w a z := mul_le_of_le_one_right (G.nonneg _ _) (G.le_one _ _)
+      have m2 : Real.exp (-T.cost w) ≤ Real.exp (-(Seq.back h).cost w) := Real.exp_le_exp.2 (by linarith)
+      linarith
+    rcases hb z z' hz hz' zz za az az' with k | k
+    · exact Or.inl (bound az k)
+    · exact Or.inr (bound az' k)
+  obtain ⟨T, zero, own, sym, -, gt⟩ := exists_table_of rich t h2 h4 W pos ord read
+  refine ⟨T, zero, own, sym, fun U V => ⟨fun h => ?_, fun h => ?_⟩⟩
   · by_contra k
     push Not at k
-    exact (gt V.2 U.2 k).2 h
+    exact (gt V U k).2 h
   · rcases h.lt_or_eq with k | k
-    · exact (gt U.2 V.2 k).1
+    · exact (gt U V k).1
     · by_contra n
       have : R.gt V U := ⟨(t U V).resolve_left n, n⟩
       obtain ⟨L, hL, h7⟩ := h3 V.2 U this
+      have vp : 0 < V.2.val T.p := V.2.val_pos fun {x y} h => lt_of_le_of_ne (T.nonneg x y) fun e => h ((zero x y).1 e.symm)
       have l1 : (V.2.app L).val T.p < U.2.val T.p := by
-        rw [app, k]; exact mul_lt_of_lt_one_right (vp _) (det L hL)
-      exact (gt U.2 (V.2.app L) l1).2 h7
+        rw [Seq.val_app, ← k]; exact mul_lt_of_lt_one_left vp (L.val_lt_one zero hL)
+      exact (gt U ⟨_, V.2.app L⟩ l1).2 h7
 
 end ChainLaw.Excl
