@@ -207,4 +207,4 @@ The theorem ties the papers together and is in none of them; its page is that of
 - [`Examples`](Examples): the numbers in the examples of the [page](../README.md).
 - [`Canon`](Canon): 25 files of [*Quantum topology in Lean*](https://github.com/formal-math-library/quantum-topology), unchanged, under the licence in [`third_party`](third_party). Only the results on two systems of answers use them.
 
-The files in this folder are licensed under the [Apache License 2.0](LICENSE), like Mathlib. All but those in `Canon` were written with Claude (Anthropic), like the pages of this repository; the author is responsible for the content.
+The files in this folder are licensed under the [Apache License 2.0](LICENSE), like Mathlib. All but those in `Canon` were written with Claude (Anthropic), like the pages of this repository. A few ideas began with ChatGPT (OpenAI). The author is responsible for the content.
