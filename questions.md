@@ -13,7 +13,7 @@ Each of these questions on the foundations of quantum theory was asked, or left 
 | [5](#q5) | Guz 1980 | On which numbers can the space of quantum logic be built? | With the chain law, on the real numbers, the complex numbers and the quaternions |
 | [6](#q6) | Zhong 2015 | How are the numbers of the space related to the real ones? Are its probabilities the usual ones? | They are part of one of these three systems. Yes. |
 | [7](#q7) | Cassinelli and Lahti 2016 | Do the probabilities come from the inner product? | With the projection postulate, yes |
-| [8](#q8) | von Neumann 1937, Landsman 1997 | What about systems with exactly three exclusive states? | With the chain law, quantum theory and one exception |
+| [8](#q8) | Cassinelli and Lahti 2016 | What about systems with exactly three exclusive states? | With the projection postulate, quantum theory and one exception |
 | [9](#q9) | Appleby, Fuchs, Stacey and Zhu 2017 | If all parts of a qplex are smaller qplexes, is it quantum theory? | Yes |
 | [10](#q10) | Appleby, Ericsson and Fuchs 2011 | Do four conditions on a set of probability vectors single out the quantum states? | No |
 | [11](#q11) | Aaronson, Bouland, Chua and Lowther 2013 | In infinite dimension, can all pairs of states that do not exclude each other share hidden states in one model, with one law chosen for each state? | No, but in a separable space those of a dense set can |
@@ -35,7 +35,7 @@ Each of these questions on the foundations of quantum theory was asked, or left 
 ## Spaces and planes
 
 <a name="q5"></a>**5. Guz 1980.** The theorems of quantum logic give a space over some system of numbers. It still has to be shown, he writes, that these are the real numbers, the complex numbers or the quaternions, and the assumptions made for this so far seem to him extremely unphysical ([Ann. Inst. H. Poincaré 33](https://numdam.org/item/AIHPA_1980__33_1_63_0/), p. 64).<br>
-*Answer.* If there are transition probabilities that obey the chain law, they are one of these three, or a dense part of one, such as the fractions. This holds from three dimensions on. [Paper 1](README.md#six-papers), Theorem 1; for infinite dimension Remark 3.6.
+*Answer.* If there are transition probabilities that obey the chain law, they are one of these three, or a dense part of one, such as the fractions. The rule for conditional probabilities that he takes from Pool (Section 2.5) contains the chain law. The answer holds from three dimensions on. [Paper 1](README.md#six-papers), Theorem 1; for infinite dimension Remark 3.6.
 
 <a name="q6"></a>**6. Zhong 2015.** He takes the chain law as an axiom for symmetric transition probabilities, and gets a space over some system of numbers if there are four exclusive states. Among his “important open questions” are how these numbers are related to the real ones, and whether the probabilities are the usual ones if the space is a complex Hilbert space ([thesis](https://eprints.illc.uva.nl/id/eprint/2128/), pp. 171 and 172).<br>
 *Answer.* The numbers are a dense part of the real numbers, the complex numbers or the quaternions, or all of them, and the probabilities are those of the Born rule. On a complex Hilbert space they are the usual ones. Paper 1, Theorem 1 and Remark 3.6.
@@ -43,8 +43,9 @@ Each of these questions on the foundations of quantum theory was asked, or left 
 <a name="q7"></a>**7. Cassinelli and Lahti 2016.** Their axioms give a space whose directions are the pure states. It is not known, they write, whether the probabilities between these states are related to the inner product ([arXiv:1508.03709](https://arxiv.org/abs/1508.03709), Section 5.2, p. 25).<br>
 *Answer.* With the projection postulate, which is part of their second set of axioms, the chain law holds, and the probabilities are those of the Born rule. Without the chain law other probabilities are possible. Paper 1, Section 5 and Example 3.7.
 
-<a name="q8"></a>**8. Three exclusive states.** Von Neumann, in a manuscript of 1937 that was published in [1981](https://doi.org/10.1090/memo/0252), and Landsman 1997 begin with transition probabilities, too. Both have to leave out this case, because the theorem that gives the coordinates fails there. Landsman was confident that his result holds without the restriction, but he did not succeed in removing it ([arXiv:quant-ph/9603005](https://arxiv.org/abs/quant-ph/9603005), Section 2, p. 11).<br>
-*Answer.* Their axioms do not have the chain law. With it, and with probabilities that add up, the case is settled: what remains are the real, complex and quaternionic planes and one exception, the plane of the octonions, or parts of them. [Paper 2](README.md#six-papers), Theorem 1. The proof needs no coordinates. Under the axioms of Cassinelli and Lahti, whose theorem on the space leaves out three exclusive states as well, this is Theorem 7.
+<a name="q8"></a>**8. Three exclusive states.** The theorem that gives the coordinates of a space needs at least four exclusive states. So Cassinelli and Lahti 2016 leave out systems with three ([arXiv:1508.03709](https://arxiv.org/abs/1508.03709), Theorem 5).<br>
+*Answer.* With the projection postulate, which is part of their second set of axioms, the chain law holds. What remains are the real, complex and quaternionic planes and one exception, the plane of the octonions, or parts of them. [Paper 2](README.md#six-papers), Theorems 1 and 7. The proof needs no coordinates.<br>
+*Still open.* Von Neumann, in a manuscript of 1937 that was published in [1981](https://doi.org/10.1090/memo/0252), and Landsman 1997 had to leave out the same case, but their axioms do not contain the chain law. Landsman was confident that his theorem holds there, too, but did not succeed in showing it ([arXiv:quant-ph/9603005](https://arxiv.org/abs/quant-ph/9603005), Section 2, p. 11). Under his own axioms we have no answer.
 
 ## Applications
 

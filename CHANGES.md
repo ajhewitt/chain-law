@@ -6,6 +6,7 @@
 - In `lean/Reconstruction` the assumption no longer names a third state. Three states that exclude one another come out, by a shorter proof that does not use that an advantage adds up.
 - The source of the chain law is carried over from the own state of a matched pair to a state that has a question of its own: `source_in_a_state`.
 - The main page opens with the result.
+- Closed questions: number 8 is that of Cassinelli and Lahti, whose projection postulate contains the chain law. Under the axioms of von Neumann and of Landsman the case of three exclusive states stays open.
 - The main page names earlier work on the rule about round trips, by Garner, Müller and Dahlsten.
 - The pages have the address [chainlaw.ante.institute](https://chainlaw.ante.institute/).
 - The page on Lean says how many lines there are, and names ChatGPT beside Claude.
