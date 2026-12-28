@@ -34,7 +34,7 @@ defaults:
   - scope:
       path: "questions.md"
     values:
-      description: "Thirteen open questions from the literature on the foundations of quantum theory that are closed here, with who asked them, the answers and the proofs."
+      description: "Eleven open questions from the literature on the foundations of quantum theory that are closed here, with who asked them, the answers and the proofs."
   - scope:
       path: "applications/hidden-states.md"
     values:
