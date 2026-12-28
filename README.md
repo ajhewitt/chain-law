@@ -2,7 +2,7 @@
 
 *How much of quantum theory follows from one small [rule of probability](https://en.wikipedia.org/wiki/Chain_rule_%28probability%29)?*
 
-This page is for readers who have met quantum mechanics in a course and have wondered where its rules come from. It explains the idea behind [six papers](#six-papers) and [the result](#what-it-takes-in-the-end) to which they lead. You do not need the papers to follow it.
+With two further assumptions about questions, this rule gives the complex Hilbert space, the Born rule and the change of a state by an answer. This page presents [the result](#what-it-takes-in-the-end) and the [six papers](#six-papers) that lead to it.
 
 ## What question does a polarizer ask of a photon?
 
