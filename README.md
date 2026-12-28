@@ -125,6 +125,6 @@ Paper 5 makes the same two assumptions about probabilities, and its proof says w
 
 ## Citing and licence
 
-Please cite the papers; the DOIs above always lead to the current versions. For the result at the end, and for the proofs in Lean, please cite this repository: version 1.0, DOI to come. These pages and their pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. The Lean files in the folder `lean` are licensed under the [Apache License 2.0](lean/LICENSE). Claude (Anthropic) was used throughout this work, as each paper says, and also for these pages, and ChatGPT (OpenAI) in a more limited way; the author is responsible for the content.
+Please cite the papers; the DOIs above always lead to the current versions. For the result at the end, and for the proofs in Lean, please cite this repository: version 1.0, DOI to come. These pages and their pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. The Lean files in the folder `lean` are licensed under the [Apache License 2.0](lean/LICENSE). Claude (Anthropic) was used throughout this work, as each paper says, and also for these pages; a few ideas began with ChatGPT (OpenAI). The author is responsible for the content.
 
 Alastair Hewitt, antÉ – Institute for Research in Anticipatory Systems, ORCID [0009-0005-0373-993X](https://orcid.org/0009-0005-0373-993X)
