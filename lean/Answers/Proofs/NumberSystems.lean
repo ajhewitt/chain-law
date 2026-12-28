@@ -79,11 +79,11 @@ theorem _root_.ChainLaw.Vecs.three {K : Type*} [NormedDivisionRing K] [NormedAlg
 theorem Premise1.kinds (H : W.Premise1 ans) {a b c : W.State} (ab : Excludes ans a b)
     (ac : Excludes ans a c) (bc : Excludes ans b c) :
     (W.IsReal ∧
-      ¬ OrderMatters ans a b c) ∨
+      ¬ OrderCanMatter ans a b c) ∨
     W.IsComplex ∨
     (W.IsQuaternionic ∧
-      OrderMatters ans a b c ∧ ¬ RoundTripsExchange ans a b c) ∨
-    (W.IsOctonionic ans ∧ (OrderMatters ans a b c ∧ ¬ RoundTripsExchange ans a b c) ∧
+      OrderCanMatter ans a b c ∧ ¬ RoundTripsExchange ans a b c) ∨
+    (W.IsOctonionic ans ∧ (OrderCanMatter ans a b c ∧ ¬ RoundTripsExchange ans a b c) ∧
       ∀ d, Excludes ans a d → Excludes ans b d → ¬ Excludes ans c d) := by
   have h : H.table.Three := ⟨a, b, c, ab, ac, bc⟩
   have ab' : H.table.p a b = 0 := ab
@@ -92,7 +92,7 @@ theorem Premise1.kinds (H : W.Premise1 ans) {a b c : W.State} (ab : Excludes ans
   obtain ⟨v₀, hv, hva, hvb⟩ := H.table.third ab'
   obtain ⟨C, h1, h2⟩ := (h.sys c).numbers ac' bc' ab' hv hva hvb
   -- if the order of two noes cannot matter, all numbers are real
-  have real : ¬ OrderMatters ans a b c → ∀ m, C.conj m = m := by
+  have real : ¬ OrderCanMatter ans a b c → ∀ m, C.conj m = m := by
     intro no
     refine (h.sys c).real_of_order ac' bc' ab' hv h1 h2 fun v hv' => ?_
     by_contra hne
@@ -141,15 +141,19 @@ theorem Premise1.kinds (H : W.Premise1 ans) {a b c : W.State} (ab : Excludes ans
       obtain ⟨m, rfl⟩ := sur m
       obtain ⟨n, rfl⟩ := sur n
       rw [← F.map_mul, ← F.map_mul, mul_comm]
-    have some : OrderMatters ans a b c := by
+    have some : OrderCanMatter ans a b c := by
       by_contra no
       have := real no (F.f Complex.I)
       rw [← F.map_conj] at this
       have k := congrArg Complex.im (F.f.injective this)
       norm_num at k
-    obtain ⟨I, I1, I2, I3, I4⟩ := (h.sys c).exists_I ac' bc' ab'
-      (fun u v w z hu hv' hw hz => (h.sys c).exchange_of_comm ac' bc' ab' hv h1 hva hvb comm assoc
-        hu hv' hw hz) ((H.order_pairs h ab ac bc).1 some)
+    obtain ⟨x, y, z, hx, hy, hz, om⟩ := some
+    obtain ⟨xon, hxc⟩ := H.not_a ab ac hx hy hz om
+    obtain ⟨v, hv', Ry⟩ := H.opps ab ac bc ((H.between ab).1 hy)
+    obtain ⟨u, hu, Rz⟩ := H.opps ab ac bc ((H.between ab).1 hz)
+    obtain ⟨I, I1, I2, I3, I4⟩ := (h.sys c).exists_I ac' bc' ab' ⟨x, u, v, xon, hxc, hu, hv',
+      H.order_at h ac Ry Rz xon hxc om, fun w hw => (congrArg (fun A : Module.End ℝ (h.Ch c) => A (h.ch c x))
+        ((h.sys c).exchange_of_comm ac' bc' ab' hv h1 hva hvb comm assoc hu hv' hw hv')).symm⟩
     exact rep_of_unit H { I := I, sq := I1, iso := I2, comm := I3, line := I4 : h.Unit c }
   · -- the quaternions
     right; right; left
@@ -194,34 +198,34 @@ theorem Premise1.kinds (H : W.Premise1 ans) {a b c : W.State} (ab : Excludes ans
 theorem Premise1.space (H : W.Premise1 ans) (h3 : W.ThreeStates ans) :
     (W.IsReal ∧
       ∀ a b c, Excludes ans a b → Excludes ans a c → Excludes ans b c →
-        ¬ OrderMatters ans a b c ∧ RoundTripsExchange ans a b c) ∨
+        ¬ OrderCanMatter ans a b c ∧ RoundTripsExchange ans a b c) ∨
     (W.IsComplex ∧
       ∀ a b c, Excludes ans a b → Excludes ans a c → Excludes ans b c →
-        OrderMatters ans a b c ∧ RoundTripsExchange ans a b c) ∨
+        OrderCanMatter ans a b c ∧ RoundTripsExchange ans a b c) ∨
     (W.IsQuaternionic ∧
       ∀ a b c, Excludes ans a b → Excludes ans a c → Excludes ans b c →
-        OrderMatters ans a b c ∧ ¬ RoundTripsExchange ans a b c) ∨
+        OrderCanMatter ans a b c ∧ ¬ RoundTripsExchange ans a b c) ∨
     (W.IsOctonionic ans ∧
       ∀ a b c, Excludes ans a b → Excludes ans a c → Excludes ans b c →
-        OrderMatters ans a b c ∧ ¬ RoundTripsExchange ans a b c) := by
+        OrderCanMatter ans a b c ∧ ¬ RoundTripsExchange ans a b c) := by
   -- over `ℝ` and `ℂ` the rows hold for every triple
   have real : W.IsReal → ∀ a b c, Excludes ans a b → Excludes ans a c → Excludes ans b c →
-        ¬ OrderMatters ans a b c ∧ RoundTripsExchange ans a b c := by
+        ¬ OrderCanMatter ans a b c ∧ RoundTripsExchange ans a b c := by
     rintro ⟨_, _, _, _, e, Qh, R, -⟩ a b c ab ac bc
     obtain ⟨h1, h2⟩ := R.real_row ((excludes_choice H R.one).1 ab) ((excludes_choice H R.one).1 ac)
       ((excludes_choice H R.one).1 bc)
-    exact ⟨fun h => h1 (order_choice H R.one h), exchange_choice R.one H h2⟩
+    exact ⟨fun h => h1 (can_choice H R.one h), exchange_choice R.one H h2⟩
   have complex : W.IsComplex → ∀ a b c, Excludes ans a b → Excludes ans a c → Excludes ans b c →
-        OrderMatters ans a b c ∧ RoundTripsExchange ans a b c := by
+        OrderCanMatter ans a b c ∧ RoundTripsExchange ans a b c := by
     rintro ⟨_, _, _, _, e, Qh, R, -⟩ a b c ab ac bc
     obtain ⟨h1, h2⟩ := R.two_all ((excludes_choice H R.one).1 ab) ((excludes_choice H R.one).1 ac)
       ((excludes_choice H R.one).1 bc)
-    exact ⟨order_choice R.one H h1, exchange_choice R.one H h2⟩
+    exact ⟨can_choice R.one H h1, exchange_choice R.one H h2⟩
   -- so one triple decides for all
   have spread : ∀ {a b c : W.State}, Excludes ans a b → Excludes ans a c → Excludes ans b c →
-      OrderMatters ans a b c ∧ ¬ RoundTripsExchange ans a b c →
+      OrderCanMatter ans a b c ∧ ¬ RoundTripsExchange ans a b c →
       ∀ a b c, Excludes ans a b → Excludes ans a c → Excludes ans b c →
-        OrderMatters ans a b c ∧ ¬ RoundTripsExchange ans a b c := by
+        OrderCanMatter ans a b c ∧ ¬ RoundTripsExchange ans a b c := by
     intro a b c ab ac bc h a' b' c' ab' ac' bc'
     rcases H.kinds ab' ac' bc' with ⟨k, -⟩ | k | ⟨-, k⟩ | ⟨-, k, -⟩
     · exact absurd h.1 (real k a b c ab ac bc).1

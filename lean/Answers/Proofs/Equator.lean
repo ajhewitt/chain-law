@@ -530,7 +530,7 @@ variable {A : Type u} {W : World A} {ans : W.State → A}
     trips too. -/
 theorem Premise1.closing_row (H : W.Premise1 ans) (five : W.Five ans) {a b c : W.State} (ab : Excludes ans a b)
     (ac : Excludes ans a c) (bc : Excludes ans b c) :
-    OrderMatters ans a b c ∧ ¬ RoundTripsExchange ans a b c := by
+    OrderCanMatter ans a b c ∧ ¬ RoundTripsExchange ans a b c := by
   rcases H.space ⟨a, b, c, ab, ac, bc⟩ with
     ⟨⟨_, _, _, _, _, _, R, -⟩, -⟩ | ⟨⟨_, _, _, _, _, _, R, -⟩, -⟩ | ⟨-, h⟩ | ⟨-, h⟩
   · exact absurd five (R.not_five H)
@@ -538,26 +538,48 @@ theorem Premise1.closing_row (H : W.Premise1 ans) (five : W.Five ans) {a b c : W
   · exact h a b c ab ac bc
   · exact h a b c ab ac bc
 
+/-- In a complex world the order of two noes can matter, and any two round trips can be exchanged. -/
+theorem Premise1.complex_row (H : W.Premise1 ans) (C : W.IsComplex) {a b c : W.State} (ab : Excludes ans a b)
+    (ac : Excludes ans a c) (bc : Excludes ans b c) : OrderCanMatter ans a b c ∧ RoundTripsExchange ans a b c := by
+  obtain ⟨_, _, _, _, e, Qh, R, -⟩ := C
+  obtain ⟨h1, h2⟩ := R.two_all ((excludes_choice H R.one).1 ab) ((excludes_choice H R.one).1 ac)
+    ((excludes_choice H R.one).1 bc)
+  exact ⟨can_choice R.one H h1, exchange_choice R.one H h2⟩
+
+/-- **`Answers.all_round_trips`**: what (2) says of one round trip holds for all. -/
+theorem Premise1.all_round_trips (H : W.Premise1 ans) (H2 : W.Premise2 ans) {a b c : W.State} (ab : Excludes ans a b)
+    (ac : Excludes ans a c) (bc : Excludes ans b c) : OrderCanMatter ans a b c ∧ RoundTripsExchange ans a b c :=
+  H.complex_row (forward ⟨ans, H, H2⟩) ab ac bc
+
+/-- So where some round trips cannot be exchanged, none in which the order of the two noes matters in a state can be exchanged
+    there with all those that begin with the same no. -/
+theorem Premise1.none_exchanges (H : W.Premise1 ans) {a b c : W.State} (ab : Excludes ans a b) (ac : Excludes ans a c)
+    (bc : Excludes ans b c) (h : OrderCanMatter ans a b c ∧ ¬ RoundTripsExchange ans a b c) :
+    OrderCanMatter ans a b c ∧ ∀ x y z, Between ans a c x → Between ans a b y → Between ans a b z →
+      OrderMatters ans b x y z → ∃ r, Between ans a b r ∧ ¬ Exchange x (noes ans [y, z] b) (noes ans [y, r] b) := by
+  refine ⟨h.1, fun x y z hx hy hz om => ?_⟩
+  by_contra k
+  push Not at k
+  exact h.2 (H.all_round_trips ⟨a, b, c, x, y, z, ⟨ab, ac, bc⟩, hx, hy, hz, om, k⟩ ab ac bc).2
+
 /-- **`Answers.what_order_tells`, for every world of each kind.** -/
 theorem Premise1.rows (H : W.Premise1 ans) {a b c : W.State} (ab : Excludes ans a b)
     (ac : Excludes ans a c) (bc : Excludes ans b c) :
-    (W.IsReal → ¬ OrderMatters ans a b c ∧ RoundTripsExchange ans a b c) ∧
-    (W.IsComplex → OrderMatters ans a b c ∧ RoundTripsExchange ans a b c) ∧
-    (W.IsQuaternionic → OrderMatters ans a b c ∧ ¬ RoundTripsExchange ans a b c) ∧
-    (W.IsOctonionic ans → OrderMatters ans a b c ∧ ¬ RoundTripsExchange ans a b c) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
+    (W.IsReal → ¬ OrderCanMatter ans a b c ∧ RoundTripsExchange ans a b c) ∧
+    (W.IsComplex → OrderCanMatter ans a b c ∧ RoundTripsExchange ans a b c) ∧
+    (W.IsQuaternionic → OrderCanMatter ans a b c ∧ ∀ x y z, Between ans a c x → Between ans a b y → Between ans a b z →
+      OrderMatters ans b x y z → ∃ r, Between ans a b r ∧ ¬ Exchange x (noes ans [y, z] b) (noes ans [y, r] b)) ∧
+    (W.IsOctonionic ans → OrderCanMatter ans a b c ∧ ∀ x y z, Between ans a c x → Between ans a b y → Between ans a b z →
+      OrderMatters ans b x y z → ∃ r, Between ans a b r ∧ ¬ Exchange x (noes ans [y, z] b) (noes ans [y, r] b)) := by
+  refine ⟨?_, fun C => H.complex_row C ab ac bc, ?_, ?_⟩
   · rintro ⟨_, _, _, _, e, Qh, R, -⟩
     obtain ⟨h1, h2⟩ := R.real_row ((excludes_choice H R.one).1 ab) ((excludes_choice H R.one).1 ac)
       ((excludes_choice H R.one).1 bc)
-    exact ⟨fun h => h1 (order_choice H R.one h), exchange_choice R.one H h2⟩
-  · rintro ⟨_, _, _, _, e, Qh, R, -⟩
-    obtain ⟨h1, h2⟩ := R.two_all ((excludes_choice H R.one).1 ab) ((excludes_choice H R.one).1 ac)
-      ((excludes_choice H R.one).1 bc)
-    exact ⟨order_choice R.one H h1, exchange_choice R.one H h2⟩
+    exact ⟨fun h => h1 (can_choice H R.one h), exchange_choice R.one H h2⟩
   · rintro ⟨_, _, _, _, R, e, Qh, h, h3⟩
-    exact H.closing_row (h.five h3 H) ab ac bc
+    exact H.none_exchanges ab ac bc (H.closing_row (h.five h3 H) ab ac bc)
   · rintro ⟨Φ, h⟩
-    exact H.closing_row h.five ab ac bc
+    exact H.none_exchanges ab ac bc (H.closing_row h.five ab ac bc)
 
 end World
 

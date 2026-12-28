@@ -71,12 +71,12 @@ def Bt (a b y : X) : Prop := ∀ z, ¬ yes z a → ¬ yes z b → ¬ yes y z
 def Exc (a b : X) (ys : List X) : Prop := (∀ y ∈ ys, Bt yes a b y) ∧ ∃ s, Run nay a (ys ++ [b]) = some s
 
 /-- `OrderMatters` -/
-def OrderM (a b c : X) : Prop := ∃ y z, Bt yes a b y ∧ Bt yes a b z ∧ Exc yes nay a b [y, z] ∧ Exc yes nay a b [z, y] ∧
-  ∃ x s t, Bt yes a c x ∧ Run nay x [y, z, b] = some s ∧ Run nay x [z, y, b] = some t ∧ s ≠ t
+def OrderM (a b x y z : X) : Prop := Bt yes a b y ∧ Bt yes a b z ∧ Exc yes nay a b [y, z] ∧ Exc yes nay a b [z, y] ∧
+  ∃ s t, Run nay x [y, z, b] = some s ∧ Run nay x [z, y, b] = some t ∧ s ≠ t
 
-/-- `RoundTripsExchange` -/
-def ExchangeM (a b c : X) : Prop := ∀ ys zs, Exc yes nay a b ys → Exc yes nay a b zs → ∀ x, Bt yes a c x →
-  ∃ s, Run nay x ((ys ++ [b]) ++ (zs ++ [b])) = some s ∧ Run nay x ((zs ++ [b]) ++ (ys ++ [b])) = some s
+/-- `Exchanges` -/
+def ExchangeM (a b x y z : X) : Prop := ∀ zs, Exc yes nay a b zs →
+  ∃ s, Run nay x (([y, z] ++ [b]) ++ (zs ++ [b])) = some s ∧ Run nay x ((zs ++ [b]) ++ ([y, z] ++ [b])) = some s
 
 end Tests
 
@@ -203,32 +203,28 @@ theorem excursion_of {a b : X} {ys : List X} (h : Exc (F.Yes ans) (F.Nay ans) a 
     exact (F.between_iff ans _ _ _).2 (h.1 y hy)
   · rw [F.possible_iff, F.noes_eq, F.run_noes]; exact h.2
 
-theorem order_of {a b c : X} (h : OrderM (F.Yes ans) (F.Nay ans) a b c) :
-    OrderMatters (F.ask ans) (F.states a) (F.states b) (F.states c) := by
-  obtain ⟨y, z, hy, hz, E1, E2, x, s, t, hx, r1, r2, ne⟩ := h
-  exact ⟨F.states y, F.states z, (F.between_iff ans _ _ _).2 hy, (F.between_iff ans _ _ _).2 hz, F.excursion_of ans E1, F.excursion_of ans E2,
-    F.states x, F.states s, F.states t, (F.between_iff ans _ _ _).2 hx, (F.leads_noes ans x s [y, z] b).2 r1,
-    (F.leads_noes ans x t [z, y] b).2 r2, fun k => ne (F.states.injective k)⟩
+theorem order_of {a b x y z : X} (h : OrderM (F.Yes ans) (F.Nay ans) a b x y z) :
+    OrderMatters (F.ask ans) (F.states a) (F.states b) (F.states x) (F.states y) (F.states z) := by
+  obtain ⟨hy, hz, E1, E2, s, t, r1, r2, ne⟩ := h
+  exact ⟨(F.between_iff ans _ _ _).2 hy, (F.between_iff ans _ _ _).2 hz, F.excursion_of ans E1, F.excursion_of ans E2,
+    F.states s, F.states t, (F.leads_noes ans x s [y, z] b).2 r1, (F.leads_noes ans x t [z, y] b).2 r2,
+    fun k => ne (F.states.injective k)⟩
 
-theorem exchange_of {a b c : X} (h : ExchangeM (F.Yes ans) (F.Nay ans) a b c) :
-    RoundTripsExchange (F.ask ans) (F.states a) (F.states b) (F.states c) := by
-  rintro L₁ L₂ ⟨ss, h1, rfl, h3⟩ ⟨ts, k1, rfl, k3⟩ x hx
-  obtain ⟨x, rfl⟩ := F.states.surjective x
+theorem exchange_of {a b x y z : X} (h : ExchangeM (F.Yes ans) (F.Nay ans) a b x y z) :
+    Exchanges (F.ask ans) (F.states a) (F.states b) (F.states x) (F.states y) (F.states z) := by
+  rintro L ⟨ts, k1, rfl, k3⟩
   have e : ∀ ts : List R.State, (ts.map F.states.symm).map F.states = ts := fun ts => by rw [List.map_map]; simp
-  rw [← e ss, ← e ts] at *
-  obtain ⟨ys, E1, e1⟩ := F.excursion_iff ans a b _ ⟨_, h1, rfl, h3⟩
+  rw [← e ts] at *
   obtain ⟨zs, E2, e2⟩ := F.excursion_iff ans a b _ ⟨_, k1, rfl, k3⟩
-  obtain ⟨s, r1, r2⟩ := h ys zs E1 E2 x ((F.between_iff ans _ _ _).1 hx)
+  obtain ⟨s, r1, r2⟩ := h zs E2
+  have e1 : noes (F.ask ans) [F.states y, F.states z] (F.states b) = noes (F.ask ans) ([y, z].map F.states) (F.states b) := rfl
   refine ⟨F.states s, ?_, ?_⟩
   · rw [e1, e2, F.leads_iff, F.noes_eq, F.noes_eq, ← List.map_append, F.run_noes]; exact r1
   · rw [e1, e2, F.leads_iff, F.noes_eq, F.noes_eq, ← List.map_append, F.run_noes]; exact r2
 
-theorem order_iff {a b c : X} (h : OrderMatters (F.ask ans) (F.states a) (F.states b) (F.states c)) :
-    OrderM (F.Yes ans) (F.Nay ans) a b c := by
-  obtain ⟨y, z, hy, hz, ⟨-, -, -, p1⟩, ⟨-, -, -, p2⟩, x, s, t, hx, r1, r2, ne⟩ := h
-  obtain ⟨y, rfl⟩ := F.states.surjective y
-  obtain ⟨z, rfl⟩ := F.states.surjective z
-  obtain ⟨x, rfl⟩ := F.states.surjective x
+theorem order_iff {a b x y z : X} (h : OrderMatters (F.ask ans) (F.states a) (F.states b) (F.states x) (F.states y) (F.states z)) :
+    OrderM (F.Yes ans) (F.Nay ans) a b x y z := by
+  obtain ⟨hy, hz, ⟨-, -, -, p1⟩, ⟨-, -, -, p2⟩, s, t, r1, r2, ne⟩ := h
   obtain ⟨s, rfl⟩ := F.states.surjective s
   obtain ⟨t, rfl⟩ := F.states.surjective t
   have hy' := (F.between_iff ans _ _ _).1 hy
@@ -237,15 +233,16 @@ theorem order_iff {a b c : X} (h : OrderMatters (F.ask ans) (F.states a) (F.stat
     rw [← F.run_noes, ← F.noes_eq]; exact (F.possible_iff a _).1 p1
   have q2 : ∃ s, Run (F.Nay ans) a ([z, y] ++ [b]) = some s := by
     rw [← F.run_noes, ← F.noes_eq]; exact (F.possible_iff a _).1 p2
-  exact ⟨y, z, hy', hz', ⟨by simp [hy', hz'], q1⟩, ⟨by simp [hy', hz'], q2⟩, x, s, t, (F.between_iff ans _ _ _).1 hx,
+  exact ⟨hy', hz', ⟨by simp [hy', hz'], q1⟩, ⟨by simp [hy', hz'], q2⟩, s, t,
     (F.leads_noes ans x s [y, z] b).1 r1, (F.leads_noes ans x t [z, y] b).1 r2, fun k => ne (by rw [k])⟩
 
-theorem exchange_iff {a b c : X} (h : RoundTripsExchange (F.ask ans) (F.states a) (F.states b) (F.states c)) :
-    ExchangeM (F.Yes ans) (F.Nay ans) a b c := by
-  intro ys zs E1 E2 x hx
-  obtain ⟨s, r1, r2⟩ := h _ _ (F.excursion_of ans E1) (F.excursion_of ans E2) (F.states x) ((F.between_iff ans _ _ _).2 hx)
+theorem exchange_iff {a b x y z : X} (h : Exchanges (F.ask ans) (F.states a) (F.states b) (F.states x) (F.states y) (F.states z)) :
+    ExchangeM (F.Yes ans) (F.Nay ans) a b x y z := by
+  intro zs E2
+  obtain ⟨s, r1, r2⟩ := h _ (F.excursion_of ans E2)
   obtain ⟨s, rfl⟩ := F.states.surjective s
-  rw [F.leads_iff, F.noes_eq, F.noes_eq, ← List.map_append, F.run_noes] at r1 r2
+  have e1 : noes (F.ask ans) [F.states y, F.states z] (F.states b) = noes (F.ask ans) ([y, z].map F.states) (F.states b) := rfl
+  rw [e1, F.leads_iff, F.noes_eq, F.noes_eq, ← List.map_append, F.run_noes] at r1 r2
   exact ⟨s, r1, r2⟩
 
 end Frame

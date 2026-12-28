@@ -1,4 +1,5 @@
 import Answers.Proofs.Sequences
+import Answers.Words.Notions
 import Shared.Table.Extend
 import Shared.Table.Model
 
@@ -192,8 +193,33 @@ theorem Premise1.dich (H : W.Premise1 ans) (h : H.table.Three) {a b c : W.State}
   · exact ((H.leads_noes (s := T.lv b (T.lv u' (T.lv v' a)))).2
       ⟨a1, by rw [← hT, e1]; exact a2, by rw [← hT, e1, e2]; exact a3, rfl⟩).1
 
-/-- **The second half of (2) for the changes**: if round trips can be exchanged, so can the products
-    of projections. -/
+/-- **Two sequences that can be exchanged in one state**, for the changes. -/
+theorem Premise1.exchange_at (H : W.Premise1 ans) (h : H.table.Three) {a b c x u v w r y z s t : W.State}
+    (ac : Excludes ans a c) (Ry : H.table.Round c a b v y) (Rz : H.table.Round c a b u z)
+    (Rs : H.table.Round c a b r s) (Rt : H.table.Round c a b w t) (hx : H.table.p x c + H.table.p x a = 1)
+    (hxc : H.table.p x c ≠ 0) (ex : Exchange x (noes ans [y, z] b) (noes ans [s, t] b)) :
+    (h.sys c).pr a ((h.sys c).pr w ((h.sys c).pr r ((h.sys c).pr a ((h.sys c).pr a ((h.sys c).pr u ((h.sys c).pr v ((h.sys c).pr a (h.ch c x)))))))) =
+      (h.sys c).pr a ((h.sys c).pr u ((h.sys c).pr v ((h.sys c).pr a ((h.sys c).pr a ((h.sys c).pr w ((h.sys c).pr r ((h.sys c).pr a (h.ch c x)))))))) := by
+  set T := H.table with hT
+  have ac' : T.p a c = 0 := ac
+  obtain ⟨p1, _, _, _, p5, p6⟩ := h.path Ry Rz hx hxc
+  obtain ⟨q1, _, _, _, q5, q6⟩ := h.path Rs Rt hx hxc
+  obtain ⟨p1', _⟩ := h.path Rs Rt p5 p6
+  obtain ⟨q1', _⟩ := h.path Ry Rz q5 q6
+  rw [p1, q1, p1', q1']
+  obtain ⟨s, s1, s2⟩ := ex
+  obtain ⟨t1, t2, t3⟩ := leads_append.1 s1
+  obtain ⟨t4, t5, t6⟩ := leads_append.1 s2
+  have w1 := (H.leads_noes.1 t2).2.2.2
+  have w2 := (H.leads_noes.1 t5).2.2.2
+  rw [w1] at t3
+  rw [w2] at t6
+  have w3 := (H.leads_noes.1 t3).2.2.2
+  have w4 := (H.leads_noes.1 t6).2.2.2
+  rw [← hT] at w3 w4
+  rw [← w3, ← w4]
+
+/-- If any two round trips can be exchanged in every state, any two of the products commute. -/
 theorem Premise1.exchange_pairs (H : W.Premise1 ans) (h : H.table.Three) {a b c : W.State}
     (ab : Excludes ans a b) (ac : Excludes ans a c) (bc : Excludes ans b c)
     (hex : RoundTripsExchange ans a b c) : ∀ u v w r, H.table.p u a + H.table.p u b = 1 →
@@ -204,10 +230,7 @@ theorem Premise1.exchange_pairs (H : W.Premise1 ans) (h : H.table.Three) {a b c 
       ((h.sys c).pr a * ((h.sys c).pr w * ((h.sys c).pr r * (h.sys c).pr a))) *
         ((h.sys c).pr a * ((h.sys c).pr u * ((h.sys c).pr v * (h.sys c).pr a))) := by
   intro u v w r hu hv hw hr
-  set T := H.table with hT
-  have ab' : T.p a b = 0 := ab
-  have ac' : T.p a c = 0 := ac
-  have bc' : T.p b c = 0 := bc
+  have ac' : H.table.p a c = 0 := ac
   obtain ⟨v', hv', Rv⟩ := H.opps ab ac bc hv
   obtain ⟨u', hu', Ru⟩ := H.opps ab ac bc hu
   obtain ⟨w', hw', Rw⟩ := H.opps ab ac bc hw
@@ -226,86 +249,92 @@ theorem Premise1.exchange_pairs (H : W.Premise1 ans) (h : H.table.Three) {a b c 
     intro u v w z; simp only [mul_assoc, idem]
   rw [fold', fold' w r u v]
   refine h.eq_of_line ac' fun x hx hxc => ?_
-  obtain ⟨p1, p2, p3, p4, p5, p6⟩ := h.path Rr.swap Rw.swap hx hxc
-  obtain ⟨q1, q2, q3, q4, q5, q6⟩ := h.path Rv.swap Ru.swap hx hxc
-  obtain ⟨p1', p2', p3', p4', _⟩ := h.path Rv.swap Ru.swap p5 p6
-  obtain ⟨q1', q2', q3', q4', _⟩ := h.path Rr.swap Rw.swap q5 q6
-  show (h.sys c).pr a ((h.sys c).pr u ((h.sys c).pr v ((h.sys c).pr a
-      ((h.sys c).pr a ((h.sys c).pr w ((h.sys c).pr r ((h.sys c).pr a (h.ch c x)))))))) =
-    (h.sys c).pr a ((h.sys c).pr w ((h.sys c).pr r ((h.sys c).pr a
-      ((h.sys c).pr a ((h.sys c).pr u ((h.sys c).pr v ((h.sys c).pr a (h.ch c x))))))))
-  rw [p1, q1, p1', q1']
-  obtain ⟨s, s1, s2⟩ := hex _ _ E2 E1 x ((H.between ac).2 (by linarith))
-  obtain ⟨t1, t2, t3⟩ := leads_append.1 s1
-  obtain ⟨t4, t5, t6⟩ := leads_append.1 s2
-  have w1 := (H.leads_noes.1 t2).2.2.2
-  have w2 := (H.leads_noes.1 t5).2.2.2
-  rw [w1] at t3
-  rw [w2] at t6
-  have w3 := (H.leads_noes.1 t3).2.2.2
-  have w4 := (H.leads_noes.1 t6).2.2.2
-  rw [← hT] at w3 w4
-  rw [← w3, ← w4]
+  exact H.exchange_at h ac Rr.swap Rw.swap Rv.swap Ru.swap hx hxc
+    (hex _ _ E2 E1 x ((H.between ac).2 (by linarith)))
 
-/-- **`OrderMatters` for the changes**: the order of two noes can matter exactly if that of
-    two projections does. -/
+/-- A state in which the order of two noes matters is not `a`: this is led to itself. -/
+theorem Premise1.not_a (H : W.Premise1 ans) {a b c x y z : W.State} (ab : Excludes ans a b) (ac : Excludes ans a c)
+    (hx : Between ans a c x) (hy : Between ans a b y) (hz : Between ans a b z) (om : OrderMatters ans b x y z) :
+    H.table.p x c + H.table.p x a = 1 ∧ H.table.p x c ≠ 0 := by
+  have ab' : H.table.p a b = 0 := ab
+  have hx' := (H.between ac).1 hx
+  refine ⟨by linarith, fun hxc => ?_⟩
+  obtain ⟨s, t, ls, lt, hst⟩ := om
+  obtain ⟨s1, s2, s3, s4⟩ := H.leads_noes.1 ls
+  obtain ⟨t1, t2, t3, t4⟩ := H.leads_noes.1 lt
+  have : x = a := H.table.eq_of_one (by linarith)
+  subst this
+  exact hst (by rw [s4, t4, round_trip ab' ((H.between ab).1 hy) ((H.between ab).1 hz) s1 s2 s3,
+    round_trip ab' ((H.between ab).1 hz) ((H.between ab).1 hy) t1 t2 t3])
+
+/-- **The order of two noes in one state**, for the changes. -/
+theorem Premise1.order_at (H : W.Premise1 ans) (h : H.table.Three) {a b c x y z u v : W.State}
+    (ac : Excludes ans a c) (Ry : H.table.Round c a b v y) (Rz : H.table.Round c a b u z)
+    (hx : H.table.p x c + H.table.p x a = 1) (hxc : H.table.p x c ≠ 0) (om : OrderMatters ans b x y z) :
+    (h.sys c).pr a ((h.sys c).pr u ((h.sys c).pr v ((h.sys c).pr a (h.ch c x)))) ≠
+      (h.sys c).pr a ((h.sys c).pr v ((h.sys c).pr u ((h.sys c).pr a (h.ch c x)))) := by
+  have ac' : H.table.p a c = 0 := ac
+  obtain ⟨s, t, ls, lt, hst⟩ := om
+  have s4 := (H.leads_noes.1 ls).2.2.2
+  have t4 := (H.leads_noes.1 lt).2.2.2
+  obtain ⟨p1, _, _, _, p5, p6⟩ := h.path Ry Rz hx hxc
+  obtain ⟨q1, _, _, _, q5, q6⟩ := h.path Rz Ry hx hxc
+  intro e
+  rw [p1, q1] at e
+  exact hst (by rw [s4, t4]; exact h.ch_inj ac' p5 p6 q5 q6 e)
+
+/-- If the order of two noes matters in a state, both orders are round trips. -/
+theorem Premise1.round_trips (H : W.Premise1 ans) {a b c x y z : W.State} (ab : Excludes ans a b) (ac : Excludes ans a c)
+    (bc : Excludes ans b c) (hx : Between ans a c x) (hy : Between ans a b y) (hz : Between ans a b z)
+    (om : OrderMatters ans b x y z) :
+    Excursion ans a b (noes ans [y, z] b) ∧ Excursion ans a b (noes ans [z, y] b) := by
+  have h : H.table.Three := ⟨a, b, c, ab, ac, bc⟩
+  have ac' : H.table.p a c = 0 := ac
+  obtain ⟨xon, hxc⟩ := H.not_a ab ac hx hy hz om
+  have hy' := (H.between ab).1 hy
+  have hz' := (H.between ab).1 hz
+  obtain ⟨v, hv, Ry⟩ := H.opps ab ac bc hy'
+  obtain ⟨u, hu, Rz⟩ := H.opps ab ac bc hz'
+  have uc := Sys.perp_of ac' (show H.table.p b c = 0 from bc) (show H.table.p a b = 0 from ab) hu
+  have vc := Sys.perp_of ac' (show H.table.p b c = 0 from bc) (show H.table.p a b = 0 from ab) hv
+  -- if one of the products is zero, so is the other
+  have adj : ∀ {u v}, H.table.p u c = 0 → H.table.p v c = 0 →
+      (h.sys c).pr a * ((h.sys c).pr u * ((h.sys c).pr v * (h.sys c).pr a)) = 0 →
+      (h.sys c).pr a * ((h.sys c).pr v * ((h.sys c).pr u * (h.sys c).pr a)) = 0 := by
+    intro u v uc vc h0
+    ext x
+    refine ext_inner_left ℝ fun y => ?_
+    show ⟪y, (h.sys c).pr a ((h.sys c).pr v ((h.sys c).pr u ((h.sys c).pr a x)))⟫_ℝ = ⟪y, 0⟫_ℝ
+    rw [← (h.sys c).adj ac', ← (h.sys c).adj vc, ← (h.sys c).adj uc, ← (h.sys c).adj ac',
+      show (h.sys c).pr a ((h.sys c).pr u ((h.sys c).pr v ((h.sys c).pr a y))) = 0 from
+        congrArg (fun A : Module.End ℝ (h.Ch c) => A y) h0, inner_zero_left, inner_zero_right]
+  have both : ¬ ((h.sys c).pr a * ((h.sys c).pr u * ((h.sys c).pr v * (h.sys c).pr a)) = 0 ∧
+      (h.sys c).pr a * ((h.sys c).pr v * ((h.sys c).pr u * (h.sys c).pr a)) = 0) := fun k =>
+    H.order_at h ac Ry Rz xon hxc om ((congrArg (fun A : Module.End ℝ (h.Ch c) => A (h.ch c x)) k.1).trans
+      (congrArg (fun A : Module.End ℝ (h.Ch c) => A (h.ch c x)) k.2).symm)
+  exact ⟨(H.dich h ab ac bc hu hv hz' hy' Rz.swap Ry.swap).resolve_left fun k => both ⟨k, adj uc vc k⟩,
+    (H.dich h ab ac bc hv hu hy' hz' Ry.swap Rz.swap).resolve_left fun k => both ⟨adj vc uc k, k⟩⟩
+
+/-- The order of two noes can matter exactly if that of two projections does. -/
 theorem Premise1.order_pairs (H : W.Premise1 ans) (h : H.table.Three) {a b c : W.State}
     (ab : Excludes ans a b) (ac : Excludes ans a c) (bc : Excludes ans b c) :
-    OrderMatters ans a b c ↔ ∃ u v, H.table.p u a + H.table.p u b = 1 ∧
+    OrderCanMatter ans a b c ↔ ∃ u v, H.table.p u a + H.table.p u b = 1 ∧
       H.table.p v a + H.table.p v b = 1 ∧
       (h.sys c).pr a * ((h.sys c).pr u * ((h.sys c).pr v * (h.sys c).pr a)) ≠
         (h.sys c).pr a * ((h.sys c).pr v * ((h.sys c).pr u * (h.sys c).pr a)) := by
-  set T := H.table with hT
-  have ab' : T.p a b = 0 := ab
-  have ac' : T.p a c = 0 := ac
-  have bc' : T.p b c = 0 := bc
+  have ac' : H.table.p a c = 0 := ac
   constructor
-  · rintro ⟨y, z, hy, hz, ex1, ex2, x, s, t, hx, ls, lt, hst⟩
-    have hy' := (H.between ab).1 hy
-    have hz' := (H.between ab).1 hz
-    have hx' : T.p x a + T.p x c = 1 := (H.between ac).1 hx
-    have xon : T.p x c + T.p x a = 1 := by linarith
-    obtain ⟨v, hv, Ry⟩ := H.opps ab ac bc hy'
-    obtain ⟨u, hu, Rz⟩ := H.opps ab ac bc hz'
-    obtain ⟨s1, s2, s3, s4⟩ := H.leads_noes.1 ls
-    obtain ⟨t1, t2, t3, t4⟩ := H.leads_noes.1 lt
-    refine ⟨u, v, hu, hv, fun e => hst ?_⟩
-    by_cases hxc : T.p x c = 0
-    · -- `a` is led to `a`
-      have : x = a := T.eq_of_one (by linarith)
-      subst this
-      rw [s4, t4, ← hT, round_trip ab' hy' hz' s1 s2 s3, round_trip ab' hz' hy' t1 t2 t3]
-    · obtain ⟨p1, _, _, _, p5, p6⟩ := h.path Ry Rz xon hxc
-      obtain ⟨q1, _, _, _, q5, q6⟩ := h.path Rz Ry xon hxc
-      have e' := congrArg (fun A : Module.End ℝ (h.Ch c) => A (h.ch c x)) e
-      simp only [Module.End.mul_apply] at e'
-      rw [p1, q1] at e'
-      rw [s4, t4]
-      exact h.ch_inj ac' p5 p6 q5 q6 e'
+  · rintro ⟨x, y, z, hx, hy, hz, om⟩
+    obtain ⟨xon, hxc⟩ := H.not_a ab ac hx hy hz om
+    obtain ⟨v, hv, Ry⟩ := H.opps ab ac bc ((H.between ab).1 hy)
+    obtain ⟨u, hu, Rz⟩ := H.opps ab ac bc ((H.between ab).1 hz)
+    exact ⟨u, v, hu, hv, fun k => H.order_at h ac Ry Rz xon hxc om
+      (congrArg (fun A : Module.End ℝ (h.Ch c) => A (h.ch c x)) k)⟩
   · rintro ⟨u, v, hu, hv, hne⟩
     obtain ⟨u', hu', Ru⟩ := H.opps ab ac bc hu
     obtain ⟨v', hv', Rv⟩ := H.opps ab ac bc hv
-    have uc := Sys.perp_of ac' bc' ab' hu
-    have vc := Sys.perp_of ac' bc' ab' hv
-    -- if one of the products is zero, so is the other
-    have adj : ∀ {u v}, T.p u c = 0 → T.p v c = 0 →
-        (h.sys c).pr a * ((h.sys c).pr u * ((h.sys c).pr v * (h.sys c).pr a)) = 0 →
-        (h.sys c).pr a * ((h.sys c).pr v * ((h.sys c).pr u * (h.sys c).pr a)) = 0 := by
-      intro u v uc vc h0
-      ext x
-      refine ext_inner_left ℝ fun y => ?_
-      show ⟪y, (h.sys c).pr a ((h.sys c).pr v ((h.sys c).pr u ((h.sys c).pr a x)))⟫_ℝ = ⟪y, 0⟫_ℝ
-      rw [← (h.sys c).adj ac', ← (h.sys c).adj vc, ← (h.sys c).adj uc, ← (h.sys c).adj ac',
-        show (h.sys c).pr a ((h.sys c).pr u ((h.sys c).pr v ((h.sys c).pr a y))) = 0 from
-          congrArg (fun A : Module.End ℝ (h.Ch c) => A y) h0, inner_zero_left, inner_zero_right]
-    have E1 : Excursion ans a b (noes ans [v', u'] b) :=
-      (H.dich h ab ac bc hu hv hu' hv' Ru Rv).resolve_left fun h0 =>
-        hne (h0.trans (adj uc vc h0).symm)
-    have E2 : Excursion ans a b (noes ans [u', v'] b) :=
-      (H.dich h ab ac bc hv hu hv' hu' Rv Ru).resolve_left fun h0 =>
-        hne ((adj vc uc h0).trans h0.symm)
     -- some change on the line of `c` and `a` shows the difference
-    obtain ⟨x, hx, hxc, hx'⟩ : ∃ x, T.p x c + T.p x a = 1 ∧ T.p x c ≠ 0 ∧
+    obtain ⟨x, hx, hxc, hx'⟩ : ∃ x, H.table.p x c + H.table.p x a = 1 ∧ H.table.p x c ≠ 0 ∧
         (h.sys c).pr a ((h.sys c).pr u ((h.sys c).pr v ((h.sys c).pr a (h.ch c x)))) ≠
           (h.sys c).pr a ((h.sys c).pr v ((h.sys c).pr u ((h.sys c).pr a (h.ch c x)))) := by
       by_contra hall
@@ -318,25 +347,50 @@ theorem Premise1.order_pairs (H : W.Premise1 ans) (h : H.table.Three) {a b c : W
       simpa only [mul_assoc, idem] using k
     obtain ⟨p1, p2, p3, p4, p5, p6⟩ := h.path Rv.swap Ru.swap hx hxc
     obtain ⟨q1, q2, q3, q4, q5, q6⟩ := h.path Ru.swap Rv.swap hx hxc
-    refine ⟨v', u', (H.between ab).2 hv', (H.between ab).2 hu', E1, E2, x, _, _,
-      (H.between ac).2 (by linarith), H.leads_noes.2 ⟨p2, p3, p4, rfl⟩,
-      H.leads_noes.2 ⟨q2, q3, q4, rfl⟩, fun e => hx' ?_⟩
+    refine ⟨x, v', u', (H.between ac).2 (by linarith), (H.between ab).2 hv', (H.between ab).2 hu', _, _,
+      H.leads_noes.2 ⟨p2, p3, p4, rfl⟩, H.leads_noes.2 ⟨q2, q3, q4, rfl⟩, fun e => hx' ?_⟩
     rw [p1, q1]
     exact congrArg (h.ch c) e
 
-/-- **The imaginary unit.**  Under (1) and (2) there are three states that exclude one another, and
-    for one of them, `c`, there is a linear map `I` of the changes with `I² = -1` that keeps
-    lengths, commutes with all the projections, and with `ω` spans the changes along any `v`. -/
+/-- **The imaginary unit, from one state and one round trip.**  Let (1) hold, let `a`, `b`, `c` exclude one another, and let
+    the order of `y'` and `z'` before `b'` matter in the state `x` between `a` and `c`.  If `y' z' b'` can be exchanged in
+    `x` with every round trip `y' r' b'`, there is a linear map `I` of the changes with `I² = -1` that keeps lengths,
+    commutes with all the projections, and with `ω` spans the changes along any `v`. -/
+theorem Premise1.exists_unit_of (H : W.Premise1 ans) {a b c x y z : W.State} (ab : Excludes ans a b)
+    (ac : Excludes ans a c) (bc : Excludes ans b c) (hx : Between ans a c x) (hy : Between ans a b y)
+    (hz : Between ans a b z) (om : OrderMatters ans b x y z) (ex : ∀ r, Between ans a b r →
+      Excursion ans a b (noes ans [y, r] b) → Exchange x (noes ans [y, z] b) (noes ans [y, r] b)) :
+    ∃ (h : H.table.Three) (c : W.State) (I : Module.End ℝ (h.Ch c)), I * I = -1 ∧
+      (∀ x y, ⟪I x, I y⟫_ℝ = ⟪x, y⟫_ℝ) ∧
+      (∀ v, H.table.p v c = 0 → I * (h.sys c).pr v = (h.sys c).pr v * I) ∧
+      ∀ v, H.table.p v c = 0 → ∀ ω ω', (h.sys c).pr v ω = ω → ω ≠ 0 →
+        (h.sys c).pr v ω' = ω' → ω' ∈ Submodule.span ℝ {ω, I ω} := by
+  have h : H.table.Three := ⟨a, b, c, ab, ac, bc⟩
+  obtain ⟨xon, hxc⟩ := H.not_a ab ac hx hy hz om
+  have hy' := (H.between ab).1 hy
+  obtain ⟨v, hv, Ry⟩ := H.opps ab ac bc hy'
+  obtain ⟨u, hu, Rz⟩ := H.opps ab ac bc ((H.between ab).1 hz)
+  refine ⟨h, c, (h.sys c).exists_I (a := a) (b := b) ac bc ab
+    ⟨x, u, v, xon, hxc, hu, hv, H.order_at h ac Ry Rz xon hxc om, fun w hw => ?_⟩⟩
+  obtain ⟨r, hr, Rr⟩ := H.opps ab ac bc hw
+  rcases H.dich h ab ac bc hw hv hr hy' Rr Ry.swap with h0 | E
+  · -- a round trip that is not possible in `a`
+    have zero : ∀ ζ, (h.sys c).pr a ((h.sys c).pr w ((h.sys c).pr v ((h.sys c).pr a (ζ)))) = 0 := fun ζ =>
+      congrArg (fun A : Module.End ℝ (h.Ch c) => A ζ) h0
+    show (h.sys c).pr a ((h.sys c).pr w ((h.sys c).pr v ((h.sys c).pr a ((h.sys c).pr a ((h.sys c).pr u ((h.sys c).pr v ((h.sys c).pr a (h.ch c x)))))))) =
+      (h.sys c).pr a ((h.sys c).pr u ((h.sys c).pr v ((h.sys c).pr a ((h.sys c).pr a ((h.sys c).pr w ((h.sys c).pr v ((h.sys c).pr a (h.ch c x))))))))
+    rw [zero, zero]; simp only [map_zero]
+  · exact H.exchange_at h ac Ry Rz Ry Rr.swap xon hxc (ex r ((H.between ab).2 hr) E)
+
+/-- **The imaginary unit**, from (1) and (2). -/
 theorem Premise1.exists_unit (H : W.Premise1 ans) (H2 : W.Premise2 ans) :
     ∃ (h : H.table.Three) (c : W.State) (I : Module.End ℝ (h.Ch c)), I * I = -1 ∧
       (∀ x y, ⟪I x, I y⟫_ℝ = ⟪x, y⟫_ℝ) ∧
       (∀ v, H.table.p v c = 0 → I * (h.sys c).pr v = (h.sys c).pr v * I) ∧
       ∀ v, H.table.p v c = 0 → ∀ ω ω', (h.sys c).pr v ω = ω → ω ≠ 0 →
         (h.sys c).pr v ω' = ω' → ω' ∈ Submodule.span ℝ {ω, I ω} := by
-  obtain ⟨a, b, c, ab, ac, bc, om, hex⟩ := H2
-  have h : H.table.Three := ⟨a, b, c, ab, ac, bc⟩
-  exact ⟨h, c, (h.sys c).exists_I (a := a) (b := b) ac bc ab (H.exchange_pairs h ab ac bc hex)
-    ((H.order_pairs h ab ac bc).1 om)⟩
+  obtain ⟨a, b, c, x, y, z, ⟨ab, ac, bc⟩, hx, hy, hz, om, ex⟩ := H2
+  exact H.exists_unit_of ab ac bc hx hy hz om fun r hr _ => ex r hr
 
 end World
 

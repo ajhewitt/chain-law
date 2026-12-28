@@ -75,7 +75,7 @@ def Chain : Prop := ∀ (x : R.State) (Q : A), x.Certain Q →
   ∀ w, R.ge (w ++ [Q, ans x]) (w ++ [ans x]) ∧ R.ge (w ++ [ans x]) (w ++ [Q, ans x])
 ```
 
-**Premise (2): the order of two noes in a round trip can matter, that of two round trips cannot.** A round trip begins in a state `a`. It is a row of noes to states between `a` and `b`, with the no to `b` at its end, and it is possible in `a`. The premise is made for some three states `a`, `b`, `c`, and it speaks of the states between `a` and `c`: two noes in a round trip can lead one of them to different states in the two orders, but two round trips lead each of them to the same state in either order.
+**Premise (2): the order of two noes in some round trip matters, the order of this round trip and any other does not.** A round trip begins in a state `a`. It is a row of noes to states between `a` and `b`, with the no to `b` at its end, and it is possible in `a`. The premise is made for some two states `a` and `b`, for one round trip, `y`′ `z`′ `b`′, and for one state `x`. If the noes to `y` and `z` change places, the round trip leads `x` to a different state. But whether it is made before or after another round trip, `x` is led to the same state.
 
 ```lean
 def Excludes (x y : R.State) : Prop := ¬ x.Possible [ans y]
@@ -87,16 +87,14 @@ def noes (ys : List R.State) (b : R.State) : List A := ys.map (fun y => R.no (an
 def Excursion (a b : R.State) (L : List A) : Prop :=
   ∃ ys : List R.State, (∀ y ∈ ys, Between ans a b y) ∧ L = noes ans ys b ∧ a.Possible L
 
-def OrderMatters (a b c : R.State) : Prop :=
-  ∃ y z : R.State, Between ans a b y ∧ Between ans a b z ∧
-    Excursion ans a b (noes ans [y, z] b) ∧ Excursion ans a b (noes ans [z, y] b) ∧
-    ∃ x s t : R.State, Between ans a c x ∧ Leads x (noes ans [y, z] b) s ∧ Leads x (noes ans [z, y] b) t ∧ s ≠ t
+def OrderMatters (a b x y z : R.State) : Prop :=
+  Between ans a b y ∧ Between ans a b z ∧ Excursion ans a b (noes ans [y, z] b) ∧ Excursion ans a b (noes ans [z, y] b) ∧
+    ∃ s t : R.State, Leads x (noes ans [y, z] b) s ∧ Leads x (noes ans [z, y] b) t ∧ s ≠ t
 
-def RoundTripsExchange (a b c : R.State) : Prop :=
-  ∀ L₁ L₂, Excursion ans a b L₁ → Excursion ans a b L₂ →
-    ∀ x, Between ans a c x → ∃ s, Leads x (L₁ ++ L₂) s ∧ Leads x (L₂ ++ L₁) s
+def Exchanges (a b x y z : R.State) : Prop :=
+  ∀ L, Excursion ans a b L → ∃ s : R.State, Leads x (noes ans [y, z] b ++ L) s ∧ Leads x (L ++ noes ans [y, z] b) s
 
-def Premise2 : Prop := ∃ a b c : R.State, OrderMatters ans a b c ∧ RoundTripsExchange ans a b c
+def Premise2 : Prop := ∃ a b x y z : R.State, OrderMatters ans a b x y z ∧ Exchanges ans a b x y z
 ```
 
 That is all. [`Premises.lean`](Reconstruction/Premises.lean) imports lists, and nothing else. There is no real number in it, no vector, and no probability.
@@ -153,10 +151,10 @@ For every clause there is a ranking in which the other nine hold, with three sta
 | An advantage adds up | The answers depend on a number *n*, and one sequence comes before another if it does so for almost all *n* |
 | (1) Every state has a question of its own | The answer that asks for the state at the start is taken away |
 | (1) The chain law | There is a question that is always answered yes and after which all starts anew |
-| (2) The order of two noes can matter | Real instead of complex numbers |
-| (2) Round trips can be exchanged | Quaternions instead of complex numbers |
+| (2) The order of the two noes matters | Real instead of complex numbers |
+| (2) The round trip can be exchanged with every other | Quaternions instead of complex numbers |
 
-Some things need not be said, because they follow. A further answer never makes a sequence more plausible. What follows two sequences that lead to the same state makes no difference to their comparison. And the three states of Premise (2) exclude one another, or can be taken so. These results are in [`Further.lean`](Reconstruction/Further.lean).
+Some things need not be said, because they follow. A further answer never makes a sequence more plausible. What follows two sequences that lead to the same state makes no difference to their comparison. Some three states exclude one another. And any two round trips can be exchanged, in every state, although Premise (2) asks this of one round trip and one state only. These results are in [`Further.lean`](Reconstruction/Further.lean).
 
 ## Three systems
 
@@ -164,7 +162,7 @@ The proof stands on the systems Answers and Rankings, and from Geometry it takes
 
 | System | What goes in | What comes out |
 |---|---|---|
-| **[Answers](Answers/README.md)** | Every sequence of answers has a probability. Two premises: what a state settles makes no difference to it; and the order of two noes in a round trip can matter, but that of two round trips cannot. | A complex Hilbert space of dimension at least three, the Born rule, and Lüders' change of state. |
+| **[Answers](Answers/README.md)** | Every sequence of answers has a probability. Two premises: what a state settles makes no difference to it; and the order of two noes in some round trip matters, but not the order of this round trip and any other. | A complex Hilbert space of dimension at least three, the Born rule, and Lüders' change of state. |
 | **[Rankings](Rankings/README.md)** | Some states exclude each other, and of two sequences of states one can be the more plausible. Six rules for this ranking and three conditions on the states. | The states are rays of a Hilbert space over the real numbers, the complex numbers or the quaternions, as close as you like to every ray, and the ranking is that of the Born rule. |
 | **[Geometry](Geometry/README.md)** | A plane or a space with right angles, and numbers on it that obey the chain law. Or, in their place, states that can be mixed: every pure state has a test, and the probabilities are symmetric. | With a rule for sums, only the classical planes and spaces, with the Born weight. Without it, three cases. From the states the chain law itself comes out, and with three exclusive states and no separate parts only the density matrices over `ℝ`, `ℂ` and `ℍ` and the states of `H₃(𝕆)` are left. |
 

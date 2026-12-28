@@ -68,13 +68,35 @@ namespace Plausibility
 
 variable {A : Type u} {R : Plausibility A} {ans : R.State → A}
 
+/-- **From Premise (2) to the imaginary unit**, once there are numbers. -/
+theorem Fit.unit_of {W : World A} (F : Fit R W) [R.Ranked] (H : R.Premise1 ans) (H2 : R.Premise2 ans)
+    (H1 : W.Premise1 (F.ask ans)) : ∃ (h : H1.table.Three) (c : W.State) (I : Module.End ℝ (h.Ch c)), I * I = -1 ∧
+      (∀ x y, ⟪I x, I y⟫_ℝ = ⟪x, y⟫_ℝ) ∧ (∀ v, H1.table.p v c = 0 → I * (h.sys c).pr v = (h.sys c).pr v * I) ∧
+      ∀ v, H1.table.p v c = 0 → ∀ ω ω', (h.sys c).pr v ω = ω → ω ≠ 0 → (h.sys c).pr v ω' = ω' → ω' ∈ Submodule.span ℝ {ω, I ω} := by
+  obtain ⟨a, b, c, x, y, z, ⟨ab, ac, bc⟩, hx, hy, hz, ⟨s, t, h1, h2, ne⟩, ex⟩ := H.exclusive H2
+  have e2 : ∀ y z b : R.State, noes ans [y, z] b = World.noes (F.ask ans) [F.states y, F.states z] (F.states b) :=
+    fun y z b => F.noes_eq ans [y, z] b
+  refine H1.exists_unit_of ((F.excludes_iff ans _ _).1 ab) ((F.excludes_iff ans _ _).1 ac) ((F.excludes_iff ans _ _).1 bc)
+    ((F.between_iff ans _ _ _).1 hx) ((F.between_iff ans _ _ _).1 hy) ((F.between_iff ans _ _ _).1 hz)
+    ⟨F.states s, F.states t, by rw [← e2]; exact (F.leads_iff _ _ _).1 h1, by rw [← e2]; exact (F.leads_iff _ _ _).1 h2,
+      fun k => ne (F.states.injective k)⟩ fun r hr E => ?_
+  obtain ⟨r, rfl⟩ := F.states.surjective r
+  rw [← e2] at E
+  rw [← e2, ← e2]
+  exact (F.same_iff _ _ _).1 (ex r ((F.between_iff ans _ _ _).2 hr) ((F.excursion_iff ans _ _ _).2 E))
+
+/-- **From Premise (2) to the complex space**, once there are numbers. -/
+theorem Fit.complex_of {W : World A} (F : Fit R W) [R.Ranked] (H : R.Premise1 ans) (H2 : R.Premise2 ans)
+    (H1 : W.Premise1 (F.ask ans)) : W.IsComplex := by
+  obtain ⟨h3, c, I, I1, I2, I3, I4⟩ := F.unit_of H H2 H1
+  exact World.rep_of_unit H1 { I := I, sq := I1, iso := I2, comm := I3, line := I4 : h3.Unit c }
+
 /-- **The numbers come out.** -/
 theorem Premise1.exists_numbers (K : R.Ranks) (H : R.Premise1 ans) (H2 : R.Premise2 ans) (ad : R.AddsUp) :
-    ∃ W : World A, W.no = R.no ∧ (∀ w v, R.ge w v ↔ W.P v ≤ W.P w) ∧ ∃ ask, W.Premise1 ask ∧ W.Premise2 ask := by
+    ∃ (W : World A) (F : Fit R W), (∀ w v, R.ge w v ↔ W.P v ≤ W.P w) ∧ W.Premise1 (F.ask ans) ∧ W.IsComplex := by
   have := H.ranked K
-  replace H2 := H.exclusive ad H2
   have three : ∃ a b c : R.State, Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c := by
-    obtain ⟨a, b, c, ab, ac, bc, -⟩ := H2; exact ⟨a, b, c, ab, ac, bc⟩
+    obtain ⟨a, b, c, -, -, -, h, -⟩ := H.exclusive H2; exact ⟨a, b, c, h⟩
   have two := H.two_of_three three
   obtain ⟨x₀, -⟩ := id two
   set o := ownOf R x₀.nil_possible with ho
@@ -133,10 +155,9 @@ theorem Premise1.exists_numbers (K : R.Ranks) (H : R.Premise1 ans) (H2 : R.Premi
           have := H.certain_after lQ
           rwa [← T.eq_of_one h1] at this }
   have H1' : W.Premise1 (F.ask ans) := F.one_of ans tie H
-  have H2' : W.Premise2 (F.ask ans) := (F.two_iff ans).1 H2
-  refine ⟨W, rfl, fun w v => ?_, F.ask ans, H1', H2'⟩
+  refine ⟨W, F, fun w v => ?_, H1', F.complex_of H H2 H1'⟩
   -- the states are rays of a complex space
-  obtain ⟨h3, c, I, u1, u2, u3, u4⟩ := H1'.exists_unit H2'
+  obtain ⟨h3, c, I, u1, u2, u3, u4⟩ := F.unit_of H H2 H1'
   obtain ⟨Hs, i1, i2, i3, ψ, born, dense⟩ := Table.Three.Unit.exists_space (h := h3) (c := c)
     { I := I, sq := u1, iso := u2, comm := u3, line := u4 }
   have eqp : ∀ x y, H1'.table.p (F.states x) (F.states y) = T.p x y := by

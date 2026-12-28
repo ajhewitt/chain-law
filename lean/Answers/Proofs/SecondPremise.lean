@@ -32,11 +32,13 @@ theorem tri_smul (a u v : H) (k l : ℂ) :
     ring
   rw [this, Complex.im_ofReal_mul]
 
-/-- In a complex space the order of two noes can matter, for all `a`, `b`, `c` that exclude one
+/-- In a complex space the order of two noes in some round trip matters, for all `a`, `b`, `c` that exclude one
     another. -/
 theorem order_matters {a b c : W.State} (hab : ⟪R.vec a, R.vec b⟫_ℂ = 0)
     (hac : ⟪R.vec a, R.vec c⟫_ℂ = 0) (hbc : ⟪R.vec b, R.vec c⟫_ℂ = 0) :
-    OrderMatters R.ans a b c := by
+    ∃ x y z, Between R.ans a c x ∧ ⟪R.vec c, R.vec x⟫_ℂ ≠ 0 ∧ Between R.ans a b y ∧ Between R.ans a b z ∧
+      Excursion R.ans a b (noes R.ans [y, z] b) ∧ Excursion R.ans a b (noes R.ans [z, y] b) ∧
+      OrderMatters R.ans b x y z := by
   have hba : ⟪R.vec b, R.vec a⟫_ℂ = 0 := by rw [← inner_conj_symm, hab, map_zero]
   have hca : ⟪R.vec c, R.vec a⟫_ℂ = 0 := by rw [← inner_conj_symm, hac, map_zero]
   -- two states between `a` and `b` whose noes do not commute
@@ -122,7 +124,7 @@ theorem order_matters {a b c : W.State} (hab : ⟪R.vec a, R.vec b⟫_ℂ = 0)
     rw [h0, inner_zero_right] at this; exact xc this.symm
   obtain ⟨s, hs⟩ := R.leads_of (x := x) (L := noes R.ans [y, z] b) (by rw [h1]; exact n l)
   obtain ⟨t, ht⟩ := R.leads_of (x := x) (L := noes R.ans [z, y] b) (by rw [h2]; exact n m)
-  refine ⟨y, z, hy, hz, E1, E2, x, s, t, hx, hs, ht, ?_⟩
+  refine ⟨x, y, z, hx, xc, hy, hz, E1, E2, s, t, hs, ht, ?_⟩
   rintro rfl
   obtain ⟨k, k0, hk⟩ := R.leads hs
   obtain ⟨j, j0, hj⟩ := R.leads ht
@@ -141,22 +143,31 @@ theorem order_matters {a b c : W.State} (hab : ⟪R.vec a, R.vec b⟫_ℂ = 0)
     rw [im1, im2, flip] at h3; linarith
   exact hyz this
 
-/-- **(2) holds** in a complex space of at least three dimensions, for all states `a`, `b`, `c` that
-    exclude one another. -/
+/-- **What a complex space has**, for all states `a`, `b`, `c` that exclude one another: a state between `a` and `c` and a round
+    trip in which the order of the two noes matters, and that can be exchanged with every other. -/
+theorem two_at {a b c : W.State} (ab : Excludes R.ans a b) (ac : Excludes R.ans a c) (bc : Excludes R.ans b c) :
+    ∃ x y z, Between R.ans a c x ∧ OneRoundTrip R.ans a b x y z ∧
+      ∀ r, Between R.ans a b r → Exchange x (noes R.ans [y, z] b) (noes R.ans [y, r] b) := by
+  have orth : ∀ {x y : W.State}, Excludes R.ans x y → ⟪R.vec x, R.vec y⟫_ℂ = 0 := fun {x y} h => by
+    rw [← inner_conj_symm, (R.excludes x y).1 h, map_zero]
+  obtain ⟨x, y, z, hx, xc, hy, hz, E1, E2, om⟩ := R.order_matters (orth ab) (orth ac) (orth bc)
+  refine ⟨x, y, z, hx, ⟨⟨hy, hz, E1, E2, om⟩, fun L hL => R.exchange (orth ab) (orth ac) (orth bc) _ L E1 hL x hx⟩,
+    fun r hr => R.exchange_in (orth ab) (orth ac) (orth bc) (by simp [hy, hz]) (by simp [hy, hr]) hx xc⟩
+
+/-- In a complex space the order of two noes can matter, and any two round trips can be exchanged, for all states
+    `a`, `b`, `c` that exclude one another. -/
 theorem two_all {a b c : W.State} (ab : Excludes R.ans a b) (ac : Excludes R.ans a c)
     (bc : Excludes R.ans b c) :
-    OrderMatters R.ans a b c ∧ RoundTripsExchange R.ans a b c := by
-  have hab : ⟪R.vec a, R.vec b⟫_ℂ = 0 := by
-    rw [← inner_conj_symm, (R.excludes a b).1 ab, map_zero]
-  have hac : ⟪R.vec a, R.vec c⟫_ℂ = 0 := by
-    rw [← inner_conj_symm, (R.excludes a c).1 ac, map_zero]
-  have hbc : ⟪R.vec b, R.vec c⟫_ℂ = 0 := by
-    rw [← inner_conj_symm, (R.excludes b c).1 bc, map_zero]
-  exact ⟨R.order_matters hab hac hbc, R.exchange hab hac hbc⟩
+    OrderCanMatter R.ans a b c ∧ RoundTripsExchange R.ans a b c := by
+  have orth : ∀ {x y : W.State}, Excludes R.ans x y → ⟪R.vec x, R.vec y⟫_ℂ = 0 := fun {x y} h => by
+    rw [← inner_conj_symm, (R.excludes x y).1 h, map_zero]
+  obtain ⟨x, y, z, hx, ⟨⟨hy, hz, -, -, om⟩, -⟩, -⟩ := R.two_at ab ac bc
+  exact ⟨⟨x, y, z, hx, hy, hz, om⟩, R.exchange (orth ab) (orth ac) (orth bc)⟩
 
 /-- **(2) holds** in a complex space of at least three dimensions. -/
 theorem two (hr : 3 ≤ Module.rank ℂ H) : W.Premise2 R.ans := by
   obtain ⟨a, b, c, ab, ac, bc⟩ := R.three hr
-  exact ⟨a, b, c, ab, ac, bc, R.two_all ab ac bc⟩
+  obtain ⟨x, y, z, hx, ⟨⟨hy, hz, -, -, om⟩, -⟩, ex⟩ := R.two_at ab ac bc
+  exact ⟨a, b, c, x, y, z, ⟨ab, ac, bc⟩, hx, hy, hz, om, ex⟩
 
 end ChainLaw.World.Rep

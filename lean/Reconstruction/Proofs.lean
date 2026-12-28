@@ -1,4 +1,5 @@
 import Answers.Proofs.Consequences
+import Answers.Proofs.Equator
 import Answers.Proofs.Projections
 import Answers.Proofs.Register
 import Answers.Proofs.Unique
@@ -73,8 +74,14 @@ theorem Kinematics.premises (K : R.Kinematics e Qh) : R.Ranks ∧ R.AddsUp ∧ �
     F.of_one (fun w v h => (K.order w v).2 h.ge) r.one, ?_⟩
   have : F.ask (fun x => r.ans (F.states x)) = r.ans := funext fun s => by
     show r.ans (F.states (F.states.symm s)) = _; rw [Equiv.apply_symm_apply]
-  obtain ⟨a, b, c, -, -, -, h⟩ := (F.two_iff _).2 (by rw [this]; exact r.two K.three)
-  exact ⟨a, b, c, h⟩
+  obtain ⟨a, b, c, ab, ac, bc⟩ := r.three K.three
+  obtain ⟨x, y, z, -, ⟨h1, h2⟩, -⟩ := r.two_at ab ac bc
+  obtain ⟨a, rfl⟩ := F.states.surjective a
+  obtain ⟨b, rfl⟩ := F.states.surjective b
+  obtain ⟨x, rfl⟩ := F.states.surjective x
+  obtain ⟨y, rfl⟩ := F.states.surjective y
+  obtain ⟨z, rfl⟩ := F.states.surjective z
+  exact ⟨a, b, x, y, z, (F.order_iff _ _ _ _ _ _).2 (by rw [this]; exact h1), (F.exchange_iff _ _ _ _ _ _).2 (by rw [this]; exact h2)⟩
 
 /-- the probabilities of a ranking -/
 theorem Kinematics.probabilities_iff (K : R.Kinematics e Qh) (P : List A → ℝ) :
@@ -99,8 +106,8 @@ theorem space_proved : space.{u} := by
   intro A R
   constructor
   · rintro ⟨K, ad, ans, H1, H2⟩
-    obtain ⟨W, no, ord, ask, h1, h2⟩ := H1.exists_numbers K H2 ad
-    obtain ⟨H, _, _, _, e, Qh, r, hr⟩ := World.premises_iff.1 ⟨ask, h1, h2⟩
+    obtain ⟨W, F, ord, -, H, _, _, _, e, Qh, r, hr⟩ := H1.exists_numbers K H2 ad
+    have no := F.no
     refine ⟨H, _, _, _, e, Qh, ⟨hr, r.unit, r.proj, fun Q => by rw [← no]; exact r.no Q, fun w v => ?_, ?_, fun w hw => ?_⟩⟩
     · rw [ord, r.born, r.born, apply_eq, apply_eq]
     · have := r.dense; simp only [apply_eq] at this; exact this
@@ -149,7 +156,7 @@ theorem minimal_proved : minimal := by
   | asks => exact Three.minimalLeft
   | chain => exact Three.minimalAnew
   | orderMatters => exact minimalReal
-  | roundTripsExchange => exact minimalQuat
+  | exchanges => exact minimalQuat
 
 theorem further_answers_proved : further_answers.{u} := fun _ _ _ K H => H.cost K
 
@@ -160,25 +167,32 @@ theorem exclusion_mutual_proved : exclusion_mutual.{u} := fun _ _ _ K H _ _ h =>
 theorem what_follows_proved : what_follows.{u} := by
   intro A R ans K ad H H2 x y u v w hu hv hw
   have := H.ranked K
-  obtain ⟨a, b, c, ab, ac, bc, -⟩ := H.exclusive ad H2
-  exact H.continues ad hv hu (y.leads_after w hw) (H.costly (H.two_of_three ⟨a, b, c, ab, ac, bc⟩))
+  obtain ⟨a, b, c, -, -, -, h, -⟩ := H.exclusive H2
+  exact H.continues ad hv hu (y.leads_after w hw) (H.costly (H.two_of_three ⟨a, b, c, h⟩))
 
 theorem three_states_proved : three_states.{u} := by
-  intro A R ans K ad H H2
+  intro A R ans K H H2
   have := H.ranked K
-  exact H.exclusive ad H2
+  obtain ⟨a, b, c, -, -, -, h, -⟩ := H.exclusive H2
+  exact ⟨a, b, c, h⟩
 
-theorem three_states_in_a_world_proved : three_states_in_a_world.{u} := by
-  rintro A W ans H ⟨a, b, c, h1, h2⟩
+theorem all_round_trips_proved : all_round_trips.{u} := by
+  intro A R ans K ad H H2 a b c ab ac bc L₁ L₂ E1 E2 x hx
+  obtain ⟨W, F, -, H1, C⟩ := H.exists_numbers K H2 ad
+  exact (F.same_iff _ _ _).2 ((H1.complex_row C ((F.excludes_iff ans _ _).1 ab) ((F.excludes_iff ans _ _).1 ac)
+    ((F.excludes_iff ans _ _).1 bc)).2 _ _ ((F.excursion_iff ans _ _ _).1 E1) ((F.excursion_iff ans _ _ _).1 E2) _
+    ((F.between_iff ans _ _ _).1 hx))
+
+theorem one_round_trip_in_a_world_proved : one_round_trip_in_a_world.{u} := by
+  rintro A W ans H ⟨a, b, x, y, z, h1, h2⟩
   have F := Base.frame H
   have K := W.machine.ranks Base.again (ans (World.own W))
   have H1 : W.machine.ranking.Premise1 (F.ask ans) := ⟨F.asks ans (Base.good H).rel_iff, W.machine.ranking_chain (Base.good H) F⟩
-  have ad : W.machine.ranking.AddsUp := F.addsUp (fun x v v' h => h.le) fun x u v _ _ h => h
   have := H1.ranked K
   have two : W.machine.ranking.Premise2 (F.ask ans) :=
-    ⟨F.states a, F.states b, F.states c, F.order_of ans (Base.order H h1), F.exchange_of ans (Base.exchange H h2)⟩
-  have h := ((Base.fit H).two_iff _).1 (H1.exclusive ad two)
-  rwa [Base.ask_eq H] at h
+    ⟨F.states a, F.states b, F.states x, F.states y, F.states z, F.order_of ans (Base.order H h1), F.exchange_of ans (Base.exchange H h2)⟩
+  obtain ⟨_, _, _, _, _, _, r, hr⟩ := (Base.fit H).complex_of H1 two (by rw [Base.ask_eq H]; exact H)
+  exact World.Premise2.choice r.one H (r.two hr)
 
 end Reconstruction
 
@@ -192,4 +206,5 @@ end Reconstruction
 #print axioms Reconstruction.exclusion_mutual_proved
 #print axioms Reconstruction.what_follows_proved
 #print axioms Reconstruction.three_states_proved
-#print axioms Reconstruction.three_states_in_a_world_proved
+#print axioms Reconstruction.all_round_trips_proved
+#print axioms Reconstruction.one_round_trip_in_a_world_proved

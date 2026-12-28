@@ -1,5 +1,13 @@
 # Changes
 
+## Version 1.1 (in preparation)
+
+- Assumption 2 asks for less. In version 1.0 any two round trips had to be exchangeable, in every state. Now it is enough that one round trip in which the order of the two questions matters can be exchanged with every other, in one state. That any two can be exchanged is a result: `all_round_trips`.
+- In `lean/Reconstruction` the assumption no longer names a third state. Three states that exclude one another come out, by a shorter proof that does not use that an advantage adds up.
+- The source of the chain law is carried over from the own state of a matched pair to a state that has a question of its own: `source_in_a_state`.
+- The main page names earlier work on the rule about round trips, by Garner, Müller and Dahlsten.
+- The pages have the address [chainlaw.ante.institute](https://chainlaw.ante.institute/).
+
 ## Version 1.0 (28 December 2026)
 
 The version released on Zenodo, [doi:10.5281/zenodo.25723173](https://doi.org/10.5281/zenodo.25723173).

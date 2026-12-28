@@ -1,3 +1,4 @@
+import Answers.Words.Notions
 import Reconstruction.Proofs.Probabilities
 
 /-!
@@ -157,55 +158,40 @@ theorem excursion_iff (a b : R.State) (L : List A) :
     exact (F.between_iff ans _ _ _).2 (by rw [Equiv.apply_symm_apply]; exact h1 s hs)
 
 /-- **`OrderMatters` is the same with and without numbers.** -/
-theorem order_iff (a b c : R.State) :
-    OrderMatters ans a b c ↔ World.OrderMatters (F.ask ans) (F.states a) (F.states b) (F.states c) := by
+theorem order_iff (a b x y z : R.State) : OrderMatters ans a b x y z ↔
+    World.TripMatters (F.ask ans) (F.states a) (F.states b) (F.states x) (F.states y) (F.states z) := by
   have e2 : ∀ y z b : R.State, noes ans [y, z] b = World.noes (F.ask ans) [F.states y, F.states z] (F.states b) :=
     fun y z b => F.noes_eq ans [y, z] b
   constructor
-  · rintro ⟨y, z, hy, hz, E1, E2, x, s, t, hx, h1, h2, ne⟩
-    exact ⟨F.states y, F.states z, (F.between_iff ans _ _ _).1 hy, (F.between_iff ans _ _ _).1 hz,
+  · rintro ⟨hy, hz, E1, E2, s, t, h1, h2, ne⟩
+    exact ⟨(F.between_iff ans _ _ _).1 hy, (F.between_iff ans _ _ _).1 hz,
       by rw [← e2]; exact (F.excursion_iff ans _ _ _).1 E1, by rw [← e2]; exact (F.excursion_iff ans _ _ _).1 E2,
-      F.states x, F.states s, F.states t, (F.between_iff ans _ _ _).1 hx, by rw [← e2]; exact (F.leads_iff _ _ _).1 h1,
+      F.states s, F.states t, by rw [← e2]; exact (F.leads_iff _ _ _).1 h1,
       by rw [← e2]; exact (F.leads_iff _ _ _).1 h2, fun k => ne (F.states.injective k)⟩
-  · rintro ⟨y, z, hy, hz, E1, E2, x, s, t, hx, h1, h2, ne⟩
-    obtain ⟨y, rfl⟩ := F.states.surjective y
-    obtain ⟨z, rfl⟩ := F.states.surjective z
-    obtain ⟨x, rfl⟩ := F.states.surjective x
+  · rintro ⟨hy, hz, E1, E2, s, t, h1, h2, ne⟩
     obtain ⟨s, rfl⟩ := F.states.surjective s
     obtain ⟨t, rfl⟩ := F.states.surjective t
     rw [← e2] at E1 E2 h1 h2
-    exact ⟨y, z, (F.between_iff ans _ _ _).2 hy, (F.between_iff ans _ _ _).2 hz, (F.excursion_iff ans _ _ _).2 E1,
-      (F.excursion_iff ans _ _ _).2 E2, x, s, t, (F.between_iff ans _ _ _).2 hx, (F.leads_iff _ _ _).2 h1,
-      (F.leads_iff _ _ _).2 h2, fun k => ne (by rw [k])⟩
+    exact ⟨(F.between_iff ans _ _ _).2 hy, (F.between_iff ans _ _ _).2 hz, (F.excursion_iff ans _ _ _).2 E1,
+      (F.excursion_iff ans _ _ _).2 E2, s, t, (F.leads_iff _ _ _).2 h1, (F.leads_iff _ _ _).2 h2, fun k => ne (by rw [k])⟩
 
-/-- **`RoundTripsExchange` is the same with and without numbers.** -/
-theorem exchange_iff (a b c : R.State) :
-    RoundTripsExchange ans a b c ↔ World.RoundTripsExchange (F.ask ans) (F.states a) (F.states b) (F.states c) := by
+/-- That two sequences can be exchanged is the same with and without numbers. -/
+theorem same_iff (x : R.State) (K L : List A) :
+    (∃ s : R.State, Leads x (K ++ L) s ∧ Leads x (L ++ K) s) ↔ World.Exchange (F.states x) K L := by
   constructor
-  · intro ex L₁ L₂ h1 h2 x hx
-    obtain ⟨x, rfl⟩ := F.states.surjective x
-    obtain ⟨s, k1, k2⟩ := ex L₁ L₂ ((F.excursion_iff ans _ _ _).2 h1) ((F.excursion_iff ans _ _ _).2 h2) x
-      ((F.between_iff ans _ _ _).2 hx)
-    exact ⟨F.states s, (F.leads_iff _ _ _).1 k1, (F.leads_iff _ _ _).1 k2⟩
-  · intro ex L₁ L₂ h1 h2 x hx
-    obtain ⟨s, k1, k2⟩ := ex L₁ L₂ ((F.excursion_iff ans _ _ _).1 h1) ((F.excursion_iff ans _ _ _).1 h2) (F.states x)
-      ((F.between_iff ans _ _ _).1 hx)
+  · rintro ⟨s, k1, k2⟩; exact ⟨F.states s, (F.leads_iff _ _ _).1 k1, (F.leads_iff _ _ _).1 k2⟩
+  · rintro ⟨s, k1, k2⟩
     obtain ⟨s, rfl⟩ := F.states.surjective s
     exact ⟨s, (F.leads_iff _ _ _).2 k1, (F.leads_iff _ _ _).2 k2⟩
 
-/-- **Premise (2) is the same with and without numbers**, for states that exclude one another. -/
-theorem two_iff : (∃ a b c : R.State, Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-    OrderMatters ans a b c ∧ RoundTripsExchange ans a b c) ↔ W.Premise2 (F.ask ans) := by
-  constructor
-  · rintro ⟨a, b, c, ab, ac, bc, om, ex⟩
-    exact ⟨F.states a, F.states b, F.states c, (F.excludes_iff ans _ _).1 ab, (F.excludes_iff ans _ _).1 ac,
-      (F.excludes_iff ans _ _).1 bc, (F.order_iff ans _ _ _).1 om, (F.exchange_iff ans _ _ _).1 ex⟩
-  · rintro ⟨a, b, c, ab, ac, bc, om, ex⟩
-    obtain ⟨a, rfl⟩ := F.states.surjective a
-    obtain ⟨b, rfl⟩ := F.states.surjective b
-    obtain ⟨c, rfl⟩ := F.states.surjective c
-    exact ⟨a, b, c, (F.excludes_iff ans _ _).2 ab, (F.excludes_iff ans _ _).2 ac, (F.excludes_iff ans _ _).2 bc,
-      (F.order_iff ans _ _ _).2 om, (F.exchange_iff ans _ _ _).2 ex⟩
+/-- **`Exchanges` is the same with and without numbers.** -/
+theorem exchange_iff (a b x y z : R.State) : Exchanges ans a b x y z ↔
+    World.TripExchanges (F.ask ans) (F.states a) (F.states b) (F.states x) (F.states y) (F.states z) := by
+  have e2 : noes ans [y, z] b = World.noes (F.ask ans) [F.states y, F.states z] (F.states b) := F.noes_eq ans [y, z] b
+  unfold World.TripExchanges
+  rw [← e2]
+  exact ⟨fun h L hL => (F.same_iff _ _ _).1 (h L ((F.excursion_iff ans _ _ _).2 hL)),
+    fun h L hL => (F.same_iff _ _ _).2 (h L ((F.excursion_iff ans _ _ _).1 hL))⟩
 
 /-- **Premise (1) with numbers**, if ties have equal numbers -/
 theorem one_of (tie : ∀ w v, R.ge w v → R.ge v w → W.P w = W.P v) (H : R.Premise1 ans) : W.Premise1 (F.ask ans) where

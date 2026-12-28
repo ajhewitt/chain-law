@@ -90,13 +90,13 @@ Paper 0 asks where the chain law comes from. Papers 1 to 5 begin with it. Each o
 Each paper takes something away. How far can this go? In the end there are only questions, their answers, and a ranking: of two sequences of answers, which is the more plausible? No probability is given, no state and no space. Three plain conditions go with the ranking. A question put again at once gets the same answer. The more plausible a yes, the less plausible its no. And an advantage, repeated often enough, makes up for any loss. Then there are two assumptions.
 
 1. **What a state settles makes no difference to it.** Every state is pure: a question of its own singles it out. And asking beforehand what it settles makes no difference to finding it, which is the chain law.
-2. **The order of two questions in a round trip can matter. The order of two round trips cannot.**
+2. **The order of two questions in some round trip matters. The order of this round trip and any other does not.**
 
 > **The result.** Every such ranking comes from quantum theory. Out come a complex Hilbert space of three or more dimensions, the states as directions in it, the questions as projections, the change that an answer makes, and the Born rule. Nothing else fits, and none of the conditions can be left out: without any one of them something else is possible as well.
 
 So four of the six sentences of [the textbook](#what-the-textbook-takes-for-granted) are results, and not even a probability has to be given for them. Answers need not lead to every direction in this space, but they come as close to each as you like. The converse holds, too: on every such space the Born rule gives a ranking of this kind. A computer has checked every step of the proof. [The boundary of the project](lean/README.md) has the exact words, and for each condition an example that has all the others.
 
-What is a round trip? Send vertically polarized light into the two arms of an interferometer. In one arm, let it pass a polarizer for diagonal light, then one for circular light, and then one for vertical light. It has made a round trip: its polarization is what it was. But it is weaker, and its phase against the other arm has shifted by 45 degrees. Exchange the diagonal and the circular polarizer, and the phase shifts by 45 degrees the other way. So the order of two questions in a round trip matters. Two whole round trips can be exchanged, since each of them only changes the strength and the phase. A [worked example](examples/round-trip.md) has the numbers.
+What is a round trip? Send vertically polarized light into the two arms of an interferometer. In one arm, let it pass a polarizer for diagonal light, then one for circular light, and then one for vertical light. It has made a round trip: its polarization is what it was. But it is weaker, and its phase against the other arm has shifted by 45 degrees. Exchange the diagonal and the circular polarizer, and the phase shifts by 45 degrees the other way. So the order of two questions in a round trip matters. Two whole round trips can be exchanged, since each of them only changes the strength and the phase. For the result it is enough to know this of a single round trip, and for light in a single state. A [worked example](examples/round-trip.md) has the numbers.
 
 Paper 5 makes the same two assumptions about probabilities, and its proof says what the space is made of:
 
@@ -109,8 +109,8 @@ Paper 5 makes the same two assumptions about probabilities, and its proof says w
 - **Time.** The papers say nothing about what happens while no question is asked.
 - **Why this answer?** Why a question gets the answer that it gets remains as open as before. Paper 5 only notes a price: whatever tells you the answer to an open question beforehand costs something that was certain.
 - **Ideal questions.** That every state has a question of its own is an idealization.
-- **Order.** The chain law can be traced to something simpler: for states that can be mixed in Paper 0, and for one half of a maximally entangled pair in Paper 5. For the rule about round trips no such source is known.
-- **Weaker conditions.** None of the conditions for the result can be left out. Whether one of them could be weakened is not known.
+- **Order.** The chain law can be traced to something simpler: for states that can be mixed in Paper 0, and for one half of a maximally entangled pair in Paper 5. The rule about round trips would follow if what one such trip does in one arm could be made up for in the other. [Garner, Müller and Dahlsten 2017](https://doi.org/10.1098/rspa.2017.0596) assume this for every change of phase, and exclude the quaternions with it. Why it should be so is open.
+- **Weaker conditions.** None of the conditions for the result can be left out. Whether one of them could be weakened any further is not known.
 - **No new predictions.** The papers ask where the rules come from. They do not change them.
 
 ## Reading on

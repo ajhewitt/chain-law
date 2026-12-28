@@ -105,14 +105,14 @@ theorem goodCoin : coin.Good fun x => .inl (ans x) where
       norm_num at h'
 
 theorem minimalCoin : ∃ (A : Type) (R : Plausibility A),
-    (∃ (ans : R.State → A) (a b c : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-      ∀ j : Clause, j ≠ .again → j.Holds R ans a b c) ∧
-    ¬ ∃ (ans : R.State → A) (a b c : R.State), ∀ j : Clause, j.Holds R ans a b c := by
+    (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
+      ∀ j : Clause, j ≠ .again → j.Holds R ans a b x y z) ∧
+    ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z := by
   obtain ⟨ab, ac, bc, om, rt⟩ := facts_of frameCoin (fun x => .inl (ans x)) (fun _ _ => rfl) fun _ _ => rfl
   obtain ⟨u, hu⟩ : ∃ u, coin.val coin.start u = 0 := by
     obtain ⟨u, hu⟩ := good.zero again M.start
     exact ⟨u.map Sum.inl, (val_inl coin (fun _ _ => rfl) (fun _ _ => rfl) _ _).trans hu⟩
-  refine ⟨_, coin.ranking, ⟨frameCoin.ask _, _, _, _, ab, ac, bc, fun j hj => ?_⟩, ?_⟩
+  refine ⟨_, coin.ranking, ⟨frameCoin.ask _, _, _, _, frameCoin.states (q 0), frameCoin.states (q 1), frameCoin.states (q 2), ab, ac, bc, fun j hj => ?_⟩, ?_⟩
   · cases j with
     | total => exact fun w v => le_total _ _
     | transitive => exact fun w v u h k => le_trans k h
@@ -134,8 +134,8 @@ theorem minimalCoin : ∃ (A : Type) (R : Plausibility A),
       have e := (goodCoin.chain_all h coin.start w).1
       exact ⟨e.ge, e.le⟩
     | orderMatters => exact om
-    | roundTripsExchange => exact rt
-  · rintro ⟨_, _, _, _, h⟩
+    | exchanges => exact rt
+  · rintro ⟨_, _, _, _, _, _, h⟩
     -- tails after heads
     have k : coin.val coin.start [.inr true, .inr false] ≤ coin.val coin.start u := h .again u [] (.inr true) []
     have e : coin.val coin.start [.inr true, .inr false] = 1 / 2 * (1 / 2 * 1) := rfl
@@ -154,12 +154,12 @@ theorem againAnew : anew.Again := by
 theorem asksAnew (x y : W.State) : anew.p y (.inl (ans x)) = 1 ↔ y = x := good.asks x y
 
 theorem minimalAnew : ∃ (A : Type) (R : Plausibility A),
-    (∃ (ans : R.State → A) (a b c : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-      ∀ j : Clause, j ≠ .chain → j.Holds R ans a b c) ∧
-    ¬ ∃ (ans : R.State → A) (a b c : R.State), ∀ j : Clause, j.Holds R ans a b c := by
+    (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
+      ∀ j : Clause, j ≠ .chain → j.Holds R ans a b x y z) ∧
+    ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z := by
   obtain ⟨ab, ac, bc, om, rt⟩ := facts_of frameAnew (fun x => .inl (ans x)) (fun _ _ => rfl) fun _ _ => rfl
   have K := anew.ranks againAnew (.inr true)
-  refine ⟨_, anew.ranking, ⟨frameAnew.ask _, _, _, _, ab, ac, bc, fun j hj => ?_⟩, ?_⟩
+  refine ⟨_, anew.ranking, ⟨frameAnew.ask _, _, _, _, frameAnew.states (q 0), frameAnew.states (q 1), frameAnew.states (q 2), ab, ac, bc, fun j hj => ?_⟩, ?_⟩
   · cases j with
     | total => exact K.total
     | transitive => exact K.transitive
@@ -170,8 +170,8 @@ theorem minimalAnew : ∃ (A : Type) (R : Plausibility A),
     | asks => exact frameAnew.asks _ (anew.rel_iff asksAnew)
     | chain => exact absurd rfl hj
     | orderMatters => exact om
-    | roundTripsExchange => exact rt
-  · rintro ⟨ans', _, _, _, h⟩
+    | exchanges => exact rt
+  · rintro ⟨ans', _, _, _, _, _, h⟩
     -- the start would be every state
     have key : ∀ x : W.State, frameAnew.states M.start = frameAnew.states x := by
       intro x
@@ -360,16 +360,16 @@ theorem exc_left (ys : List W.State) :
     exact ⟨fun y hy => (bt_left y).2 (h1 y hy), by rw [key h1]; exact h2⟩
 
 theorem minimalLeft : ∃ (A : Type) (R : Plausibility A),
-    (∃ (ans : R.State → A) (a b c : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-      ∀ j : Clause, j ≠ .asks → j.Holds R ans a b c) ∧
-    ¬ ∃ (ans : R.State → A) (a b c : R.State), ∀ j : Clause, j.Holds R ans a b c := by
+    (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
+      ∀ j : Clause, j ≠ .asks → j.Holds R ans a b x y z) ∧
+    ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z := by
   have ex : ∀ {i j : Fin 3}, i ≠ j → Excludes (frameLeft.ask ansL) (frameLeft.states (s i)) (frameLeft.states (s j)) := fun {i j} h => by
     refine (frameLeft.excludes_iff ansL _ _).2 (yes_left.2 (Or.inr ?_))
     rintro ⟨y, hy⟩
     rw [(M.none_iff _ _).2 (excl h)] at hy; cases hy
   have K := left.ranks againLeft ⟨never, never_left⟩
-  refine ⟨_, left.ranking, ⟨frameLeft.ask ansL, _, _, _, ex (i := 0) (j := 1) (by decide), ex (i := 0) (j := 2) (by decide),
-    ex (by decide), fun j hj => ?_⟩, ?_⟩
+  refine ⟨_, left.ranking, ⟨frameLeft.ask ansL, _, _, _, frameLeft.states (q 0), frameLeft.states (q 1), frameLeft.states (q 2),
+    ex (i := 0) (j := 1) (by decide), ex (i := 0) (j := 2) (by decide), ex (by decide), fun j hj => ?_⟩, ?_⟩
   · cases j with
     | total => exact K.total
     | transitive => exact K.transitive
@@ -400,7 +400,7 @@ theorem minimalLeft : ∃ (A : Type) (R : Plausibility A),
         exact ⟨e.ge, e.le⟩
     | orderMatters =>
       refine frameLeft.order_of ansL ?_
-      obtain ⟨y, z, hy, hz, E1, E2, x, t, t', hx, r1, r2, ne⟩ := Base.order one two.1
+      obtain ⟨hy, hz, E1, E2, t, t', r1, r2, ne⟩ := Base.order one two.1
       have n : ∀ {y z : W.State}, Bt ((Base.frame one).Yes ans) (s 0) (s 1) y → Bt ((Base.frame one).Yes ans) (s 0) (s 1) z →
           ∀ t ∈ [y, z, s 1], t ≠ M.start := fun {y z} hy hz t ht => by
         rcases List.mem_cons.1 ht with rfl | ht
@@ -408,20 +408,20 @@ theorem minimalLeft : ∃ (A : Type) (R : Plausibility A),
         rcases List.mem_cons.1 ht with rfl | ht
         · exact bt_ne hz
         rw [List.mem_singleton.1 ht]; exact o_ne 1
-      exact ⟨y, z, (bt_left y).2 hy, (bt_left z).2 hz, (exc_left _).2 E1, (exc_left _).2 E2, x, t, t', (bt_left x).2 hx,
+      exact ⟨(bt_left _).2 hy, (bt_left _).2 hz, (exc_left _).2 E1, (exc_left _).2 E2, t, t',
         by rw [run_nay (n hy hz)]; exact r1, by rw [run_nay (n hz hy)]; exact r2, ne⟩
-    | roundTripsExchange =>
-      refine frameLeft.exchange_of ansL fun ys zs E1 E2 x hx => ?_
-      have E1' := (exc_left _).1 E1
+    | exchanges =>
+      refine frameLeft.exchange_of ansL fun zs E2 => ?_
+      have E1' := (Base.order one two.1).2.2.1
       have E2' := (exc_left _).1 E2
-      obtain ⟨t, r1, r2⟩ := Base.exchange one two.2 ys zs E1' E2' x ((bt_left x).1 hx)
+      obtain ⟨t, r1, r2⟩ := Base.exchange one two.2 zs E2'
       have n : ∀ {ys : List W.State}, Exc ((Base.frame one).Yes ans) ((Base.frame one).Nay ans) (s 0) (s 1) ys →
           ∀ t ∈ ys ++ [s 1], t ≠ M.start := fun {ys} h t ht =>
         (List.mem_append.1 ht).elim (fun k => bt_ne (h.1 t k)) fun k => by rw [List.mem_singleton.1 k]; exact o_ne 1
       refine ⟨t, ?_, ?_⟩
       · rw [run_nay fun t ht => (List.mem_append.1 ht).elim (n E1' t) (n E2' t)]; exact r1
       · rw [run_nay fun t ht => (List.mem_append.1 ht).elim (n E2' t) (n E1' t)]; exact r2
-  · rintro ⟨ans', _, _, _, h⟩
+  · rintro ⟨ans', _, _, _, _, _, h⟩
     have k := h .asks (frameLeft.states M.start)
     refine (ans' (frameLeft.states M.start)).2.1 fun y => ?_
     have k' := k (frameLeft.states y)

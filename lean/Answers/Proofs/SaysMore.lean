@@ -381,7 +381,7 @@ theorem exists_two : ∃ ans : (world F e he).State → Proj ℂ H,
   have bc := orth hb hc h2 h3 F.o23
   have flp : ∀ {x y}, ⟪R.vec x, R.vec y⟫_ℂ = 0 → Excludes R.ans x y := by
     intro x y h; rw [R.excludes, ← inner_conj_symm, h, map_zero]
-  obtain ⟨om, rt⟩ := R.two_all (flp ab) (flp ac) (flp bc)
+  obtain ⟨x, y, z, hx, ⟨⟨hy, hz, -, -, s, t, hs, ht, hne⟩, -⟩, rt⟩ := R.two_at (flp ab) (flp ac) (flp bc)
   -- noes to states that `f₃` excludes are as usual
   have good : ∀ y, ⟪R.vec c, R.vec y⟫_ℂ = 0 → op f₂ f₃ ((allProj (𝕜 := ℂ) e he).no (R.ans y)) =
       ((allProj (𝕜 := ℂ) e he).no (R.ans y)).1 := by
@@ -441,50 +441,19 @@ theorem exists_two : ∃ ans : (world F e he).State → Proj ℂ H,
     rcases List.mem_cons.1 hs with rfl | hs
     · exact hy
     · rwa [List.mem_singleton.1 hs]
-  have exc : ∀ ys : List (allProj (𝕜 := ℂ) e he).State, (∀ y ∈ ys, Between R.ans a b y) →
-      Excursion R.ans a b (noes R.ans ys b) →
-      Excursion ans (φ a) (φ b) (noes R.ans ys b) := by
-    rintro ys h ⟨-, -, -, p⟩
-    refine ⟨ys.map φ, ?_, (names ys).symm, ?_⟩
-    · intro y hy
-      obtain ⟨y, hy', rfl⟩ := List.mem_map.1 hy
-      exact (be a b y).2 (h y hy')
-    · show 0 < ‖World.apply (op f₂ f₃) (noes R.ans ys b) (R.vec a)‖ ^ 2
-      rw [apx ys h, ← R.prob_vec]; exact p
-  refine ⟨ans, own, φ a, φ b, φ c, (ex _ _).2 (flp ab), (ex _ _).2 (flp ac), (ex _ _).2 (flp bc),
-    ?_, ?_⟩
-  · obtain ⟨y, z, hy, hz, e1, e2, x, s, t, hx, hs, ht, hne⟩ := om
-    have n1 := names [y, z]
-    have n2 := names [z, y]
-    simp only [List.map_cons, List.map_nil] at n1 n2
-    refine ⟨φ y, φ z, (be _ _ _).2 hy, (be _ _ _).2 hz, ?_, ?_, φ x, φ s, φ t, (be _ _ _).2 hx, ?_, ?_,
-      fun h => hne (inj h)⟩
-    · rw [n1]; exact exc _ (mem hy hz) e1
-    · rw [n2]; exact exc _ (mem hz hy) e2
-    · rw [n1]; exact lead (apx _ (mem hy hz) _) hs
-    · rw [n2]; exact lead (apx _ (mem hz hy) _) ht
-  · rintro _ _ ⟨ys, hys, rfl, p1⟩ ⟨zs, hzs, rfl, p2⟩ x hx
-    -- back to the usual world
-    have back : ∀ ys : List (world F e he).State, (∀ y ∈ ys, Between ans (φ a) (φ b) y) →
-        0 < (φ a).prob (noes ans ys (φ b)) → ∃ ys₀ : List (allProj (𝕜 := ℂ) e he).State,
-          noes ans ys (φ b) = noes R.ans ys₀ b ∧ (∀ y ∈ ys₀, Between R.ans a b y) ∧
-          Excursion R.ans a b (noes R.ans ys₀ b) := by
-      intro ys h p
-      obtain ⟨ys₀, rfl⟩ : ∃ ys₀ : List (allProj (𝕜 := ℂ) e he).State, ys₀.map φ = ys :=
-        (List.map_surjective_iff.2 sur) ys
-      have h' : ∀ y ∈ ys₀, Between R.ans a b y := fun y hy =>
-        (be a b y).1 (h (φ y) (List.mem_map.2 ⟨y, hy, rfl⟩))
-      refine ⟨ys₀, names ys₀, h', ys₀, h', rfl, ?_⟩
-      rw [names ys₀] at p
-      rw [R.prob_vec, ← apx ys₀ h']; exact p
-    obtain ⟨y0, n1, b1, e1⟩ := back ys hys p1
-    obtain ⟨z0, n2, b2, e2⟩ := back zs hzs p2
-    obtain ⟨x, rfl⟩ := sur x
-    obtain ⟨s, l1, l2⟩ := rt _ _ e1 e2 x ((be _ _ _).1 hx)
-    rw [n1, n2]
+  have n1 := fun y z => names [y, z]
+  simp only [List.map_cons, List.map_nil] at n1
+  refine ⟨ans, own, φ a, φ b, φ c, φ x, φ y, φ z, ⟨(ex _ _).2 (flp ab), (ex _ _).2 (flp ac), (ex _ _).2 (flp bc)⟩,
+    (be _ _ _).2 hx, (be _ _ _).2 hy, (be _ _ _).2 hz, ⟨φ s, φ t, ?_, ?_, fun h => hne (inj h)⟩, fun r hr => ?_⟩
+  · rw [n1]; exact lead (apx _ (mem hy hz) _) hs
+  · rw [n1]; exact lead (apx _ (mem hz hy) _) ht
+  · obtain ⟨r, rfl⟩ := sur r
+    have hr' := (be _ _ _).1 hr
+    obtain ⟨s, l1, l2⟩ := rt r hr'
+    rw [n1, n1]
     refine ⟨φ s, lead ?_ l1, lead ?_ l2⟩
-    · rw [World.apply_append, World.apply_append, apx _ b1, apx _ b2]
-    · rw [World.apply_append, World.apply_append, apx _ b2, apx _ b1]
+    · rw [World.apply_append, World.apply_append, apx _ (mem hy hz), apx _ (mem hy hr')]
+    · rw [World.apply_append, World.apply_append, apx _ (mem hy hr'), apx _ (mem hy hz)]
 
 end
 

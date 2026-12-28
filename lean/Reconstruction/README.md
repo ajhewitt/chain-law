@@ -38,12 +38,12 @@ For (f) we need to say what a state is. A sequence is *possible* if it is not th
 - **(g)** (`Asks`) Every state *x* has a question of its own, and the yes to it is certain in *x* and in no other state. We write *x* for this yes, too.
 - **(h)** (`Chain`) The [chain law](../../README.md#when-asking-makes-no-difference): if *Q* is certain in *x*, then *wQx* ∼ *wx* for every *w*. Asking *Q* beforehand makes no difference to finding *x*.
 
-**(2) The order of two noes in a round trip can matter. The order of two round trips cannot.** A state *excludes* the state *y* if the yes to *y* is not possible in it. It is *between* *a* and *b* if it excludes every state that excludes both *a* and *b*. An *excursion* is a row of noes to states between *a* and *b*, with the no to *b* at its end, that is possible in *a*. For some three states *a*, *b* and *c*:
+**(2) The order of two noes in some round trip matters. The order of this round trip and any other does not.** A state *excludes* the state *y* if the yes to *y* is not possible in it. It is *between* *a* and *b* if it excludes every state that excludes both *a* and *b*. An *excursion* is a row of noes to states between *a* and *b*, with the no to *b* at its end, that is possible in *a*. For some states *a* and *b*, some states *y* and *z* between them, and some state *x*:
 
-- **(i)** (`OrderMatters`) There are states *y* and *z* between *a* and *b* such that *y*′*z*′*b*′ and *z*′*y*′*b*′ are excursions and lead some state between *a* and *c* to two different states.
-- **(j)** (`RoundTripsExchange`) If *K* and *L* are excursions, then *KL* and *LK* lead every state between *a* and *c* to the same state.
+- **(i)** (`OrderMatters`) *y*′*z*′*b*′ and *z*′*y*′*b*′ are excursions and lead *x* to two different states.
+- **(j)** (`Exchanges`) If *L* is an excursion, then *y*′*z*′*b*′*L* and *Ly*′*z*′*b*′ lead *x* to the same state.
 
-These two assumptions are those of Paper 5, where they are made for probabilities. A [worked example](../../examples/round-trip.md) shows (2) with polarized light. Here no number is given to anything.
+In an interferometer, *a* and *b* are two polarizations in one arm, and *x* is light in both arms. A [worked example](../../examples/round-trip.md) has the numbers. Paper 5 makes these two assumptions about probabilities, and it takes three states that exclude one another. Here they come out, and no number is given to anything.
 
 **What comes out.** There are a complex Hilbert space of dimension at least three, a unit vector *e* in it, and for every answer *Q* a projection *Q̂*, with 1 − *Q̂* for its no, such that *w* ≽ *v* exactly if *P*(*w*) ≥ *P*(*v*), where
 
@@ -68,7 +68,7 @@ If *Q* leads from *x* to *y*, then *Q* ∼ *Qy* ∼ *y* in the state *x*, by (h)
 
 **2. What follows makes no difference.** This comes from (f), as in Hölder’s theorem on ordered groups. Let *u* be a round trip from *x* that is less plausible than ∅. If *um* ≽ *m* for some possible *m*, then *u*ⁿ ≽ *u*ⁿ*m* ≽ *m* for all *n*. But by (f) *m* ≽ *u*ⁿ for some *n*, and *u*ⁿ⁺¹ is less plausible than *u*ⁿ. So *um* is always less plausible than *m*. If now *uv* were more plausible than *vu* for a second round trip *v*, then (*uv*)ⁿ*u* ≽ (*vu*)ⁿ for some *n*, by (f). But (*uv*)ⁿ*u* is the same sequence as *u*(*vu*)ⁿ, and this is less plausible than (*vu*)ⁿ. So round trips can be exchanged, up to ties, and an advantage at one end of a way is an advantage at the other.
 
-**3. Three states that exclude one another.** By (i) two different states *s* and *t* are reached by a no to *b*, so both exclude *b*. What the no to *s* leaves of *t* excludes *s*, and by (h) it still excludes *b*. If one puts the excursions *b*′ and *y*′*b*′ into (j), for suitable *y*, one finds that every state between *a* and *c* excludes *b*, also *a* itself.
+**3. Three states that exclude one another.** Let *V* be the set of the states between *a* and *b*. The state *x* of (2) is not in it, since an excursion can lead a state of *V* only to the one that excludes *b*. Suppose that *x* does not exclude *b*, and let *x*₁ be what the no to *b* leaves of *x*. Then *b* is between *x* and *x*₁. The no to any other state of *V* keeps *x* and *x*₁ apart, and what it leaves of *b* is again between the two. So a row of noes to states of *V* that is possible in *b* leads *x* and *x*₁ to different states. But if one puts the excursion *b*′ into (j), or *z*′*b*′ if *y* = *b*, one finds such a row that leads both to the same state. So *x* excludes *b*. Now let *d* be what the no to *b* leaves of *a*, and *c* what the no to *d* leaves of *x*. Then *b*, *c* and *d* exclude one another, and *x* is between *c* and *d*.
 
 **4. Numbers.** By Hölder’s theorem the round trips from a state have numbers, which are multiplied if one trip follows the other. As in Paper 4, they come from numbers *p*(*x*, *y*) for the single steps, and (h) becomes the chain law for *p*. Nothing is known yet about sums. The theorem of Paper 3 leaves three cases. Either of the two numbers for a yes and its no the larger one is always 1. Then some answers would cost nothing without being certain, against step 1. Or both can be as small as you like. This contradicts (e): of the tests on one line, those with a less plausible yes than a given one have a more plausible no. Or, once the scale is changed, the two numbers add up to 1. This is the case that is left.
 
@@ -82,7 +82,7 @@ The converse is a calculation. The powers of a number below 1 tend to 0, which g
 
 ## What stays open
 
-- **Weaker forms.** None of the ten properties can be left out. Whether one of them could be weakened is not known. In (d), for example, it is open whether *and after* is needed.
+- **Weaker forms.** None of the ten properties can be left out. Whether one of them could be weakened any further is not known. In (d), for example, it is open whether *and after* is needed.
 - **Everything else** that [the papers leave open](../../README.md#what-stays-open): time, why a question gets the answer that it gets, and where the rule about round trips comes from.
 
 ## Earlier work
@@ -108,5 +108,6 @@ Orders on the events of a given Hilbert space have been represented by states, b
 - `further_answers`: A further answer makes no sequence more plausible. Proof: [`Cost`](Proofs/Cost.lean)
 - `exclusion_mutual`: Exclusion is mutual. Proof: [`States`](Proofs/States.lean)
 - `what_follows`: What follows makes no difference. Proof: [`RoundTrips`](Proofs/RoundTrips.lean)
-- `three_states`: The three states of (2) can be taken so that they exclude one another. Proof: [`Exclusive`](Proofs/Exclusive.lean)
-- `three_states_in_a_world`: Also with probabilities the three states need not be said to exclude one another. Proof: [`Exclusive`](Proofs/Exclusive.lean), [`Limits/Three`](Proofs/Limits/Three.lean)
+- `three_states`: Three states exclude one another. Proof: [`Exclusive`](Proofs/Exclusive.lean)
+- `all_round_trips`: Any two round trips can be exchanged. Proof: [`Forward`](Proofs/Forward.lean), [`Answers/Proofs/Equator`](../Answers/Proofs/Equator.lean)
+- `one_round_trip_in_a_world`: Also with probabilities one round trip and one state are enough. Proof: [`Exclusive`](Proofs/Exclusive.lean), [`Limits/Three`](Proofs/Limits/Three.lean)

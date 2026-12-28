@@ -1,4 +1,5 @@
 import Answers.Proofs.Answers
+import Answers.Words.Notions
 
 /-!
 # It does not matter which answers are taken for the states
@@ -56,40 +57,20 @@ theorem excludes_choice {x y : W.State} : Excludes ans x y ↔ Excludes ans' x y
 theorem between_choice {a b y : W.State} : Between ans a b y ↔ Between ans' a b y := by
   unfold Between; simp only [excludes_choice H H']
 
-theorem excursion_choice {a b : W.State} {ys : List W.State} (h : Excursion ans a b (noes ans ys b))
-    (hb : ∀ y ∈ ys, Between ans a b y) : Excursion ans' a b (noes ans' ys b) := by
-  obtain ⟨-, -, -, p⟩ := h
-  refine ⟨ys, fun y hy => (between_choice H H').1 (hb y hy), rfl, ?_⟩
-  have := noes_prob H H' ys b a []
-  simp only [List.append_nil] at this
-  rw [← this]; exact p
+/-- Whether the order of two noes matters does not depend on the choice of the answers. -/
+theorem order_choice {b x y z : W.State} (h : OrderMatters ans b x y z) : OrderMatters ans' b x y z := by
+  obtain ⟨s, t, hs, ht, hne⟩ := h
+  exact ⟨s, t, leads_congr (noes_prob H H' _ b x) hs, leads_congr (noes_prob H H' _ b x) ht, hne⟩
 
-/-- Whether the order of two noes can matter does not depend on the choice of the answers. -/
-theorem order_choice {a b c : W.State} (h : OrderMatters ans a b c) : OrderMatters ans' a b c := by
-  have mem : ∀ {y z : W.State}, Between ans a b y → Between ans a b z →
-      ∀ s ∈ [y, z], Between ans a b s := by
-    intro y z hy hz s hs
-    rcases List.mem_cons.1 hs with rfl | hs
-    · exact hy
-    · rwa [List.mem_singleton.1 hs]
-  obtain ⟨y, z, hy, hz, e1, e2, x, s, t, hx, hs, ht, hne⟩ := h
+theorem can_choice {a b c : W.State} (h : OrderCanMatter ans a b c) : OrderCanMatter ans' a b c := by
   have be := fun {a b y : W.State} => between_choice (a := a) (b := b) (y := y) H H'
-  exact ⟨y, z, be.1 hy, be.1 hz, excursion_choice H H' e1 (mem hy hz),
-    excursion_choice H H' e2 (mem hz hy), x, s, t, be.1 hx,
-    leads_congr (noes_prob H H' _ b x) hs, leads_congr (noes_prob H H' _ b x) ht, hne⟩
+  obtain ⟨x, y, z, hx, hy, hz, om⟩ := h
+  exact ⟨x, y, z, be.1 hx, be.1 hy, be.1 hz, order_choice H H' om⟩
 
-/-- Whether round trips can be exchanged does not depend on the choice of the answers. -/
-theorem exchange_choice {a b c : W.State} (h : RoundTripsExchange ans a b c) :
-    RoundTripsExchange ans' a b c := by
-  have be := fun {a b y : W.State} => between_choice (a := a) (b := b) (y := y) H H'
-  rintro _ _ ⟨ys, h1, rfl, p1⟩ ⟨zs, h2, rfl, p2⟩ x hx
-  have back : ∀ {ys : List W.State}, 0 < a.prob (noes ans' ys b) → 0 < a.prob (noes ans ys b) := by
-    intro ys p
-    have := noes_prob H H' ys b a []
-    simp only [List.append_nil] at this
-    rw [this]; exact p
-  obtain ⟨s, l1, l2⟩ := h _ _ ⟨ys, fun y hy => be.2 (h1 y hy), rfl, back p1⟩
-    ⟨zs, fun y hy => be.2 (h2 y hy), rfl, back p2⟩ x (be.2 hx)
+/-- Whether two sequences of noes can be exchanged does not depend on the choice of the answers. -/
+theorem noes_choice {b x : W.State} {ys zs : List W.State} (h : Exchange x (noes ans ys b) (noes ans zs b)) :
+    Exchange x (noes ans' ys b) (noes ans' zs b) := by
+  obtain ⟨s, l1, l2⟩ := h
   have two : ∀ (ys zs : List W.State) (v : List A),
       x.prob (noes ans ys b ++ noes ans zs b ++ v) = x.prob (noes ans' ys b ++ noes ans' zs b ++ v) := by
     intro ys zs v
@@ -99,11 +80,24 @@ theorem exchange_choice {a b c : W.State} (h : RoundTripsExchange ans a b c) :
     simpa using this
   exact ⟨s, leads_congr (two ys zs) l1, leads_congr (two zs ys) l2⟩
 
+theorem exchange_choice {a b c : W.State} (h : RoundTripsExchange ans a b c) : RoundTripsExchange ans' a b c := by
+  have be := fun {a b y : W.State} => between_choice (a := a) (b := b) (y := y) H H'
+  have back : ∀ {ys : List W.State}, 0 < a.prob (noes ans' ys b) → 0 < a.prob (noes ans ys b) := by
+    intro ys p
+    have := noes_prob H H' ys b a []
+    simp only [List.append_nil] at this
+    rw [this]; exact p
+  rintro _ _ ⟨ys, h1, rfl, p1⟩ ⟨zs, h2, rfl, p2⟩ x hx
+  exact noes_choice H H' (h _ _ ⟨ys, fun y hy => be.2 (h1 y hy), rfl, back p1⟩
+    ⟨zs, fun y hy => be.2 (h2 y hy), rfl, back p2⟩ x (be.2 hx))
+
 /-- **(2) does not depend on the choice of the answers.** -/
 theorem Premise2.choice (h : W.Premise2 ans) : W.Premise2 ans' := by
-  obtain ⟨a, b, c, ab, ac, bc, m, r⟩ := h
+  have be := fun {a b y : W.State} => between_choice (a := a) (b := b) (y := y) H H'
   have ex := fun {x y : W.State} => excludes_choice (x := x) (y := y) H H'
-  exact ⟨a, b, c, ex.1 ab, ex.1 ac, ex.1 bc, order_choice H H' m, exchange_choice H H' r⟩
+  obtain ⟨a, b, c, x, y, z, ⟨ab, ac, bc⟩, hx, hy, hz, om, r⟩ := h
+  exact ⟨a, b, c, x, y, z, ⟨ex.1 ab, ex.1 ac, ex.1 bc⟩, be.1 hx, be.1 hy, be.1 hz, order_choice H H' om,
+    fun s hs => noes_choice H H' (r s (be.2 hs))⟩
 
 end
 

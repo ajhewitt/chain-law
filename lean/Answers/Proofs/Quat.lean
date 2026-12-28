@@ -1,10 +1,12 @@
 import Mathlib.Analysis.InnerProductSpace.Completion
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 import Answers.Proofs.Choice
+import Answers.Proofs.Forward
+import Answers.Proofs.SecondPremise
 import Answers.Words.QuatWorld
 
 /-!
-# `RoundTripsExchange` is needed: a quaternionic world
+# The latter half of (2) is needed: a quaternionic world
 
 `Answers.needed_exchange` and `Answers.quaternions_occur`: for the space `ℍⁿ` with all its projections (1)
 holds, the order of two noes can matter, and round trips cannot always be exchanged, for all states `a`, `b`,
@@ -441,7 +443,7 @@ end Frame
     matter, and round trips cannot always be exchanged. -/
 theorem quat_row {a b c : (world e he).State} (hab : World.Excludes ans a b)
     (hac : World.Excludes ans a c) (hbc : World.Excludes ans b c) :
-    World.OrderMatters ans a b c ∧ ¬ World.RoundTripsExchange ans a b c := by
+    World.OrderCanMatter ans a b c ∧ ¬ World.RoundTripsExchange ans a b c := by
   have ex : ∀ {x y : (world e he).State}, World.Excludes ans x y → hh (vec x) (vec y) = 0 := by
     intro x y h
     unfold World.Excludes at h
@@ -496,7 +498,6 @@ theorem quat_row {a b c : (world e he).State} (hab : World.Excludes ans a b)
     have := norm_pos_iff.2 this
     positivity
   have E1 := poss u1 hy hz (by simp) by' bz
-  have E2 := poss ui hz hy (by simp) bz by'
   have E3 := poss u1 hy hw (by simp) by' bw
   have go : ∀ {L : List (QProj ι)} {p : ℍ}, World.apply op L (F.comb (half : ℍ) 0 (half : ℍ)) =
       F.comb p 0 (half : ℍ) → ∃ s, World.Leads x L s := by
@@ -516,7 +517,7 @@ theorem quat_row {a b c : (world e he).State} (hab : World.Excludes ans a b)
     have a2 := F.amplitude ui hz hy (half : ℍ) (half : ℍ)
     obtain ⟨s, hs⟩ := go a1
     obtain ⟨t, ht⟩ := go a2
-    refine ⟨y, z, by', bz, E1, E2, x, s, t, bx, hs, ht, ?_⟩
+    refine ⟨x, y, z, bx, by', bz, s, t, hs, ht, ?_⟩
     rintro rfl
     have := F.same hx half_ne a1 a2 hs ht
     have := mul_right_cancel₀ hn (smul_right_injective ℍ (by norm_num : (1 / 4 : ℝ) ≠ 0) this)
@@ -541,12 +542,20 @@ theorem quat_row {a b c : (world e he).State} (hab : World.Excludes ans a b)
     simp at this
     norm_num at this
 
+/-- The quaternionic world is not complex: there all round trips could be exchanged. -/
+theorem not_complex (h : (world e he).ThreeStates ans) : ¬ (world e he).IsComplex := by
+  rintro ⟨_, _, _, _, _, _, R, -⟩
+  obtain ⟨a, b, c, ab, ac, bc⟩ := h
+  have ex := fun {x y : (world e he).State} => (World.excludes_choice (x := x) (y := y) one R.one).1
+  exact (quat_row ab ac bc).2 (World.exchange_choice R.one one (R.two_all (ex ab) (ex ac) (ex bc)).2)
+
 /-- The quaternionic world does not have (2), whatever answers are taken for the states. -/
 theorem not_two {ans' : (world e he).State → QProj ι} (H : (world e he).Premise1 ans') :
     ¬ (world e he).Premise2 ans' := by
   intro h
-  obtain ⟨a, b, c, ab, ac, bc, -, m⟩ := World.Premise2.choice H one h
-  exact (quat_row ab ac bc).2 m
+  have h1 := World.Premise2.choice H one h
+  obtain ⟨a, b, c, -, -, -, h3, -⟩ := id h1
+  exact not_complex ⟨a, b, c, h3⟩ (World.forward ⟨ans, one, h1⟩)
 
 /-- In `ℍⁿ`, `n ≥ 3`, some three states exclude one another. -/
 theorem three [DecidableEq ι] {i j k : ι} (ij : i ≠ j) (ik : i ≠ k) (jk : j ≠ k) :
@@ -569,16 +578,15 @@ theorem three [DecidableEq ι] {i j k : ι} (ij : i ≠ j) (ik : i ≠ k) (jk : 
     rw [prob_ans (hx i), at_unique (hx j) (vec_at (x j)), rt_hh, o h.symm]; simp
   exact ⟨x i, x j, x k, ex ij, ex ik, ex jk⟩
 
-/-- **(1) and `OrderMatters`, without `RoundTripsExchange`**: the world of all projections of
-    `ℍ³`. -/
+/-- **(1) and the former half of (2), without the latter**: the world of all projections of `ℍ³`. -/
 theorem quat_world : ∃ (A : Type) (W : World A) (ans : W.State → A), W.Premise1 ans ∧
     W.ThreeStates ans ∧
     (∀ a b c, World.Excludes ans a b → World.Excludes ans a c → World.Excludes ans b c →
-      World.OrderMatters ans a b c ∧ ¬ World.RoundTripsExchange ans a b c) ∧
-    ∀ ans', W.Premise1 ans' → ¬ W.Premise2 ans' := by
+      World.OrderCanMatter ans a b c) ∧
+    (∀ ans', W.Premise1 ans' → ¬ W.Premise2 ans') ∧ ¬ W.IsComplex := by
   let e : V (Fin 3) := WithLp.toLp 2 (Pi.single 0 1)
   have he : ‖e‖ = 1 := (PiLp.norm_single 2 (fun _ : Fin 3 => ℍ) 0 1).trans (by simp)
-  exact ⟨_, world e he, ans, one, three (i := 0) (j := 1) (k := 2) (by decide) (by decide) (by decide),
-    fun a b c h1 h2 h3 => quat_row h1 h2 h3, fun _ H => not_two H⟩
+  have h3 := three (e := e) (he := he) (i := 0) (j := 1) (k := 2) (by decide) (by decide) (by decide)
+  exact ⟨_, world e he, ans, one, h3, fun a b c h1 h2 h3 => (quat_row h1 h2 h3).1, fun _ H => not_two H, not_complex h3⟩
 
 end ChainLaw.Quat

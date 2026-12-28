@@ -9,6 +9,6 @@ The rankings that show that no clause can be left out. Each file uses, of this f
 | [`Three`](Three.lean) | Three dimensions |
 | [`Orders`](Orders.lean) | Four other orders: `total`, `transitive`, `start` and `reverse` |
 | [`Machines`](Machines.lean) | Other answers: `again`, `chain` and `asks` |
-| [`Fields`](Fields.lean) | Other numbers: `orderMatters` and `roundTripsExchange` |
+| [`Fields`](Fields.lean) | Other numbers: `orderMatters` and `exchanges` |
 | [`Power`](Power.lean) | A ranking with infinitely small differences: `addsUp` |
 | [`Almost`](Almost.lean) | Infinitely small differences in three dimensions: `addsUp` |

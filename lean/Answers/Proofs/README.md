@@ -23,8 +23,8 @@ The work for the results of [Answers](../README.md). Each file uses, of this fol
 | [`Pairs`](Pairs.lean) | States in pairs: `Answers.no_three_states` |
 | [`SideBySide`](SideBySide.lean) | Two worlds side by side |
 | [`Choice`](Choice.lean) | It does not matter which answers are taken for the states |
-| [`RealRow`](RealRow.lean) | `OrderMatters` is needed: the real worlds |
-| [`Quat`](Quat.lean) | `RoundTripsExchange` is needed: a quaternionic world |
+| [`RealRow`](RealRow.lean) | The former half of (2) is needed: the real worlds |
+| [`Quat`](Quat.lean) | The latter half of (2) is needed: a quaternionic world |
 | [`CoinAndSource`](CoinAndSource.lean) | Tosses of a coin, and a noisy source |
 | [`RationalWorld`](RationalWorld.lean) | A world with rational probabilities |
 | [`Kinds`](Kinds.lean) | What the two parts of Premise (2) say about the numbers |

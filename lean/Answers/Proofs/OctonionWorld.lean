@@ -152,7 +152,7 @@ theorem octonion_states {W : World (Pt × Bool)} {st : Pt ≃ W.State}
     W.ThreeStates (fun s => (st.symm s, true)) ∧
     (∃ Φ, W.OctonionRep (fun s => (st.symm s, true)) Φ ∧ Function.Surjective Φ) ∧
     ∀ a b c, Excludes (fun s => (st.symm s, true)) a b → Excludes (fun s => (st.symm s, true)) a c →
-      Excludes (fun s => (st.symm s, true)) b c → OrderMatters (fun s => (st.symm s, true)) a b c ∧
+      Excludes (fun s => (st.symm s, true)) b c → OrderCanMatter (fun s => (st.symm s, true)) a b c ∧
         ¬ RoundTripsExchange (fun s => (st.symm s, true)) a b c := by
   have pr' : ∀ x y : Pt, (st x).prob [(st.symm (st y), true)] = x.p y := fun x y => by
     rw [st.symm_apply_apply, pr]
@@ -217,7 +217,7 @@ theorem octonion_states {W : World (Pt × Bool)} {st : Pt ≃ W.State}
 theorem octonion_world : ∃ (A : Type) (W : World A) (ans : W.State → A), W.Premise1 ans ∧
     W.ThreeStates ans ∧ (∃ Φ, W.OctonionRep ans Φ ∧ Function.Surjective Φ) ∧
     ∀ a b c, Excludes ans a b → Excludes ans a c → Excludes ans b c →
-      OrderMatters ans a b c ∧ ¬ RoundTripsExchange ans a b c := by
+      OrderCanMatter ans a b c ∧ ¬ RoundTripsExchange ans a b c := by
   obtain ⟨st, st1, O⟩ := Pt.table.world_one
   exact ⟨_, _, _, O, octonion_states (fun x y => (st1 x _).trans (Table.run_yes _ _ _)) (fun _ => rfl) O⟩
 

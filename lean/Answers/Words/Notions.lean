@@ -6,7 +6,8 @@ import Answers.Words.Questions
 # The notions in the other results
 
 Definitions for `Answers.nothing_alone` (its four statements), `Answers.qubit_law` (a qubit and its rule),
-`Answers.two_systems` (here and elsewhere) and for the source of the chain law, and a mixture of two worlds.
+`Answers.two_systems` (here and elsewhere), for the order of two noes and of two round trips, and for the source of
+the chain law, and a mixture of two worlds.
 This file holds definitions only.
 -/
 
@@ -89,6 +90,40 @@ structure Split (W : World A) (here elsewhere : Set A) : Prop where
 def FixesAll (W : World A) (here : Set A) : Prop :=
   ∃ Q ∈ here, (∃ x : W.State, 0 < x.prob [Q]) ∧
     ∀ Z ∈ here, ∀ x y : W.State, x.prob [Q] = 1 → y.prob [Q] = 1 → x.prob [Z] = y.prob [Z]
+
+end
+
+/-! ### The order of two noes, and of two round trips -/
+
+section
+
+variable {A : Type*} {W : World A} (ans : W.State → A)
+
+/-- The order of two noes can matter, for the states `a`, `b`, `c`. -/
+def OrderCanMatter (a b c : W.State) : Prop :=
+  ∃ x y z : W.State, Between ans a c x ∧ Between ans a b y ∧ Between ans a b z ∧ OrderMatters ans b x y z
+
+/-- An excursion, or round trip: noes to states between `a` and `b`, and at the end the no to
+    `b`, that are possible in `a`. -/
+def Excursion (a b : W.State) (L : List A) : Prop :=
+  ∃ ys : List W.State, (∀ y ∈ ys, Between ans a b y) ∧ L = noes ans ys b ∧ 0 < a.prob L
+
+/-- Any two round trips can be exchanged in every state between `a` and `c`. -/
+def RoundTripsExchange (a b c : W.State) : Prop :=
+  ∀ L₁ L₂, Excursion ans a b L₁ → Excursion ans a b L₂ → ∀ x, Between ans a c x → Exchange x L₁ L₂
+
+/-- The former half of (2), as it is said of a ranking in `Reconstruction/Premises.lean`: `y' z' b'` and `z' y' b'` are round
+    trips and lead `x` to different states. -/
+def TripMatters (a b x y z : W.State) : Prop :=
+  Between ans a b y ∧ Between ans a b z ∧ Excursion ans a b (noes ans [y, z] b) ∧ Excursion ans a b (noes ans [z, y] b) ∧
+    OrderMatters ans b x y z
+
+/-- The latter half: `y' z' b'` can be exchanged in `x` with every round trip. -/
+def TripExchanges (a b x y z : W.State) : Prop :=
+  ∀ L, Excursion ans a b L → Exchange x (noes ans [y, z] b) L
+
+/-- (2) as it is said of a ranking.  Here `x` is any state, and it is not said that some states exclude one another. -/
+def OneRoundTrip (a b x y z : W.State) : Prop := TripMatters ans a b x y z ∧ TripExchanges ans a b x y z
 
 end
 
