@@ -120,7 +120,7 @@ Paper 5 makes the same two assumptions about probabilities, and its proof says w
 - *You like geometry:* begin with Paper 2, then read Papers 1 and 3.
 - *You think of states as the points of a convex set:* begin with Paper 0.
 - *You come from QBism:* read [what *q* counts, and when it is 2](applications/urgleichung.md); closes [\[9\]](questions.md#q9) [\[10\]](questions.md#q10).
-- *You ask whether the state is real or only knowledge:* read [whether something is hidden behind it](applications/hidden-states.md); closes [\[11\]](questions.md#q11) [\[12\]](questions.md#q12).
+- *You ask whether the state is real or only knowledge:* read [whether something is hidden behind it](applications/hidden-states.md); closes [\[11\]](questions.md#q11) [\[12\]](questions.md#q12) [\[13\]](questions.md#q13).
 - *You want to know exactly what goes in and what comes out:* [the boundary of the project](lean/README.md) states the result in the language of the proof checker Lean, which has checked every proof, and [this page](lean/Reconstruction/README.md) says how the proof goes. The folder has the main results of the papers, too, of Paper 0 those in finite dimension.
 - *You want to know what is settled here:* the page of [closed questions](questions.md) says who asked them, and where the answers are. The numbers behind the word “closes” lead there.
 - *You want to check a formula or an example:* every repository has a folder `anc` with scripts for this.
