@@ -7,7 +7,7 @@
 - The source of the chain law is carried over from the own state of a matched pair to a state that has a question of its own: `source_in_a_state`.
 - The main page names earlier work on the rule about round trips, by Garner, Müller and Dahlsten.
 - The pages have the address [chainlaw.ante.institute](https://chainlaw.ante.institute/).
-- The page on Lean names ChatGPT beside Claude.
+- The page on Lean says how many lines there are, and names ChatGPT beside Claude.
 
 ## Version 1.0 (28 December 2026)
 

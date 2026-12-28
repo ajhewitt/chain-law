@@ -189,6 +189,8 @@ Lean prints on what each result rests, and at the end on what the theorem rests:
 
 These are the three axioms of Lean's own logic, and all of Mathlib uses them. Nothing else may stand there: a gap in a proof would show as `sorryAx`, and an axiom of our own would show by its name. Whatever else a result needs stands in its statement, for you to read.
 
+**How long is it?** The theorem with all its definitions takes about 90 lines of Lean, in the three files of the table at the top. These are for you to read, because Lean cannot know whether they say what you mean. The proof uses about 20,000 lines, and the whole folder has about 78,000. These Lean has checked. Comments, blank lines and Mathlib are not counted.
+
 ## What is outside
 
 - **Time.** Nothing here says how a state changes while no question is put.
