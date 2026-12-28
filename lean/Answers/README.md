@@ -49,7 +49,7 @@ structure Premise1 (ans : W.State → A) : Prop where
     ∀ w, W.P (w ++ [Q, ans x]) = W.P (w ++ [ans x])
 ```
 
-**Premise (2): the order of two noes in a round trip can matter, that of two round trips cannot.** A *round trip* begins in a state `a`. It is a row of noes to states between `a` and `b`, with the no to `b` at its end, and it is possible in `a`. The premise is made for some three states `a`, `b`, `c` that exclude one another, and it speaks of the states between `a` and `c`: two noes in a round trip can lead one of them to different states in the two orders, but two round trips lead each of them to the same state in either order.
+**Premise (2): the order of two noes in some round trip matters, the order of this round trip and any other does not.** Take three states `a`, `b`, `c` that exclude one another, two states `y` and `z` between `a` and `b`, and a state `x` between `a` and `c`. The noes to `y`, to `z` and then to `b` are a *round trip*: they lead `a` back to `a`. If the noes to `y` and `z` change places, `x` is led to a different state. But in `x` this round trip can be exchanged with every other one that begins with the no to `y`.
 
 ```lean
 def Excludes (x y : W.State) : Prop := x.prob [ans y] = 0
@@ -60,22 +60,16 @@ def Between (a b y : W.State) : Prop :=
 def noes (ys : List W.State) (b : W.State) : List A :=
   ys.map (fun y => W.no (ans y)) ++ [W.no (ans b)]
 
-def Excursion (a b : W.State) (L : List A) : Prop :=
-  ∃ ys : List W.State, (∀ y ∈ ys, Between ans a b y) ∧ L = noes ans ys b ∧ 0 < a.prob L
+def OrderMatters (b x y z : W.State) : Prop :=
+  ∃ s t : W.State, Leads x (noes ans [y, z] b) s ∧ Leads x (noes ans [z, y] b) t ∧ s ≠ t
 
-def OrderMatters (a b c : W.State) : Prop :=
-  ∃ y z : W.State, Between ans a b y ∧ Between ans a b z ∧
-    Excursion ans a b (noes ans [y, z] b) ∧ Excursion ans a b (noes ans [z, y] b) ∧
-    ∃ x s t : W.State, Between ans a c x ∧
-      Leads x (noes ans [y, z] b) s ∧ Leads x (noes ans [z, y] b) t ∧ s ≠ t
-
-def RoundTripsExchange (a b c : W.State) : Prop :=
-  ∀ L₁ L₂, Excursion ans a b L₁ → Excursion ans a b L₂ →
-    ∀ x, Between ans a c x → ∃ s, Leads x (L₁ ++ L₂) s ∧ Leads x (L₂ ++ L₁) s
+def Exchange (x : W.State) (K L : List A) : Prop :=
+  ∃ s : W.State, Leads x (K ++ L) s ∧ Leads x (L ++ K) s
 
 def Premise2 : Prop :=
-  ∃ a b c : W.State, Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-    OrderMatters ans a b c ∧ RoundTripsExchange ans a b c
+  ∃ a b c x y z : W.State, (Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c) ∧
+    Between ans a c x ∧ Between ans a b y ∧ Between ans a b z ∧ OrderMatters ans b x y z ∧
+      ∀ r, Between ans a b r → Exchange x (noes ans [y, z] b) (noes ans [y, r] b)
 ```
 
 That is all. [`Premises.lean`](Premises.lean) imports the real numbers and lists, and nothing else. There is no vector in it, no complex number, and no formula for a probability.
@@ -129,8 +123,8 @@ There is only one such system, up to a unitary or antiunitary map (`unique`). [`
 
 **Premise (2)**
 
-- `needed_order`: (2) without `OrderMatters` is not enough. Proof: [`RealRow`](Proofs/RealRow.lean)
-- `needed_exchange`: (2) without `RoundTripsExchange` is not enough. Proof: [`Quat`](Proofs/Quat.lean)
+- `needed_order`: (2) without its former half is not enough. Proof: [`RealRow`](Proofs/RealRow.lean)
+- `needed_exchange`: (2) without its latter half is not enough. Proof: [`Quat`](Proofs/Quat.lean)
 
 **The setting**
 
@@ -147,6 +141,7 @@ There is only one such system, up to a unitary or antiunitary map (`unique`). [`
 
 - `consistent`: The premises are consistent. Proof: [`Projections`](Proofs/Projections.lean)
 - `rational_numbers`: Rational numbers are enough. Proof: [`RationalWorld`](Proofs/RationalWorld.lean)
+- `all_round_trips`: What (2) says of one round trip holds for all. Proof: [`Equator`](Proofs/Equator.lean)
 
 **Premise (1) without Premise (2)**
 
@@ -193,6 +188,7 @@ There is only one such system, up to a unitary or antiunitary map (`unique`). [`
 - `noisy_source`: A noisy source does no harm. Proof: [`CoinAndSource`](Proofs/CoinAndSource.lean)
 - `noise`: Noise. Proof: [`Noise`](Proofs/Noise.lean)
 - `source_of_the_chain_law`: A source of the chain law. Proof: [`Source`](Proofs/Source.lean)
+- `source_in_a_state`: From the source to a state. Proof: [`Source`](Proofs/Source.lean)
 - `entangled_pair`: A maximally entangled pair. Proof: [`Entangled`](Proofs/Entangled.lean)
 
 **Symmetry**

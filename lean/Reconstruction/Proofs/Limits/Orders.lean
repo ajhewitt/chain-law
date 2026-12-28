@@ -27,8 +27,8 @@ theorem facts_of {A : Type} {R : Plausibility A} {next : W.State → A → Optio
     (h1 : ∀ x y, next x (ans' y) = M.next x (ans y)) (h2 : ∀ x y, next x (R.no (ans' y)) = M.next x (W.no (ans y))) :
     Excludes (F.ask ans') (F.states (s 0)) (F.states (s 1)) ∧ Excludes (F.ask ans') (F.states (s 0)) (F.states (s 2)) ∧
       Excludes (F.ask ans') (F.states (s 1)) (F.states (s 2)) ∧
-      OrderMatters (F.ask ans') (F.states (s 0)) (F.states (s 1)) (F.states (s 2)) ∧
-      RoundTripsExchange (F.ask ans') (F.states (s 0)) (F.states (s 1)) (F.states (s 2)) := by
+      OrderMatters (F.ask ans') (F.states (s 0)) (F.states (s 1)) (F.states (q 0)) (F.states (q 1)) (F.states (q 2)) ∧
+      Exchanges (F.ask ans') (F.states (s 0)) (F.states (s 1)) (F.states (q 0)) (F.states (q 1)) (F.states (q 2)) := by
   have ex : ∀ {i j : Fin 3}, i ≠ j → Excludes (F.ask ans') (F.states (s i)) (F.states (s j)) := fun {i j} h => by
     refine (F.excludes_iff ans' _ _).2 ?_
     rintro ⟨y, hy⟩
@@ -45,8 +45,8 @@ theorem facts {R : Plausibility (Proj ℂ V)} {rel : W.State → List (Proj ℂ 
     (hno : R.no = W.no) :
     Excludes (F.ask ans) (F.states (s 0)) (F.states (s 1)) ∧ Excludes (F.ask ans) (F.states (s 0)) (F.states (s 2)) ∧
       Excludes (F.ask ans) (F.states (s 1)) (F.states (s 2)) ∧
-      OrderMatters (F.ask ans) (F.states (s 0)) (F.states (s 1)) (F.states (s 2)) ∧
-      RoundTripsExchange (F.ask ans) (F.states (s 0)) (F.states (s 1)) (F.states (s 2)) :=
+      OrderMatters (F.ask ans) (F.states (s 0)) (F.states (s 1)) (F.states (q 0)) (F.states (q 1)) (F.states (q 2)) ∧
+      Exchanges (F.ask ans) (F.states (s 0)) (F.states (s 1)) (F.states (q 0)) (F.states (q 1)) (F.states (q 2)) :=
   facts_of F ans (fun _ _ => rfl) fun x y => by rw [hno]
 
 theorem run_none_or (x : W.State) (v : List (Proj ℂ V)) : (Run M.next x v = none ∧ M.val x v = 0) ∨ ∃ y, Run M.next x v = some y ∧ 0 < M.val x v := by
@@ -142,11 +142,11 @@ theorem frameT : Frame rankT M.next M.start relT := by
     exact ((relT_ans x y).1 ((h _ _).1 ((relT_ans x x).2 rfl))).symm
 
 theorem minimalT : ∃ (A : Type) (R : Plausibility A),
-    (∃ (ans : R.State → A) (a b c : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-      ∀ j : Clause, j ≠ .total → j.Holds R ans a b c) ∧
-    ¬ ∃ (ans : R.State → A) (a b c : R.State), ∀ j : Clause, j.Holds R ans a b c := by
+    (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
+      ∀ j : Clause, j ≠ .total → j.Holds R ans a b x y z) ∧
+    ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z := by
   obtain ⟨ab, ac, bc, om, rt⟩ := facts frameT rfl
-  refine ⟨_, rankT, ⟨frameT.ask ans, _, _, _, ab, ac, bc, fun j hj => ?_⟩, ?_⟩
+  refine ⟨_, rankT, ⟨frameT.ask ans, _, _, _, frameT.states (q 0), frameT.states (q 1), frameT.states (q 2), ab, ac, bc, fun j hj => ?_⟩, ?_⟩
   · cases j with
     | total => exact absurd rfl hj
     | transitive =>
@@ -193,8 +193,8 @@ theorem minimalT : ∃ (A : Type) (R : Plausibility A),
       obtain ⟨e1, e2⟩ := good.chain_all h M.start w
       exact ⟨Or.inr ⟨e1.symm, e2.symm⟩, Or.inr ⟨e1, e2⟩⟩
     | orderMatters => exact om
-    | roundTripsExchange => exact rt
-  · rintro ⟨_, _, _, _, h⟩
+    | exchanges => exact rt
+  · rintro ⟨_, _, _, _, _, _, h⟩
     have ne : ∀ {i j : Fin 3}, i ≠ j → ¬ relT M.start [ans (s i)] [ans (s j)] := fun {i j} ij => by
       rintro (k | ⟨-, k⟩)
       · rw [val_third, val_third] at k; exact lt_irrefl _ k
@@ -238,11 +238,11 @@ theorem frameL : Frame rankL M.next M.start relL := by
     exact ((relL_ans x y).1 ((h _ _).1 ((relL_ans x x).2 rfl))).symm
 
 theorem minimalL : ∃ (A : Type) (R : Plausibility A),
-    (∃ (ans : R.State → A) (a b c : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-      ∀ j : Clause, j ≠ .transitive → j.Holds R ans a b c) ∧
-    ¬ ∃ (ans : R.State → A) (a b c : R.State), ∀ j : Clause, j.Holds R ans a b c := by
+    (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
+      ∀ j : Clause, j ≠ .transitive → j.Holds R ans a b x y z) ∧
+    ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z := by
   obtain ⟨ab, ac, bc, om, rt⟩ := facts frameL rfl
-  refine ⟨_, rankL, ⟨frameL.ask ans, _, _, _, ab, ac, bc, fun j hj => ?_⟩, ?_⟩
+  refine ⟨_, rankL, ⟨frameL.ask ans, _, _, _, frameL.states (q 0), frameL.states (q 1), frameL.states (q 2), ab, ac, bc, fun j hj => ?_⟩, ?_⟩
   · cases j with
     | total => exact fun w v => (le_total _ _).elim (fun h => Or.inl (Or.inl h)) fun h => Or.inr (Or.inl h)
     | transitive => exact absurd rfl hj
@@ -276,8 +276,8 @@ theorem minimalL : ∃ (A : Type) (R : Plausibility A),
       have e := (good.chain_all h M.start w).1
       exact ⟨Or.inl e.ge, Or.inl e.le⟩
     | orderMatters => exact om
-    | roundTripsExchange => exact rt
-  · rintro ⟨_, _, _, _, h⟩
+    | exchanges => exact rt
+  · rintro ⟨_, _, _, _, _, _, h⟩
     have e : M.val M.start [ans (s 0), ans (s 0)] = 1 / 3 := by
       have := M.val_append (next_s 0) [ans (s 0)]
       rw [self_val, val_third, mul_one] at this; exact this
@@ -332,11 +332,11 @@ theorem frameS : Frame rankS M.next M.start M.rel where
   inj := good.rel_inj
 
 theorem minimalS : ∃ (A : Type) (R : Plausibility A),
-    (∃ (ans : R.State → A) (a b c : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-      ∀ j : Clause, j ≠ .start → j.Holds R ans a b c) ∧
-    ¬ ∃ (ans : R.State → A) (a b c : R.State), ∀ j : Clause, j.Holds R ans a b c := by
+    (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
+      ∀ j : Clause, j ≠ .start → j.Holds R ans a b x y z) ∧
+    ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z := by
   obtain ⟨ab, ac, bc, om, rt⟩ := facts frameS rfl
-  refine ⟨_, rankS, ⟨frameS.ask ans, _, _, _, ab, ac, bc, fun j hj => ?_⟩, ?_⟩
+  refine ⟨_, rankS, ⟨frameS.ask ans, _, _, _, frameS.states (q 0), frameS.states (q 1), frameS.states (q 2), ab, ac, bc, fun j hj => ?_⟩, ?_⟩
   · cases j with
     | total => exact fun w v => le_total _ _
     | transitive => exact fun w v u h k => le_trans k h
@@ -362,8 +362,8 @@ theorem minimalS : ∃ (A : Type) (R : Plausibility A),
       show num (w ++ [ans x]) ≤ num (w ++ [Q, ans x]) ∧ num (w ++ [Q, ans x]) ≤ num (w ++ [ans x])
       rw [num_app, num_app]; exact ⟨e.ge, e.le⟩
     | orderMatters => exact om
-    | roundTripsExchange => exact rt
-  · rintro ⟨_, _, _, _, h⟩
+    | exchanges => exact rt
+  · rintro ⟨_, _, _, _, _, _, h⟩
     exact (possS (h .start)).1 rfl
 
 /-! ### `reverse`: one state is preferred -/
@@ -407,11 +407,11 @@ theorem frameR : Frame rankR M.next M.start relR := by
     exact ((relR_ans x y).1 ((h _ _).1 ((relR_ans x x).2 rfl))).symm
 
 theorem minimalR : ∃ (A : Type) (R : Plausibility A),
-    (∃ (ans : R.State → A) (a b c : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-      ∀ j : Clause, j ≠ .reverse → j.Holds R ans a b c) ∧
-    ¬ ∃ (ans : R.State → A) (a b c : R.State), ∀ j : Clause, j.Holds R ans a b c := by
+    (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
+      ∀ j : Clause, j ≠ .reverse → j.Holds R ans a b x y z) ∧
+    ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z := by
   obtain ⟨ab, ac, bc, om, rt⟩ := facts frameR rfl
-  refine ⟨_, rankR, ⟨frameR.ask ans, _, _, _, ab, ac, bc, fun j hj => ?_⟩, ?_⟩
+  refine ⟨_, rankR, ⟨frameR.ask ans, _, _, _, frameR.states (q 0), frameR.states (q 1), frameR.states (q 2), ab, ac, bc, fun j hj => ?_⟩, ?_⟩
   · cases j with
     | total =>
       intro w v
@@ -449,8 +449,8 @@ theorem minimalR : ∃ (A : Type) (R : Plausibility A),
       obtain ⟨e1, e2⟩ := good.chain_all h M.start w
       exact ⟨Or.inr ⟨e1.symm, fun j => e2.trans j⟩, Or.inr ⟨e1, fun j => e2.symm.trans j⟩⟩
     | orderMatters => exact om
-    | roundTripsExchange => exact rt
-  · rintro ⟨_, _, _, _, h⟩
+    | exchanges => exact rt
+  · rintro ⟨_, _, _, _, _, _, h⟩
     have h1 := M.split M.start (ans (s 0)); have h2 := M.split M.start (ans (s 1))
     rw [← M.val_one, val_third] at h1 h2
     -- what the no to `s 1` leaves is not `s 0`, for it does not exclude `s 2`

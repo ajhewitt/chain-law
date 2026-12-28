@@ -62,19 +62,18 @@ def needed_together : Prop := ∀ (X : Type u) (D : Pairs X) (e z : X), z ≠ e 
 
 /-! ### Premise (2) -/
 
-/-- **(2) without `OrderMatters` is not enough**: real spaces have (1), three states that exclude one another,
+/-- **(2) without its former half is not enough**: real spaces have (1), three states that exclude one another,
     and not (2). -/
 def needed_order : Prop := ∀ (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   [CompleteSpace H] (e : H) (he : ‖e‖ = 1), 3 ≤ Module.rank ℝ H →
     ∃ ans, (allProj (𝕜 := ℝ) e he).Premise1 ans ∧ (allProj (𝕜 := ℝ) e he).ThreeStates ans ∧
       ∀ ans', (allProj (𝕜 := ℝ) e he).Premise1 ans' → ¬ (allProj (𝕜 := ℝ) e he).Premise2 ans'
 
-/-- **(2) without `RoundTripsExchange` is not enough**: some world has (1), three states that exclude one
-    another, and `OrderMatters` for all such states, but not (2). -/
+/-- **(2) without its latter half is not enough**: some world has (1), three states that exclude one another, and for all
+    such states the order of two noes can matter, but it does not have (2). -/
 def needed_exchange : Prop := ∃ (A : Type) (W : World A) (ans : W.State → A), W.Premise1 ans ∧
   W.ThreeStates ans ∧
-  (∀ a b c, Excludes ans a b → Excludes ans a c → Excludes ans b c →
-    OrderMatters ans a b c ∧ ¬ RoundTripsExchange ans a b c) ∧
+  (∀ a b c, Excludes ans a b → Excludes ans a c → Excludes ans b c → OrderCanMatter ans a b c) ∧
   ∀ ans', W.Premise1 ans' → ¬ W.Premise2 ans'
 
 /-! ### The setting -/

@@ -68,6 +68,8 @@ theorem four_states_proved : four_states.{u} := fun _ _ _ H _ _ _ _ ab ac bc ad 
 theorem quaternionic_spaces_proved : quaternionic_spaces.{u} := fun _ _ _ rt one mul =>
   quat_form rt one mul
 
+theorem all_round_trips_proved : all_round_trips.{u} := fun _ _ _ H H2 _ _ _ ab ac bc => H.all_round_trips H2 ab ac bc
+
 theorem what_order_tells_proved : what_order_tells.{u} := fun _ _ _ H _ _ _ ab ac bc => H.rows ab ac bc
 
 theorem quaternions_occur_proved : quaternions_occur := by
@@ -193,6 +195,10 @@ theorem two_systems_density_proved : two_systems_density.{u} := by
   intro A W H₁ _ _ _ H₂ _ _ _ H _ _ _ e Qh R U here M hM
   exact R.density U here M hM
 
+theorem source_in_a_state_proved : source_in_a_state.{u} :=
+  fun _ _ S here elsewhere closed free twin c W' pos no after ans certain same =>
+    source_premise1 S here elsewhere closed free twin c pos W' no after ans certain same
+
 theorem source_of_the_chain_law_proved : source_of_the_chain_law.{u} := fun _ _ S here elsewhere closed free twin =>
   source_chainLaw S here elsewhere closed free twin
 
@@ -250,7 +256,9 @@ theorem needed_questions_proved : needed_questions.{u} := fun _ _ _ _ e f he hf 
 
 theorem needed_order_proved : needed_order.{u} := fun _ _ _ _ e he hr => real_world e he hr
 
-theorem needed_exchange_proved : needed_exchange := Quat.quat_world
+theorem needed_exchange_proved : needed_exchange := by
+  obtain ⟨A, W, ans, H, h3, h, no2, -⟩ := Quat.quat_world
+  exact ⟨A, W, ans, H, h3, h, no2⟩
 
 theorem needed_again_proved : needed_again.{u} := fun _ W _ H => ⟨W.withCoin, World.coin H⟩
 
@@ -270,6 +278,7 @@ end Answers
 #print axioms Answers.from_premise1_proved
 #print axioms Answers.four_states_proved
 #print axioms Answers.quaternionic_spaces_proved
+#print axioms Answers.all_round_trips_proved
 #print axioms Answers.what_order_tells_proved
 #print axioms Answers.quaternions_occur_proved
 #print axioms Answers.octonions_occur_proved
@@ -299,6 +308,7 @@ end Answers
 #print axioms Answers.tensor_products_proved
 #print axioms Answers.two_systems_density_proved
 #print axioms Answers.source_of_the_chain_law_proved
+#print axioms Answers.source_in_a_state_proved
 #print axioms Answers.entangled_pair_proved
 #print axioms Answers.symmetries_proved
 #print axioms Answers.one_kinematics_proved

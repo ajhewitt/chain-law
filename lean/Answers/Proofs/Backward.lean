@@ -2,6 +2,7 @@ import Mathlib.Analysis.InnerProductSpace.Completion
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 import Answers.Proofs.Apply
 import Answers.Proofs.Sequences
+import Answers.Words.Notions
 
 /-!
 # From the space to Premise (1)

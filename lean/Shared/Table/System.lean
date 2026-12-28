@@ -5,9 +5,10 @@ import Shared.Table.Table
 /-!
 # The order of two noes
 
-What the order of two noes says of the projections `pr v` on the spaces `N_v`.  If all pairs of noes on the line
-of `a` and `b` can be exchanged, but the order of some two noes matters, there is an imaginary unit `J` on `N_a`
-(`exists_J`), and `N_a` is spanned by any vector `ω ≠ 0` of it and `J ω` (`two_dim`).
+What the order of two noes says of the projections `pr v` on the spaces `N_v`.  If the order of the noes of some pair
+on the line of `a` and `b` matters at one state, and this pair can be exchanged there with the pairs that begin with the
+same no, there is an imaginary unit `J` on `N_a` (`exists_J`), and `N_a` is spanned by any vector `ω ≠ 0` of it and
+`J ω` (`two_dim`).
 -/
 
 set_option autoImplicit false
@@ -173,162 +174,6 @@ theorem Num.add {P J A B : Module.End ℝ E} (h : Num P J A) (h' : Num P J B) :
 
 theorem Num.self (P J : Module.End ℝ E) (r : ℝ) : Num P J (r • P) := ⟨r, 0, by module⟩
 
-/-- If all pairs of noes on the line of `a` and `b` can be
-    exchanged, but the order of some two noes matters, there is an imaginary unit on `N_a`. -/
-theorem exists_J {a b : X} (ha : T.p a c = 0) (hb : T.p b c = 0) (hab : T.p a b = 0)
-    (comm : ∀ u v w z, T.p u a + T.p u b = 1 → T.p v a + T.p v b = 1 →
-      T.p w a + T.p w b = 1 → T.p z a + T.p z b = 1 →
-      (S.pr a * (S.pr u * (S.pr v * S.pr a))) * (S.pr a * (S.pr w * (S.pr z * S.pr a))) =
-      (S.pr a * (S.pr w * (S.pr z * S.pr a))) * (S.pr a * (S.pr u * (S.pr v * S.pr a))))
-    (some : ∃ u v, T.p u a + T.p u b = 1 ∧ T.p v a + T.p v b = 1 ∧
-      S.pr a * (S.pr u * (S.pr v * S.pr a)) ≠ S.pr a * (S.pr v * (S.pr u * S.pr a))) :
-    ∃ J : Module.End ℝ E, J * J = -S.pr a ∧ S.pr a * J = J ∧ J * S.pr a = J ∧
-      (∀ x y, ⟪J x, y⟫_ℝ = -⟪x, J y⟫_ℝ) ∧
-      ∀ u v, T.p u a + T.p u b = 1 → T.p v a + T.p v b = 1 →
-        Num (S.pr a) J (S.pr a * (S.pr u * (S.pr v * S.pr a))) := by
-  obtain ⟨u, v, hu, hv, hne⟩ := some
-  have huc := perp_of ha hb hab hu
-  have hvc := perp_of ha hb hab hv
-  set P := S.pr a with hP
-  have PP : P * P = P := S.idem ha
-  -- the difference between the two orders
-  set K := S.G a b u v - S.G a b v u with hK
-  have PK : P * K = K := by rw [hK, mul_sub, S.PG ha, S.PG ha]
-  have KP : K * P = K := by rw [hK, sub_mul, S.GP ha, S.GP ha]
-  have Kne : K ≠ 0 := by
-    intro k
-    apply hne
-    rw [S.C_eq ha hb hab huc hv, S.C_eq ha hb hab hvc hu, sub_eq_zero.1 k,
-      mul_comm (T.p a u)]
-  have Kadj : ∀ x y, ⟪K x, y⟫_ℝ = -⟪x, K y⟫_ℝ := by
-    intro x y
-    show ⟪S.G a b u v x - S.G a b v u x, y⟫_ℝ = -⟪x, S.G a b u v y - S.G a b v u y⟫_ℝ
-    rw [inner_sub_left, inner_sub_right, S.G_adj ha hb huc hvc, S.G_adj ha hb hvc huc]; ring
-  obtain ⟨r, hr⟩ := S.G_symm ha hb hab hu hv
-  have A_eq : S.G a b u v = (1 / 2 : ℝ) • (r • P + K) := by rw [← hr, hK]; module
-  have B_eq : S.G a b v u = (1 / 2 : ℝ) • (r • P - K) := by rw [← hr, hK]; module
-  have sq := S.G_sq ha hb huc hvc
-  set n := T.p u a * T.p b u * T.p v b * T.p a v with hn
-  have KK : K * K = (r * r - 4 * n) • P := by
-    rw [A_eq, B_eq] at sq
-    simp only [mul_add, sub_mul, smul_mul_assoc, mul_smul_comm, PK, KP, PP, smul_add, smul_sub,
-      smul_smul] at sq
-    linear_combination (norm := module) (-4 : ℝ) • sq
-  set k := r * r - 4 * n with hk
-  have kneg : k < 0 := by
-    obtain ⟨x, hx⟩ : ∃ x, K x ≠ 0 := by
-      by_contra hall
-      push Not at hall
-      exact Kne (LinearMap.ext hall)
-    have e1 : ⟪K (K x), x⟫_ℝ = -⟪K x, K x⟫_ℝ := Kadj _ _
-    have e2 : K (K x) = k • P x := congrArg (fun A : Module.End ℝ E => A x) KK
-    have e3 : ⟪P x, x⟫_ℝ = ⟪P x, P x⟫_ℝ := by
-      rw [hP, S.adj ha, S.adj ha]
-      congr 1; exact (congrArg (fun A : Module.End ℝ E => A x) PP).symm
-    rw [e2, inner_smul_left, e3] at e1
-    have p1 : 0 < ⟪K x, K x⟫_ℝ := real_inner_self_pos.2 hx
-    have p2 : 0 ≤ ⟪P x, P x⟫_ℝ := real_inner_self_nonneg
-    simp only [conj_trivial] at e1
-    by_contra hk'
-    push Not at hk'
-    nlinarith
-  have k0 : k ≠ 0 := kneg.ne
-  -- the numbers with the fixed `v`
-  have ncomm : ∀ w, T.p w a + T.p w b = 1 →
-      (S.G a b w v - S.G a b v w) * K = K * (S.G a b w v - S.G a b v w) := by
-    intro w hw
-    have hwc := perp_of ha hb hab hw
-    have e1 : S.G a b w v - S.G a b v w = P * (S.pr w * (S.pr v * P)) -
-        P * (S.pr v * (S.pr w * P)) := by
-      rw [S.C_eq ha hb hab hwc hv, S.C_eq ha hb hab hvc hw, mul_comm (T.p a v)]; abel
-    have e2 : K = P * (S.pr u * (S.pr v * P)) - P * (S.pr v * (S.pr u * P)) := by
-      rw [hK, S.C_eq ha hb hab huc hv, S.C_eq ha hb hab hvc hu, mul_comm (T.p a v)]; abel
-    rw [e1, e2]
-    simp only [mul_sub, sub_mul]
-    rw [comm w v u v hw hv hu hv, comm w v v u hw hv hv hu, comm v w u v hv hw hu hv,
-      comm v w v u hv hw hv hu]
-    abel
-  have fixed : ∀ w, T.p w a + T.p w b = 1 → ∃ α β : ℝ,
-      S.G a b w v = α • P + β • K ∧ S.G a b v w = α • P - β • K := by
-    intro w hw
-    have hwc := perp_of ha hb hab hw
-    obtain ⟨ρ, hρ⟩ := S.G_symm ha hb hab hw hv
-    obtain ⟨r', hr'⟩ := S.G_symm ha hb hab hw hu
-    set D := S.G a b w v - S.G a b v w with hD
-    have PD : P * D = D := by rw [hD, mul_sub, S.PG ha, S.PG ha]
-    have DP : D * P = D := by rw [hD, sub_mul, S.GP ha, S.GP ha]
-    have a1 : S.G a b w v = (1 / 2 : ℝ) • (ρ • P + D) := by rw [← hρ, hD]; module
-    have a2 : S.G a b v w = (1 / 2 : ℝ) • (ρ • P - D) := by rw [← hρ, hD]; module
-    set q := T.p v a * T.p b v with hq
-    have m1 : S.G a b w v * S.G a b v u + S.G a b u v * S.G a b v w = (q * r') • P := by
-      rw [S.G_mul ha hb hvc, S.G_mul ha hb hvc, ← smul_add, hr', smul_smul]
-    rw [a1, a2, A_eq, B_eq] at m1
-    simp only [add_mul, mul_sub, smul_mul_assoc, mul_smul_comm, PK, KP, PP, PD, DP, smul_add,
-      smul_sub, smul_smul] at m1
-    have c1 := ncomm w hw
-    have DK : D * K = (ρ * r - 2 * (q * r')) • P := by
-      have : D * K + D * K = (2 * (ρ * r) - 4 * (q * r')) • P := by
-        nth_rewrite 2 [c1]
-        linear_combination (norm := module) (-4 : ℝ) • m1
-      linear_combination (norm := module) (1 / 2 : ℝ) • this
-    set m := ρ * r - 2 * (q * r') with hm
-    have D_eq : D = (m / k) • K := by
-      have e : k • D = m • K := by
-        calc k • D = D * (k • P) := by rw [mul_smul_comm, DP]
-          _ = (D * K) * K := by rw [← KK, mul_assoc]
-          _ = m • K := by rw [DK, smul_mul_assoc, PK]
-      rw [div_eq_inv_mul, mul_smul, ← e, smul_smul, inv_mul_cancel₀ k0, one_smul]
-    refine ⟨ρ / 2, m / k / 2, ?_, ?_⟩
-    · rw [a1]; nth_rewrite 1 [D_eq]; module
-    · rw [a2]; nth_rewrite 1 [D_eq]; module
-  have q0 : T.p v a * T.p b v ≠ 0 := by
-    intro h0
-    apply Kne
-    rcases mul_eq_zero.1 h0 with h0 | h0
-    · have e1 := S.nul ha hvc h0
-      have e2 := S.nul hvc ha (T.symm0 h0)
-      rw [hK]; unfold G
-      rw [e2, ← mul_assoc (S.pr a) (S.pr v), e1]; simp
-    · have e1 := S.nul hb hvc (T.symm0 h0)
-      have e2 := S.nul hvc hb h0
-      rw [hK]; unfold G
-      rw [← mul_assoc (S.pr b) (S.pr v), e1, ← mul_assoc (S.pr v) (S.pr b), e2]; simp
-  have all : ∀ w z, T.p w a + T.p w b = 1 → T.p z a + T.p z b = 1 →
-      ∃ α β : ℝ, S.G a b w z = α • P + β • K := by
-    intro w z hw hz
-    obtain ⟨α, β, h1, _⟩ := fixed w hw
-    obtain ⟨α', β', _, h2⟩ := fixed z hz
-    have e := S.G_mul ha hb (w := w) (z := z) hvc
-    rw [h1, h2] at e
-    simp only [mul_sub, add_mul, smul_mul_assoc, mul_smul_comm, PK, KP, PP, KK, smul_add,
-      smul_smul] at e
-    set q := T.p v a * T.p b v
-    refine ⟨q⁻¹ * (α * α' - β * β' * k), q⁻¹ * (β * α' - α * β'), ?_⟩
-    have : S.G a b w z = q⁻¹ • (q • S.G a b w z) := by
-      rw [smul_smul, inv_mul_cancel₀ q0, one_smul]
-    rw [this, ← e]; module
-  -- normalize
-  set s := Real.sqrt (-k) with hs
-  have s0 : 0 < s := Real.sqrt_pos.2 (by linarith)
-  have ss : s * s = -k := Real.mul_self_sqrt (by linarith)
-  refine ⟨s⁻¹ • K, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [smul_mul_assoc, mul_smul_comm, KK, smul_smul, smul_smul]
-    have : s⁻¹ * s⁻¹ * k = -1 := by
-      have : k = -(s * s) := by linarith
-      rw [this]; field_simp
-    rw [this, neg_one_smul]
-  · rw [mul_smul_comm, PK]
-  · rw [smul_mul_assoc, KP]
-  · intro x y
-    show ⟪s⁻¹ • K x, y⟫_ℝ = -⟪x, s⁻¹ • K y⟫_ℝ
-    rw [inner_smul_left, inner_smul_right, Kadj]; simp
-  · intro w z hw hz
-    obtain ⟨α, β, h1⟩ := all w z hw hz
-    refine ⟨T.p a w * T.p a z + α, β * s, ?_⟩
-    rw [S.C_eq ha hb hab (perp_of ha hb hab hw) hz, h1, smul_smul, mul_assoc,
-      mul_inv_cancel₀ s0.ne', mul_one]
-    module
-
 /-- Two vectors `ω` and `J ω` with `J² = -1` span the same as any other such pair among them. -/
 theorem pair_span {P J : Module.End ℝ E} (JJ : J * J = -P) {ω ω₁ : E} (h1 : P ω₁ = ω₁)
     (h0 : ω ≠ 0) (h : ω ∈ Submodule.span ℝ {ω₁, J ω₁}) {ω' : E}
@@ -417,6 +262,203 @@ theorem back {a b : X} (ha : T.p a c = 0) (hb : T.p b c = 0) (hab : T.p a b = 0)
   rw [e1] at e2
   have := Submodule.smul_mem _ (T.p v b * T.p a v)⁻¹ e2
   rwa [smul_smul, inv_mul_cancel₀ pos, one_smul] at this
+
+/-- Let the order of the noes of some pair `v`, `u` on the line of `a` and `b` matter for the change at **one** state `x`, and let
+    this pair be exchangeable there with every pair `v`, `w` that begins with the same `v`.  Then there is an imaginary unit
+    on `N_a`.  The changes that the pairs `v`, `w` make of the one at `x` span `N_a`, so `N_a` has dimension two. -/
+theorem exists_J {a b : X} (ha : T.p a c = 0) (hb : T.p b c = 0) (hab : T.p a b = 0)
+    (one : ∃ x u v, T.p x c + T.p x a = 1 ∧ T.p x c ≠ 0 ∧ T.p u a + T.p u b = 1 ∧ T.p v a + T.p v b = 1 ∧
+      S.pr a (S.pr u (S.pr v (S.pr a (S.nu x)))) ≠ S.pr a (S.pr v (S.pr u (S.pr a (S.nu x)))) ∧
+      ∀ w, T.p w a + T.p w b = 1 →
+        S.pr a (S.pr w (S.pr v (S.pr a (S.pr a (S.pr u (S.pr v (S.pr a (S.nu x)))))))) =
+        S.pr a (S.pr u (S.pr v (S.pr a (S.pr a (S.pr w (S.pr v (S.pr a (S.nu x))))))))) :
+    ∃ J : Module.End ℝ E, J * J = -S.pr a ∧ S.pr a * J = J ∧ J * S.pr a = J ∧
+      (∀ x y, ⟪J x, y⟫_ℝ = -⟪x, J y⟫_ℝ) ∧
+      ∀ u v, T.p u a + T.p u b = 1 → T.p v a + T.p v b = 1 →
+        Num (S.pr a) J (S.pr a * (S.pr u * (S.pr v * S.pr a))) := by
+  obtain ⟨x, u, v, hx, hxc, hu, hv, hneω, comm⟩ := one
+  have hne : S.pr a * (S.pr u * (S.pr v * S.pr a)) ≠ S.pr a * (S.pr v * (S.pr u * S.pr a)) := fun k =>
+    hneω (congrArg (fun A : Module.End ℝ E => A (S.nu x)) k)
+  have huc := perp_of ha hb hab hu
+  have hvc := perp_of ha hb hab hv
+  set P := S.pr a with hP
+  have PP : P * P = P := S.idem ha
+  -- the difference between the two orders
+  set K := S.G a b u v - S.G a b v u with hK
+  have PK : P * K = K := by rw [hK, mul_sub, S.PG ha, S.PG ha]
+  have KP : K * P = K := by rw [hK, sub_mul, S.GP ha, S.GP ha]
+  have Kne : K ≠ 0 := by
+    intro k
+    apply hne
+    rw [S.C_eq ha hb hab huc hv, S.C_eq ha hb hab hvc hu, sub_eq_zero.1 k,
+      mul_comm (T.p a u)]
+  have Kadj : ∀ x y, ⟪K x, y⟫_ℝ = -⟪x, K y⟫_ℝ := by
+    intro x y
+    show ⟪S.G a b u v x - S.G a b v u x, y⟫_ℝ = -⟪x, S.G a b u v y - S.G a b v u y⟫_ℝ
+    rw [inner_sub_left, inner_sub_right, S.G_adj ha hb huc hvc, S.G_adj ha hb hvc huc]; ring
+  obtain ⟨r, hr⟩ := S.G_symm ha hb hab hu hv
+  have A_eq : S.G a b u v = (1 / 2 : ℝ) • (r • P + K) := by rw [← hr, hK]; module
+  have B_eq : S.G a b v u = (1 / 2 : ℝ) • (r • P - K) := by rw [← hr, hK]; module
+  have sq := S.G_sq ha hb huc hvc
+  set n := T.p u a * T.p b u * T.p v b * T.p a v with hn
+  have KK : K * K = (r * r - 4 * n) • P := by
+    rw [A_eq, B_eq] at sq
+    simp only [mul_add, sub_mul, smul_mul_assoc, mul_smul_comm, PK, KP, PP, smul_add, smul_sub,
+      smul_smul] at sq
+    linear_combination (norm := module) (-4 : ℝ) • sq
+  set k := r * r - 4 * n with hk
+  have kneg : k < 0 := by
+    obtain ⟨x, hx⟩ : ∃ x, K x ≠ 0 := by
+      by_contra hall
+      push Not at hall
+      exact Kne (LinearMap.ext hall)
+    have e1 : ⟪K (K x), x⟫_ℝ = -⟪K x, K x⟫_ℝ := Kadj _ _
+    have e2 : K (K x) = k • P x := congrArg (fun A : Module.End ℝ E => A x) KK
+    have e3 : ⟪P x, x⟫_ℝ = ⟪P x, P x⟫_ℝ := by
+      rw [hP, S.adj ha, S.adj ha]
+      congr 1; exact (congrArg (fun A : Module.End ℝ E => A x) PP).symm
+    rw [e2, inner_smul_left, e3] at e1
+    have p1 : 0 < ⟪K x, K x⟫_ℝ := real_inner_self_pos.2 hx
+    have p2 : 0 ≤ ⟪P x, P x⟫_ℝ := real_inner_self_nonneg
+    simp only [conj_trivial] at e1
+    by_contra hk'
+    push Not at hk'
+    nlinarith
+  have k0 : k ≠ 0 := kneg.ne
+  -- the change `ω` at `x`
+  set ω := S.nu x with hω
+  have Pω : P ω = ω := S.pr_nu ha hx hxc
+  have at' : ∀ {A B : Module.End ℝ E}, A = B → ∀ z, A z = B z := fun h z => by rw [h]
+  have hω0 : ω ≠ 0 := fun k => hneω (by rw [k]; simp only [map_zero])
+  -- for every `w` the difference `D` between the two orders of `v` and `w` anticommutes with `K` up to a number, and `D ω` is a
+  -- multiple of `K ω`
+  have key : ∀ w, T.p w a + T.p w b = 1 → ∃ ρ m : ℝ, S.G a b w v = (1 / 2 : ℝ) • (ρ • P + (S.G a b w v - S.G a b v w)) ∧
+      S.G a b v w = (1 / 2 : ℝ) • (ρ • P - (S.G a b w v - S.G a b v w)) ∧
+      (S.G a b w v - S.G a b v w) ω = (m / k) • K ω ∧ (S.G a b w v - S.G a b v w) (K ω) = m • ω := by
+    intro w hw
+    have hwc := perp_of ha hb hab hw
+    obtain ⟨ρ, hρ⟩ := S.G_symm ha hb hab hw hv
+    obtain ⟨r', hr'⟩ := S.G_symm ha hb hab hw hu
+    set D := S.G a b w v - S.G a b v w with hD
+    have PD : P * D = D := by rw [hD, mul_sub, S.PG ha, S.PG ha]
+    have DP : D * P = D := by rw [hD, sub_mul, S.GP ha, S.GP ha]
+    have a1 : S.G a b w v = (1 / 2 : ℝ) • (ρ • P + D) := by rw [← hρ, hD]; module
+    have a2 : S.G a b v w = (1 / 2 : ℝ) • (ρ • P - D) := by rw [← hρ, hD]; module
+    set q := T.p v a * T.p b v with hq
+    have m1 : S.G a b w v * S.G a b v u + S.G a b u v * S.G a b v w = (q * r') • P := by
+      rw [S.G_mul ha hb hvc, S.G_mul ha hb hvc, ← smul_add, hr', smul_smul]
+    rw [a1, a2, A_eq, B_eq] at m1
+    simp only [add_mul, mul_sub, smul_mul_assoc, mul_smul_comm, PK, KP, PP, PD, DP, smul_add,
+      smul_sub, smul_smul] at m1
+    -- the two orders at `ω`
+    have c1 : D (K ω) = K (D ω) := by
+      have e1 : P * (S.pr w * (S.pr v * P)) = (T.p a w * T.p a v + ρ / 2) • P + (1 / 2 : ℝ) • D := by
+        rw [S.C_eq ha hb hab hwc hv, a1]; module
+      have e2 : P * (S.pr u * (S.pr v * P)) = (T.p a u * T.p a v + r / 2) • P + (1 / 2 : ℝ) • K := by
+        rw [S.C_eq ha hb hab huc hv, A_eq]; module
+      have e3 : (P * (S.pr w * (S.pr v * P)) * (P * (S.pr u * (S.pr v * P)))) ω =
+          (P * (S.pr u * (S.pr v * P)) * (P * (S.pr w * (S.pr v * P)))) ω := comm w hw
+      rw [e1, e2] at e3
+      simp only [mul_add, add_mul, smul_mul_assoc, mul_smul_comm, PK, KP, PP, PD, DP, smul_add, smul_smul] at e3
+      simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.mul_apply] at e3
+      linear_combination (norm := module) (4 : ℝ) • e3
+    set m := ρ * r - 2 * (q * r') with hm
+    have DK : D (K ω) = m • ω := by
+      have h1 : (D * K + K * D) ω = ((2 * m) • P) ω := at' (by
+        rw [hm]; linear_combination (norm := module) (-4 : ℝ) • m1) ω
+      simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.mul_apply, Pω, ← c1] at h1
+      linear_combination (norm := module) (1 / 2 : ℝ) • h1
+    refine ⟨ρ, m, a1, a2, ?_, DK⟩
+    have h2 : k • D ω = m • K ω := by
+      have h3 : K (K (D ω)) = k • D ω := by
+        have := at' KK (D ω)
+        simp only [LinearMap.smul_apply, Module.End.mul_apply] at this
+        rw [this]; congr 1; exact at' PD ω
+      rw [← h3, ← c1, DK, map_smul]
+    rw [div_eq_inv_mul, mul_smul, ← h2, smul_smul, inv_mul_cancel₀ k0, one_smul]
+  have q0 : T.p v a * T.p b v ≠ 0 := by
+    intro h0
+    apply Kne
+    rcases mul_eq_zero.1 h0 with h0 | h0
+    · have e1 := S.nul ha hvc h0
+      have e2 := S.nul hvc ha (T.symm0 h0)
+      rw [hK]; unfold G
+      rw [e2, ← mul_assoc (S.pr a) (S.pr v), e1]; simp
+    · have e1 := S.nul hb hvc (T.symm0 h0)
+      have e2 := S.nul hvc hb h0
+      rw [hK]; unfold G
+      rw [← mul_assoc (S.pr b) (S.pr v), e1, ← mul_assoc (S.pr v) (S.pr b), e2]; simp
+  have hva : T.p v a ≠ 0 := fun h => q0 (by rw [h, zero_mul])
+  have hvb : T.p v b ≠ 0 := fun h => q0 (by rw [T.symm0 h, mul_zero])
+  -- so `N_a` is spanned by `ω` and `K ω`
+  have plane : ∀ η, P η = η → η ∈ Submodule.span ℝ {ω, K ω} := by
+    intro η hη
+    refine Submodule.span_le.2 ?_ (S.back ha hb hab hx hxc hω0 hv hva hvb hη)
+    rintro _ ⟨w, hw, rfl⟩
+    obtain ⟨ρ, m, -, a2, a3, -⟩ := key w hw
+    rw [SetLike.mem_coe, Submodule.mem_span_pair]
+    refine ⟨ρ / 2, -(m / k) / 2, ?_⟩
+    have := at' a2 ω
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, Pω] at this a3
+    rw [this, a3]; module
+  have fixed : ∀ w, T.p w a + T.p w b = 1 → ∃ α β : ℝ,
+      S.G a b w v = α • P + β • K ∧ S.G a b v w = α • P - β • K := by
+    intro w hw
+    obtain ⟨ρ, m, a1, a2, a3, a4⟩ := key w hw
+    have DP : (S.G a b w v - S.G a b v w) * P = S.G a b w v - S.G a b v w := by rw [sub_mul, S.GP ha, S.GP ha]
+    have D_eq : S.G a b w v - S.G a b v w = (m / k) • K := by
+      refine LinearMap.ext fun z => ?_
+      have hz : P (P z) = P z := at' PP z
+      obtain ⟨α, β, h⟩ := Submodule.mem_span_pair.1 (plane (P z) hz)
+      have h1 : (S.G a b w v - S.G a b v w) z = (S.G a b w v - S.G a b v w) (P z) := (at' DP z).symm
+      have h2 : K z = K (P z) := (at' KP z).symm
+      have h3 : K (K ω) = k • ω := by
+        have := at' KK ω
+        simp only [LinearMap.smul_apply, Module.End.mul_apply, Pω] at this
+        exact this
+      rw [h1, LinearMap.smul_apply, h2, ← h, map_add, map_smul, map_smul, a3, a4, map_add, map_smul, map_smul, h3, smul_add,
+        smul_smul, smul_smul, smul_smul, smul_smul, smul_smul]
+      congr 2
+      · ring
+      · field_simp
+    refine ⟨ρ / 2, m / k / 2, ?_, ?_⟩
+    · rw [a1]; nth_rewrite 1 [D_eq]; module
+    · rw [a2]; nth_rewrite 1 [D_eq]; module
+  have all : ∀ w z, T.p w a + T.p w b = 1 → T.p z a + T.p z b = 1 →
+      ∃ α β : ℝ, S.G a b w z = α • P + β • K := by
+    intro w z hw hz
+    obtain ⟨α, β, h1, _⟩ := fixed w hw
+    obtain ⟨α', β', _, h2⟩ := fixed z hz
+    have e := S.G_mul ha hb (w := w) (z := z) hvc
+    rw [h1, h2] at e
+    simp only [mul_sub, add_mul, smul_mul_assoc, mul_smul_comm, PK, KP, PP, KK, smul_add,
+      smul_smul] at e
+    set q := T.p v a * T.p b v
+    refine ⟨q⁻¹ * (α * α' - β * β' * k), q⁻¹ * (β * α' - α * β'), ?_⟩
+    have : S.G a b w z = q⁻¹ • (q • S.G a b w z) := by
+      rw [smul_smul, inv_mul_cancel₀ q0, one_smul]
+    rw [this, ← e]; module
+  -- normalize
+  set s := Real.sqrt (-k) with hs
+  have s0 : 0 < s := Real.sqrt_pos.2 (by linarith)
+  have ss : s * s = -k := Real.mul_self_sqrt (by linarith)
+  refine ⟨s⁻¹ • K, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [smul_mul_assoc, mul_smul_comm, KK, smul_smul, smul_smul]
+    have : s⁻¹ * s⁻¹ * k = -1 := by
+      have : k = -(s * s) := by linarith
+      rw [this]; field_simp
+    rw [this, neg_one_smul]
+  · rw [mul_smul_comm, PK]
+  · rw [smul_mul_assoc, KP]
+  · intro x y
+    show ⟪s⁻¹ • K x, y⟫_ℝ = -⟪x, s⁻¹ • K y⟫_ℝ
+    rw [inner_smul_left, inner_smul_right, Kadj]; simp
+  · intro w z hw hz
+    obtain ⟨α, β, h1⟩ := all w z hw hz
+    refine ⟨T.p a w * T.p a z + α, β * s, ?_⟩
+    rw [S.C_eq ha hb hab (perp_of ha hb hab hw) hz, h1, smul_smul, mul_assoc,
+      mul_inv_cancel₀ s0.ne', mul_one]
+    module
 
 /-- `N_a` is spanned by any vector `ω ≠ 0` of it and `J ω`. -/
 theorem two_dim {a b : X} (ha : T.p a c = 0) (hb : T.p b c = 0) (hab : T.p a b = 0)

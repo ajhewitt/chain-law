@@ -376,17 +376,16 @@ theorem spread {a : X} (ha : T.p a c = 0) {Pr : X → Prop} (base : Pr a)
 
 /-- **What the proof of `Answers.hilbert_space` takes from this.** -/
 theorem exists_I {a b : X} (ha : T.p a c = 0) (hb : T.p b c = 0) (hab : T.p a b = 0)
-    (comm : ∀ u v w z, T.p u a + T.p u b = 1 → T.p v a + T.p v b = 1 →
-      T.p w a + T.p w b = 1 → T.p z a + T.p z b = 1 →
-      (S.pr a * (S.pr u * (S.pr v * S.pr a))) * (S.pr a * (S.pr w * (S.pr z * S.pr a))) =
-      (S.pr a * (S.pr w * (S.pr z * S.pr a))) * (S.pr a * (S.pr u * (S.pr v * S.pr a))))
-    (some : ∃ u v, T.p u a + T.p u b = 1 ∧ T.p v a + T.p v b = 1 ∧
-      S.pr a * (S.pr u * (S.pr v * S.pr a)) ≠ S.pr a * (S.pr v * (S.pr u * S.pr a))) :
+    (one : ∃ x u v, T.p x c + T.p x a = 1 ∧ T.p x c ≠ 0 ∧ T.p u a + T.p u b = 1 ∧ T.p v a + T.p v b = 1 ∧
+      S.pr a (S.pr u (S.pr v (S.pr a (S.nu x)))) ≠ S.pr a (S.pr v (S.pr u (S.pr a (S.nu x)))) ∧
+      ∀ w, T.p w a + T.p w b = 1 →
+        S.pr a (S.pr w (S.pr v (S.pr a (S.pr a (S.pr u (S.pr v (S.pr a (S.nu x)))))))) =
+        S.pr a (S.pr u (S.pr v (S.pr a (S.pr a (S.pr w (S.pr v (S.pr a (S.nu x))))))))) :
     ∃ I : Module.End ℝ E, I * I = -1 ∧ (∀ x y, ⟪I x, I y⟫_ℝ = ⟪x, y⟫_ℝ) ∧
       (∀ v, T.p v c = 0 → I * S.pr v = S.pr v * I) ∧
       ∀ v, T.p v c = 0 → ∀ ω ω', S.pr v ω = ω → ω ≠ 0 → S.pr v ω' = ω' →
         ω' ∈ Submodule.span ℝ {ω, I ω} := by
-  obtain ⟨J, JJ, PJ, JP, Jadj, num0⟩ := S.exists_J ha hb hab comm some
+  obtain ⟨J, JJ, PJ, JP, Jadj, num0⟩ := S.exists_J ha hb hab one
   -- `J` commutes with all the products
   let V : Submodule ℝ (Module.End ℝ E) :=
     { carrier := {A | J * A = A * J}

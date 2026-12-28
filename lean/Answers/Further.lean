@@ -35,6 +35,11 @@ def consistent : Prop := ∀ (H : Type u) [NormedAddCommGroup H] [InnerProductSp
 def rational_numbers : Prop := ∃ (A : Type) (W : World A), Countable A ∧
   (∃ ans, W.Premise1 ans ∧ W.Premise2 ans) ∧ ∀ w, ∃ q : ℚ, W.P w = q
 
+/-- **What (2) says of one round trip holds for all.**  Let (1) and (2) hold.  Whatever three states exclude one
+    another, the order of two noes can matter, and any two round trips can be exchanged. -/
+def all_round_trips : Prop := ∀ (A : Type u) (W : World A) ans, W.Premise1 ans → W.Premise2 ans → ∀ a b c,
+  Excludes ans a b → Excludes ans a c → Excludes ans b c → OrderCanMatter ans a b c ∧ RoundTripsExchange ans a b c
+
 /-! ### Premise (1) without Premise (2) -/
 
 /-- **What (1) gives.**  If (1) holds and three states exclude one another, the world is that of a real, a
@@ -50,14 +55,16 @@ def four_states : Prop := ∀ (A : Type u) (W : World A) ans, W.Premise1 ans →
 
 /-- **What the order of the answers tells.**  Let (1) hold, and let `a`, `b`, `c` exclude one another.  Over `ℝ`
     the order of two noes cannot matter, and round trips can always be exchanged.  Over `ℂ` the order can
-    matter, and round trips can always be exchanged.  Over `ℍ` and in the octonion plane the order can matter,
-    and round trips cannot always be exchanged. -/
+    matter, and round trips can always be exchanged.  Over `ℍ` and in the octonion plane the order can matter, but no
+    round trip in which it matters in a state `x` can be exchanged there with all those that begin with the same no. -/
 def what_order_tells : Prop := ∀ (A : Type u) (W : World A) ans, W.Premise1 ans → ∀ a b c,
   Excludes ans a b → Excludes ans a c → Excludes ans b c →
-    (W.IsReal → ¬ OrderMatters ans a b c ∧ RoundTripsExchange ans a b c) ∧
-    (W.IsComplex → OrderMatters ans a b c ∧ RoundTripsExchange ans a b c) ∧
-    (W.IsQuaternionic → OrderMatters ans a b c ∧ ¬ RoundTripsExchange ans a b c) ∧
-    (W.IsOctonionic ans → OrderMatters ans a b c ∧ ¬ RoundTripsExchange ans a b c)
+    (W.IsReal → ¬ OrderCanMatter ans a b c ∧ RoundTripsExchange ans a b c) ∧
+    (W.IsComplex → OrderCanMatter ans a b c ∧ RoundTripsExchange ans a b c) ∧
+    (W.IsQuaternionic → OrderCanMatter ans a b c ∧ ∀ x y z, Between ans a c x → Between ans a b y → Between ans a b z →
+      OrderMatters ans b x y z → ∃ r, Between ans a b r ∧ ¬ Exchange x (noes ans [y, z] b) (noes ans [y, r] b)) ∧
+    (W.IsOctonionic ans → OrderCanMatter ans a b c ∧ ∀ x y z, Between ans a c x → Between ans a b y → Between ans a b z →
+      OrderMatters ans b x y z → ∃ r, Between ans a b r ∧ ¬ Exchange x (noes ans [y, z] b) (noes ans [y, r] b))
 
 /-- **Two definitions of a Hilbert space over `ℍ` agree.**  In `IsQuaternionic` it is a real Hilbert space with
     a multiplication by quaternions from the right in which lengths multiply.  For a multiplication from the
@@ -288,6 +295,17 @@ def noise : Prop := ∀ (H₁ : Type u) [NormedAddCommGroup H₁] [InnerProductS
 def source_of_the_chain_law : Prop := ∀ (A : Type u) (W : World A), W.Settled → ∀ (here elsewhere : Set A)
   (closed : ∀ Q ∈ here, W.no Q ∈ here), (∀ Q ∈ here, ∀ R ∈ elsewhere, W.NoOrder Q R) →
     (∀ Q ∈ here, W.Trivial Q ∨ ∃ R ∈ elsewhere, W.Twin Q R) → (W.restrict here closed).ChainLaw
+
+/-- **From the source to a state.**  Such a system as a whole is in a mixture, and no question here asks for it.  But
+    let `c` be a possible answer here, and `W'` what follows it.  If each state `x` of `W'` has an answer here that is
+    certain in it alone and leaves the same state whatever came before it, then (1) holds in `W'`. -/
+def source_in_a_state : Prop := ∀ (A : Type u) (W : World A), W.Settled → ∀ (here elsewhere : Set A)
+  (closed : ∀ Q ∈ here, W.no Q ∈ here), (∀ Q ∈ here, ∀ R ∈ elsewhere, W.NoOrder Q R) →
+    (∀ Q ∈ here, W.Trivial Q ∨ ∃ R ∈ elsewhere, W.Twin Q R) →
+    let V := W.restrict here closed
+    ∀ (c : here) (W' : World here), 0 < V.P [c] → W'.no = V.no → (∀ w, V.P (c :: w) = V.P [c] * W'.P w) →
+      ∀ ans : W'.State → here, (∀ x y : W'.State, y.prob [ans x] = 1 ↔ y = x) →
+        (∀ x u w, V.P (u ++ ans x :: w) * V.P [ans x] = V.P (u ++ [ans x]) * V.P (ans x :: w)) → W'.Premise1 ans
 
 /-- **A maximally entangled pair** is an example for the source of the chain law: for some unit vector `e` of
     `ℂⁿ ⊗ ℂⁿ`, with all projections as answers, every question `M ⊗ 1` has a twin `1 ⊗ N`. -/

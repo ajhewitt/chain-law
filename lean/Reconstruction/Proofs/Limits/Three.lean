@@ -84,8 +84,14 @@ theorem third (i : Fin 3) : (World.own W).prob [ans (s i)] = 1 / 3 := by
     Real.sq_sqrt (by norm_num)]
   norm_num
 
-theorem two : World.OrderMatters ans (s 0) (s 1) (s 2) ∧ World.RoundTripsExchange ans (s 0) (s 1) (s 2) :=
-  r.two_all (excl (by decide)) (excl (by decide)) (excl (by decide))
+theorem exists_trip : ∃ q : Fin 3 → W.State, World.OneRoundTrip ans (s 0) (s 1) (q 0) (q 1) (q 2) := by
+  obtain ⟨x, y, z, -, h, -⟩ := r.two_at (excl (i := 0) (j := 1) (by decide)) (excl (i := 0) (j := 2) (by decide)) (excl (by decide))
+  exact ⟨![x, y, z], h⟩
+
+/-- the states `x`, `y` and `z` of Premise (2) -/
+def q (i : Fin 3) : W.State := Classical.choose exists_trip i
+
+theorem two : World.OneRoundTrip ans (s 0) (s 1) (q 0) (q 1) (q 2) := Classical.choose_spec exists_trip
 
 /-- the machine, and the start -/
 abbrev M : Machine (Proj ℂ V) W.State := W.machine
@@ -120,13 +126,15 @@ theorem ask_eq : (fit H).ask ((frame H).ask ans) = ans := by
   rw [(frame H).ask_states, states_eq H]
 
 /-- premise (2) of a world, said of its machine -/
-theorem order {a b c : W.State} (h : World.OrderMatters ans a b c) : OrderM ((frame H).Yes ans) ((frame H).Nay ans) a b c := by
-  refine (frame H).order_iff ans (((fit H).order_iff _ _ _ _).2 ?_)
-  rw [ask_eq H, states_eq H, states_eq H, states_eq H]; exact h
+theorem order {a b x y z : W.State} (h : World.TripMatters ans a b x y z) :
+    OrderM ((frame H).Yes ans) ((frame H).Nay ans) a b x y z := by
+  refine (frame H).order_iff ans (((fit H).order_iff _ _ _ _ _ _).2 ?_)
+  simp only [ask_eq H, states_eq H]; exact h
 
-theorem exchange {a b c : W.State} (h : World.RoundTripsExchange ans a b c) : ExchangeM ((frame H).Yes ans) ((frame H).Nay ans) a b c := by
-  refine (frame H).exchange_iff ans (((fit H).exchange_iff _ _ _ _).2 ?_)
-  rw [ask_eq H, states_eq H, states_eq H, states_eq H]; exact h
+theorem exchange {a b x y z : W.State} (h : World.TripExchanges ans a b x y z) :
+    ExchangeM ((frame H).Yes ans) ((frame H).Nay ans) a b x y z := by
+  refine (frame H).exchange_iff ans (((fit H).exchange_iff _ _ _ _ _ _).2 ?_)
+  simp only [ask_eq H, states_eq H]; exact h
 
 theorem run_self {x y : W.State} (h : 0 < x.prob [ans y]) : W.machine.next x (ans y) = some y := by
   rw [next_pos h]

@@ -21,7 +21,7 @@ Each is the ranking by the Born probabilities of all projections of a complex sp
 | `asks` | the answer that asks for the state at the start is taken away |
 | `chain` | there is a question that is always answered yes and after which all starts anew |
 | `orderMatters` | real instead of complex numbers |
-| `roundTripsExchange` | quaternions instead of complex numbers |
+| `exchanges` | quaternions instead of complex numbers |
 
 This file holds the statement: `Reconstruction/Proofs.lean` has the proof.
 -/
@@ -34,10 +34,10 @@ open ChainLaw ChainLaw.Plausibility
 
 /-- The ten clauses of `Reconstruction/Premises.lean` -/
 inductive Clause
-  | total | transitive | start | again | reverse | addsUp | asks | chain | orderMatters | roundTripsExchange
+  | total | transitive | start | again | reverse | addsUp | asks | chain | orderMatters | exchanges
 
-/-- The clause, said of a ranking `R`, of the answers `ans` that ask for its states, and of three states -/
-def Clause.Holds {A : Type*} (R : Plausibility A) (ans : R.State → A) (a b c : R.State) : Clause → Prop
+/-- The clause, said of a ranking `R`, of the answers `ans` that ask for its states, and of the states in Premise (2) -/
+def Clause.Holds {A : Type*} (R : Plausibility A) (ans : R.State → A) (a b x y z : R.State) : Clause → Prop
   | .total => R.Total
   | .transitive => R.Transitive
   | .start => R.Start
@@ -46,18 +46,19 @@ def Clause.Holds {A : Type*} (R : Plausibility A) (ans : R.State → A) (a b c :
   | .addsUp => R.AddsUp
   | .asks => Asks ans
   | .chain => Chain ans
-  | .orderMatters => OrderMatters ans a b c
-  | .roundTripsExchange => RoundTripsExchange ans a b c
+  | .orderMatters => OrderMatters ans a b x y z
+  | .exchanges => Exchanges ans a b x y z
 
 /-- the premises are that all ten clauses hold -/
-theorem all_iff {A : Type*} (R : Plausibility A) : (∃ (ans : R.State → A) (a b c : R.State), ∀ k : Clause, k.Holds R ans a b c) ↔
+theorem all_iff {A : Type*} (R : Plausibility A) :
+    (∃ (ans : R.State → A) (a b x y z : R.State), ∀ k : Clause, k.Holds R ans a b x y z) ↔
     R.Ranks ∧ R.AddsUp ∧ ∃ ans, R.Premise1 ans ∧ R.Premise2 ans := by
   constructor
-  · rintro ⟨ans, a, b, c, h⟩
-    exact ⟨⟨h .total, h .transitive, h .start, h .again, h .reverse⟩, h .addsUp, ans, ⟨h .asks, h .chain⟩, a, b, c, h .orderMatters,
-      h .roundTripsExchange⟩
-  · rintro ⟨K, ad, ans, H1, a, b, c, h1, h2⟩
-    refine ⟨ans, a, b, c, fun k => ?_⟩
+  · rintro ⟨ans, a, b, x, y, z, h⟩
+    exact ⟨⟨h .total, h .transitive, h .start, h .again, h .reverse⟩, h .addsUp, ans, ⟨h .asks, h .chain⟩, a, b, x, y, z,
+      h .orderMatters, h .exchanges⟩
+  · rintro ⟨K, ad, ans, H1, a, b, x, y, z, h1, h2⟩
+    refine ⟨ans, a, b, x, y, z, fun k => ?_⟩
     cases k with
     | total => exact K.total
     | transitive => exact K.transitive
@@ -68,12 +69,12 @@ theorem all_iff {A : Type*} (R : Plausibility A) : (∃ (ans : R.State → A) (a
     | asks => exact H1.certain
     | chain => exact H1.chain
     | orderMatters => exact h1
-    | roundTripsExchange => exact h2
+    | exchanges => exact h2
 
 /-- **No clause can be left out.** -/
 def minimal : Prop := ∀ k : Clause, ∃ (A : Type) (R : Plausibility A),
-  (∃ (ans : R.State → A) (a b c : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-    ∀ j : Clause, j ≠ k → j.Holds R ans a b c) ∧
-  ¬ ∃ (ans : R.State → A) (a b c : R.State), ∀ j : Clause, j.Holds R ans a b c
+  (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
+    ∀ j : Clause, j ≠ k → j.Holds R ans a b x y z) ∧
+  ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z
 
 end Reconstruction

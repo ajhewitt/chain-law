@@ -168,15 +168,13 @@ theorem amp {a b y z : W.State} (hab : ⟪R.vec a, R.vec b⟫_𝕜 = 0) {l : �
   simp only [inner_sub_right, inner_smul_right, R.vec_self, hab]
   ring
 
-/-- Any two round trips can be exchanged, for real as for complex scalars, because their amplitudes
-    are numbers that commute. -/
-theorem exchange {a b c : W.State} (hab : ⟪R.vec a, R.vec b⟫_𝕜 = 0)
-    (hac : ⟪R.vec a, R.vec c⟫_𝕜 = 0) (hbc : ⟪R.vec b, R.vec c⟫_𝕜 = 0) :
-    RoundTripsExchange R.ans a b c := by
+/-- Two sequences that multiply `a` by numbers and leave `c` alone can be exchanged in a state between the two, for real as for
+    complex scalars, because numbers commute. -/
+theorem exchange_of {a c x : W.State} (hac : ⟪R.vec a, R.vec c⟫_𝕜 = 0) (hx : Between R.ans a c x) {L₁ L₂ : List A} {l m : 𝕜}
+    (la : apply Qh L₁ (R.vec a) = l • R.vec a) (lc : apply Qh L₁ (R.vec c) = R.vec c)
+    (ma : apply Qh L₂ (R.vec a) = m • R.vec a) (mc : apply Qh L₂ (R.vec c) = R.vec c)
+    (h : l * m ≠ 0 ∨ ⟪R.vec c, R.vec x⟫_𝕜 ≠ 0) : Exchange x L₁ L₂ := by
   have hca : ⟪R.vec c, R.vec a⟫_𝕜 = 0 := by rw [← inner_conj_symm, hac, map_zero]
-  intro L₁ L₂ h1 h2 x hx
-  obtain ⟨l, l0, la, lc⟩ := R.amplitude hab hac hbc h1
-  obtain ⟨m, m0, ma, mc⟩ := R.amplitude hab hac hbc h2
   have ex := R.in_plane ((R.between_iff hac).1 hx)
   have e1 : apply Qh (L₁ ++ L₂) (R.vec x) = apply Qh (L₂ ++ L₁) (R.vec x) := by
     rw [ex, apply_append, apply_append]
@@ -195,11 +193,31 @@ theorem exchange {a b c : W.State} (hab : ⟪R.vec a, R.vec b⟫_𝕜 = 0)
     have h4 := congrArg (fun v => ⟪R.vec c, v⟫_𝕜) h0
     simp only [inner_add_right, inner_smul_right, R.vec_self, hac, hca, inner_zero_right, mul_one,
       mul_zero, add_zero, zero_add] at h3 h4
-    have h5 : ⟪R.vec a, R.vec x⟫_𝕜 = 0 := (mul_eq_zero.1 h3).resolve_left (mul_ne_zero l0 m0)
-    apply R.vec_ne x
-    rw [ex, h4, h5]; simp
+    rcases h with h | h
+    · have h5 : ⟪R.vec a, R.vec x⟫_𝕜 = 0 := (mul_eq_zero.1 h3).resolve_left h
+      apply R.vec_ne x
+      rw [ex, h4, h5]; simp
+    · exact h h4
   obtain ⟨s, hs⟩ := R.leads_of n
   exact ⟨s, hs, R.leads_same e1 hs⟩
+
+/-- Any two round trips can be exchanged in every state between `a` and `c`. -/
+theorem exchange {a b c : W.State} (hab : ⟪R.vec a, R.vec b⟫_𝕜 = 0)
+    (hac : ⟪R.vec a, R.vec c⟫_𝕜 = 0) (hbc : ⟪R.vec b, R.vec c⟫_𝕜 = 0) :
+    RoundTripsExchange R.ans a b c := by
+  intro L₁ L₂ h1 h2 x hx
+  obtain ⟨l, l0, la, lc⟩ := R.amplitude hab hac hbc h1
+  obtain ⟨m, m0, ma, mc⟩ := R.amplitude hab hac hbc h2
+  exact R.exchange_of hac hx la lc ma mc (Or.inl (mul_ne_zero l0 m0))
+
+/-- In a state that does not exclude `c` the noes need not be possible in `a`. -/
+theorem exchange_in {a b c x : W.State} (hab : ⟪R.vec a, R.vec b⟫_𝕜 = 0)
+    (hac : ⟪R.vec a, R.vec c⟫_𝕜 = 0) (hbc : ⟪R.vec b, R.vec c⟫_𝕜 = 0) {ys zs : List W.State}
+    (hy : ∀ y ∈ ys, Between R.ans a b y) (hz : ∀ z ∈ zs, Between R.ans a b z) (hx : Between R.ans a c x)
+    (xc : ⟪R.vec c, R.vec x⟫_𝕜 ≠ 0) : Exchange x (noes R.ans ys b) (noes R.ans zs b) := by
+  obtain ⟨l, la, lc⟩ := R.amplitude' hab hac hbc ys hy
+  obtain ⟨m, ma, mc⟩ := R.amplitude' hab hac hbc zs hz
+  exact R.exchange_of hac hx la lc ma mc (Or.inr xc)
 
 /-- In three dimensions some three states exclude one another. -/
 theorem three (hr : 3 ≤ Module.rank 𝕜 H) : ∃ a b c : W.State,

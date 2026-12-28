@@ -10,8 +10,8 @@ There are no probabilities, no states and no space to begin with.
 * **It is a ranking**, `Ranks`: `Total`, `Transitive`, `Start`, `Again` and `Reverse`.
 * **An advantage adds up**, `AddsUp`.
 * **Premise (1)**, `Premise1`: what a state settles makes no difference to it.  It has two parts, `Asks` and `Chain`.
-* **Premise (2)**, `Premise2`: the order of two noes in a round trip can matter, that of two round trips cannot.  It has two
-  parts, `OrderMatters` and `RoundTripsExchange`.
+* **Premise (2)**, `Premise2`: the order of two noes in some round trip matters, the order of this round trip and any other does not.
+  It has two parts, `OrderMatters` and `Exchanges`.
 
 These are ten clauses, and none of them can be left out: `Reconstruction/Limits.lean` has a ranking for each in which all the others
 hold and that one does not.
@@ -123,21 +123,19 @@ def noes (ys : List R.State) (b : R.State) : List A := ys.map (fun y => R.no (an
 def Excursion (a b : R.State) (L : List A) : Prop :=
   ∃ ys : List R.State, (∀ y ∈ ys, Between ans a b y) ∧ L = noes ans ys b ∧ a.Possible L
 
-/-- The order of two noes can matter: some excursions `y' z' b'` and `z' y' b'` lead a state between `a` and `c` to different
-    states. -/
-def OrderMatters (a b c : R.State) : Prop :=
-  ∃ y z : R.State, Between ans a b y ∧ Between ans a b z ∧
-    Excursion ans a b (noes ans [y, z] b) ∧ Excursion ans a b (noes ans [z, y] b) ∧
-    ∃ x s t : R.State, Between ans a c x ∧ Leads x (noes ans [y, z] b) s ∧ Leads x (noes ans [z, y] b) t ∧ s ≠ t
+/-- The order of two noes matters: `y' z' b'` and `z' y' b'` are round trips, and they lead `x` to two different states. -/
+def OrderMatters (a b x y z : R.State) : Prop :=
+  Between ans a b y ∧ Between ans a b z ∧ Excursion ans a b (noes ans [y, z] b) ∧ Excursion ans a b (noes ans [z, y] b) ∧
+    ∃ s t : R.State, Leads x (noes ans [y, z] b) s ∧ Leads x (noes ans [z, y] b) t ∧ s ≠ t
 
-/-- Any two excursions can be exchanged: `L₁ L₂` and `L₂ L₁` lead every state between `a` and `c` to the same state. -/
-def RoundTripsExchange (a b c : R.State) : Prop :=
-  ∀ L₁ L₂, Excursion ans a b L₁ → Excursion ans a b L₂ →
-    ∀ x, Between ans a c x → ∃ s, Leads x (L₁ ++ L₂) s ∧ Leads x (L₂ ++ L₁) s
+/-- The round trip `y' z' b'` can be exchanged with every other one: whatever the round trip `L` is, `y' z' b' L` and `L y' z' b'` lead
+    `x` to the same state. -/
+def Exchanges (a b x y z : R.State) : Prop :=
+  ∀ L, Excursion ans a b L → ∃ s : R.State, Leads x (noes ans [y, z] b ++ L) s ∧ Leads x (L ++ noes ans [y, z] b) s
 
-/-- **Premise (2): the order of two noes in a round trip can matter, that of two round trips cannot**, for some states `a`, `b`
-    and `c`. -/
-def Premise2 : Prop := ∃ a b c : R.State, OrderMatters ans a b c ∧ RoundTripsExchange ans a b c
+/-- **Premise (2): the order of two noes in some round trip matters, the order of this round trip and any other does not**, for some
+    states `a`, `b`, `x`, `y` and `z`. -/
+def Premise2 : Prop := ∃ a b x y z : R.State, OrderMatters ans a b x y z ∧ Exchanges ans a b x y z
 
 end Plausibility
 

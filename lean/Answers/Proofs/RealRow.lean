@@ -2,9 +2,10 @@ import Answers.Proofs.Choice
 import Answers.Proofs.ImaginaryUnit
 import Answers.Proofs.Pairs
 import Answers.Proofs.Projections
+import Answers.Words.Cases
 
 /-!
-# `OrderMatters` is needed: the real worlds
+# The former half of (2) is needed: the real worlds
 
 `Answers.needed_order`, and the case of `ℝ` in `Answers.what_order_tells`: in a real Hilbert space the order of
 two noes never matters.  So the world of all projections of a real space of three dimensions has (1), has three
@@ -29,7 +30,7 @@ include R
     exchanged. -/
 theorem real_row {a b c : W.State} (ab : Excludes R.ans a b) (ac : Excludes R.ans a c)
     (bc : Excludes R.ans b c) :
-    ¬ OrderMatters R.ans a b c ∧ RoundTripsExchange R.ans a b c := by
+    ¬ OrderCanMatter R.ans a b c ∧ RoundTripsExchange R.ans a b c := by
   have hab : ⟪R.vec a, R.vec b⟫_ℝ = 0 := by
     rw [← inner_conj_symm, (R.excludes a b).1 ab, map_zero]
   have hac : ⟪R.vec a, R.vec c⟫_ℝ = 0 := by
@@ -37,7 +38,7 @@ theorem real_row {a b c : W.State} (ab : Excludes R.ans a b) (ac : Excludes R.an
   have hbc : ⟪R.vec b, R.vec c⟫_ℝ = 0 := by
     rw [← inner_conj_symm, (R.excludes b c).1 bc, map_zero]
   refine ⟨?_, R.exchange hab hac hbc⟩
-  rintro ⟨y, z, hy, hz, -, -, x, s, t, hx, hs, ht, hne⟩
+  rintro ⟨x, y, z, hx, hy, hz, s, t, hs, ht, hne⟩
   apply hne
   have mem : ∀ {y z : W.State}, Between R.ans a b y → Between R.ans a b z →
       ∀ s ∈ [y, z], Between R.ans a b s := by
@@ -59,12 +60,19 @@ theorem real_row {a b c : W.State} (ab : Excludes R.ans a b) (ac : Excludes R.an
 /-- No real representation has (2), whatever answers are taken for the states. -/
 theorem real_not_two {ans : W.State → A} (H1 : W.Premise1 ans) : ¬ W.Premise2 ans := by
   intro h
-  obtain ⟨a, b, c, ab, ac, bc, m, -⟩ := Premise2.choice H1 R.one h
-  exact (R.real_row ab ac bc).1 m
+  obtain ⟨a, b, c, x, y, z, ⟨ab, ac, bc⟩, hx, hy, hz, m, -⟩ := Premise2.choice H1 R.one h
+  exact (R.real_row ab ac bc).1 ⟨x, y, z, hx, hy, hz, m⟩
+
+/-- A real world with three states that exclude one another is not complex. -/
+theorem real_not_complex (h : W.ThreeStates R.ans) : ¬ W.IsComplex := by
+  rintro ⟨_, _, _, _, _, _, R', -⟩
+  obtain ⟨a, b, c, ab, ac, bc⟩ := h
+  have ex := fun {x y : W.State} => (excludes_choice (x := x) (y := y) R.one R'.one).1
+  exact (R.real_row ab ac bc).1 (can_choice R'.one R.one (R'.two_all (ex ab) (ex ac) (ex bc)).1)
 
 end World.Rep
 
-/-- **(1) without `OrderMatters`**: the world of all projections of a real space of dimension
+/-- **(1) without the former half of (2)**: the world of all projections of a real space of dimension
     at least three has (1) and three states that exclude one another, but not (2), whatever answers
     are taken for the states. -/
 theorem real_world {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -80,7 +88,7 @@ variable {A : Type*} {W : World A} {ans : W.State → A}
 
 /-- (2) needs three states that exclude one another. -/
 theorem Premise2.three (h : W.Premise2 ans) : W.ThreeStates ans := by
-  obtain ⟨a, b, c, h1, h2, h3, -⟩ := h; exact ⟨a, b, c, h1, h2, h3⟩
+  obtain ⟨a, b, c, -, -, -, h, -⟩ := h; exact ⟨a, b, c, h⟩
 
 end World
 

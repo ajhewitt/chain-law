@@ -10,7 +10,8 @@ numbers and lists from Mathlib, and it holds definitions only.
 * **The setting**, `World`: answers, each with its no, and a probability for every finite sequence of answers.  A
   question gets one of its two answers, and put again at once it gets the same answer.
 * **Premise (1)**, `Premise1`: what a state settles makes no difference to it.
-* **Premise (2)**, `Premise2`: the order of two noes in a round trip can matter, that of two round trips cannot.
+* **Premise (2)**, `Premise2`: the order of two noes in some round trip matters, the order of this round trip and
+  any other does not.
 
 There is no space here, no vector, no complex number, and no rule for the probabilities.  What comes out is in
 `Answers/Results.lean`.
@@ -80,30 +81,23 @@ def Between (a b y : W.State) : Prop :=
 def noes (ys : List W.State) (b : W.State) : List A :=
   ys.map (fun y => W.no (ans y)) ++ [W.no (ans b)]
 
-/-- An excursion, or round trip: noes to states between `a` and `b`, and at the end the no to
-    `b`, that are possible in `a`. -/
-def Excursion (a b : W.State) (L : List A) : Prop :=
-  ∃ ys : List W.State, (∀ y ∈ ys, Between ans a b y) ∧ L = noes ans ys b ∧ 0 < a.prob L
+/-- The order of two noes matters: `y' z' b'` and `z' y' b'` lead `x` to two different states. -/
+def OrderMatters (b x y z : W.State) : Prop :=
+  ∃ s t : W.State, Leads x (noes ans [y, z] b) s ∧ Leads x (noes ans [z, y] b) t ∧ s ≠ t
 
-/-- The order of two noes can matter: some excursions `y' z' b'` and `z' y' b'` lead a state between
-    `a` and `c` to different states. -/
-def OrderMatters (a b c : W.State) : Prop :=
-  ∃ y z : W.State, Between ans a b y ∧ Between ans a b z ∧
-    Excursion ans a b (noes ans [y, z] b) ∧ Excursion ans a b (noes ans [z, y] b) ∧
-    ∃ x s t : W.State, Between ans a c x ∧
-      Leads x (noes ans [y, z] b) s ∧ Leads x (noes ans [z, y] b) t ∧ s ≠ t
+omit ans in
+/-- The sequences `K` and `L` can be exchanged in `x`: `K L` and `L K` lead it to the same state. -/
+def Exchange (x : W.State) (K L : List A) : Prop :=
+  ∃ s : W.State, Leads x (K ++ L) s ∧ Leads x (L ++ K) s
 
-/-- Any two round trips can be exchanged: `L₁ L₂` and `L₂ L₁` lead every state between `a` and `c`
-    to the same state. -/
-def RoundTripsExchange (a b c : W.State) : Prop :=
-  ∀ L₁ L₂, Excursion ans a b L₁ → Excursion ans a b L₂ →
-    ∀ x, Between ans a c x → ∃ s, Leads x (L₁ ++ L₂) s ∧ Leads x (L₂ ++ L₁) s
-
-/-- **Premise (2): the order of two noes in a round trip can matter, that of two round trips
-    cannot**, for some states `a`, `b`, `c` that exclude one another. -/
+/-- **Premise (2): the order of two noes in some round trip matters, the order of this round trip and any other
+    does not.**  There are states `a`, `b`, `c` that exclude one another, `y` and `z` between `a` and `b`, and `x`
+    between `a` and `c`.  The order of `y'` and `z'` before `b'` matters in `x`.  But for every `r` between `a` and
+    `b` the round trips `y' z' b'` and `y' r' b'` can be exchanged in `x`. -/
 def Premise2 : Prop :=
-  ∃ a b c : W.State, Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-    OrderMatters ans a b c ∧ RoundTripsExchange ans a b c
+  ∃ a b c x y z : W.State, (Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c) ∧
+    Between ans a c x ∧ Between ans a b y ∧ Between ans a b z ∧ OrderMatters ans b x y z ∧
+      ∀ r, Between ans a b r → Exchange x (noes ans [y, z] b) (noes ans [y, r] b)
 
 end World
 

@@ -250,63 +250,58 @@ theorem const (x : R.State) : ∃ s : (power R).State, ∀ᶠ n in U, rep s n = 
   obtain ⟨s, hs⟩ := exists_state K H two fun _ => x
   exact ⟨s, (eq_iff H (rep_rel s) hs).1 rfl⟩
 
-variable {a b c : R.State} {a' b' c' : (power R).State} (ha : ∀ᶠ n in U, rep a' n = a) (hb : ∀ᶠ n in U, rep b' n = b)
-  (hc : ∀ᶠ n in U, rep c' n = c)
+variable {a b x y z : R.State} {a' b' x' y' z' : (power R).State} (ha : ∀ᶠ n in U, rep a' n = a) (hb : ∀ᶠ n in U, rep b' n = b)
+  (hx : ∀ᶠ n in U, rep x' n = x) (hy : ∀ᶠ n in U, rep y' n = y) (hz : ∀ᶠ n in U, rep z' n = z)
 
 omit two in
 include ha hb in
 theorem excludesP (h : Excludes ans a b) : Excludes (ansP ans) a' b' :=
   (excludes_iff K H _ _).2 (by filter_upwards [ha, hb] with n h1 h2; rw [h1, h2]; exact h)
 
-include ha hb hc in
-theorem orderP (h : OrderMatters ans a b c) : OrderMatters (ansP ans) a' b' c' := by
-  obtain ⟨y, z, hy, hz, E1, E2, x, s, t, hx, l1, l2, ne⟩ := h
-  obtain ⟨y', ey⟩ := const K H two y
-  obtain ⟨z', ez⟩ := const K H two z
-  obtain ⟨x', ex⟩ := const K H two x
+include ha hb hx hy hz in
+theorem orderP (h : OrderMatters ans a b x y z) : OrderMatters (ansP ans) a' b' x' y' z' := by
+  obtain ⟨by_, bz, E1, E2, s, t, l1, l2, ne⟩ := h
   obtain ⟨s', es⟩ := const K H two s
   obtain ⟨t', et⟩ := const K H two t
   have by' : Between (ansP ans) a' b' y' := (between_iff K H two _ _ _).2 (by
-    filter_upwards [ha, hb, ey] with n h1 h2 h3; rw [h1, h2, h3]; exact hy)
+    filter_upwards [ha, hb, hy] with n h1 h2 h3; rw [h1, h2, h3]; exact by_)
   have bz' : Between (ansP ans) a' b' z' := (between_iff K H two _ _ _).2 (by
-    filter_upwards [ha, hb, ez] with n h1 h2 h3; rw [h1, h2, h3]; exact hz)
-  refine ⟨y', z', by', bz', ⟨[y', z'], by simp [by', bz'], rfl, ?_⟩, ⟨[z', y'], by simp [by', bz'], rfl, ?_⟩, x', s', t', ?_, ?_, ?_, ?_⟩
+    filter_upwards [ha, hb, hz] with n h1 h2 h3; rw [h1, h2, h3]; exact bz)
+  refine ⟨by', bz', ⟨[y', z'], by simp [by', bz'], rfl, ?_⟩, ⟨[z', y'], by simp [by', bz'], rfl, ?_⟩, s', t', ?_, ?_, ?_⟩
   · obtain ⟨-, -, -, p⟩ := E1
     refine (possible_iff K H (rep_rel a') _).2 ?_
-    filter_upwards [ha, hb, ey, ez] with n h1 h2 h3 h4
+    filter_upwards [ha, hb, hy, hz] with n h1 h2 h3 h4
     rw [noes_at, List.map_cons, List.map_cons, List.map_nil, h1, h2, h3, h4]; exact p
   · obtain ⟨-, -, -, p⟩ := E2
     refine (possible_iff K H (rep_rel a') _).2 ?_
-    filter_upwards [ha, hb, ey, ez] with n h1 h2 h3 h4
+    filter_upwards [ha, hb, hy, hz] with n h1 h2 h3 h4
     rw [noes_at, List.map_cons, List.map_cons, List.map_nil, h1, h2, h3, h4]; exact p
-  · exact (between_iff K H two _ _ _).2 (by filter_upwards [ha, hc, ex] with n h1 h2 h3; rw [h1, h2, h3]; exact hx)
   · refine (leads_iff K H two (rep_rel x') (rep_rel s') _).2 ?_
-    filter_upwards [ex, hb, ey, ez, es] with n h1 h2 h3 h4 h5
+    filter_upwards [hx, hb, hy, hz, es] with n h1 h2 h3 h4 h5
     rw [noes_at, List.map_cons, List.map_cons, List.map_nil, h1, h2, h3, h4, h5]; exact l1
   · refine (leads_iff K H two (rep_rel x') (rep_rel t') _).2 ?_
-    filter_upwards [ex, hb, ey, ez, et] with n h1 h2 h3 h4 h5
+    filter_upwards [hx, hb, hy, hz, et] with n h1 h2 h3 h4 h5
     rw [noes_at, List.map_cons, List.map_cons, List.map_nil, h1, h2, h3, h4, h5]; exact l2
   · intro e
     have := (eq_iff H (rep_rel s') (rep_rel t')).1 e
     obtain ⟨n, h1, h2, h3⟩ := (this.and (es.and et)).exists
     exact ne (by rw [← h2, h1, h3])
 
-include ha hb hc in
-theorem exchangeP (h : RoundTripsExchange ans a b c) : RoundTripsExchange (ansP ans) a' b' c' := by
+include ha hb hx hy hz in
+theorem exchangeP (h : Exchanges ans a b x y z) : Exchanges (ansP ans) a' b' x' y' z' := by
   classical
-  rintro L₁ L₂ ⟨ys, h1, rfl, p1⟩ ⟨zs, k1, rfl, p2⟩ x hx
-  have E1 := excursion_iff K H two a' b' ys ⟨ys, h1, rfl, p1⟩
+  rintro L ⟨zs, k1, rfl, p2⟩
   have E2 := excursion_iff K H two a' b' zs ⟨zs, k1, rfl, p2⟩
-  have X := (between_iff K H two _ _ _).1 hx
-  have : ∀ᶠ n in U, ∃ s, Leads (rep x n) (at' (noes (ansP ans) ys b') n ++ at' (noes (ansP ans) zs b') n) s ∧
-      Leads (rep x n) (at' (noes (ansP ans) zs b') n ++ at' (noes (ansP ans) ys b') n) s := by
-    filter_upwards [E1, E2, X, ha, hb, hc] with n E1 E2 X e1 e2 e3
-    rw [e1, e2] at E1 E2; rw [e1, e3] at X
-    exact h _ _ E1 E2 _ X
-  let s : ℕ → R.State := fun n => if q : ∃ s, Leads (rep x n) (at' (noes (ansP ans) ys b') n ++ at' (noes (ansP ans) zs b') n) s ∧
-      Leads (rep x n) (at' (noes (ansP ans) zs b') n ++ at' (noes (ansP ans) ys b') n) s then q.choose else rep x n
+  have : ∀ᶠ n in U, ∃ s, Leads (rep x' n) (at' (noes (ansP ans) [y', z'] b') n ++ at' (noes (ansP ans) zs b') n) s ∧
+      Leads (rep x' n) (at' (noes (ansP ans) zs b') n ++ at' (noes (ansP ans) [y', z'] b') n) s := by
+    filter_upwards [E2, ha, hb, hx, hy, hz] with n E2 e1 e2 e3 e4 e5
+    rw [e1, e2] at E2
+    rw [noes_at [y', z'], List.map_cons, List.map_cons, List.map_nil, e2, e3, e4, e5]
+    exact h _ E2
+  let s : ℕ → R.State := fun n => if q : ∃ s, Leads (rep x' n) (at' (noes (ansP ans) [y', z'] b') n ++ at' (noes (ansP ans) zs b') n) s ∧
+      Leads (rep x' n) (at' (noes (ansP ans) zs b') n ++ at' (noes (ansP ans) [y', z'] b') n) s then q.choose else rep x' n
   obtain ⟨s', hs'⟩ := exists_state K H two s
-  refine ⟨s', (leads_iff K H two (rep_rel x) hs' _).2 ?_, (leads_iff K H two (rep_rel x) hs' _).2 ?_⟩
+  refine ⟨s', (leads_iff K H two (rep_rel x') hs' _).2 ?_, (leads_iff K H two (rep_rel x') hs' _).2 ?_⟩
   · filter_upwards [this] with n q
     rw [at_append]
     show Leads _ _ (dite _ _ _)
