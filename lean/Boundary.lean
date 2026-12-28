@@ -7,8 +7,8 @@ One theorem.
 
 * **What goes in** is in `Reconstruction/Premises.lean`: questions are put one after the other, and of two sequences of answers one is
   the more plausible.  Ten clauses say how.  No number is given to anything.
-* **What comes out** is in `Reconstruction/Results.lean`: a complex Hilbert space of dimension at least three, the only one, with its
-  rays as the states, the rule of Born and the rule of Lüders.  What comes out also gives back what went in.
+* **What comes out** is in `Reconstruction/Results.lean`: a complex Hilbert space of dimension at least three, the only one, with the
+  states as rays in it, the rule of Born and the rule of Lüders.  What comes out also gives back what went in.
 * **Nothing of what goes in can be left out**: `Reconstruction/Limits.lean`.
 
 When this file is built, Lean prints the axioms on which the whole rests.

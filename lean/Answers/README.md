@@ -82,7 +82,7 @@ That is all. [`Premises.lean`](Premises.lean) imports the real numbers and lists
 
 ## Results
 
-**The two premises hold if and only if the answers are projections of a complex Hilbert space of dimension at least three, with the probabilities of the Born rule.**
+**The two premises hold if and only if the answers are projections of a complex Hilbert space of dimension at least three, among them the projection on every state, the states are dense among the rays, and the probabilities are those of the Born rule.**
 
 ```lean
 def hilbert_space : Prop := ∀ (A : Type u) (W : World A), (∃ ans, W.Premise1 ans ∧ W.Premise2 ans) ↔
