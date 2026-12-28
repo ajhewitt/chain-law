@@ -2,7 +2,7 @@
 
 *How much of quantum theory follows from one small [rule of probability](https://en.wikipedia.org/wiki/Chain_rule_%28probability%29)?*
 
-This page is for readers who have met quantum mechanics in a course and have wondered where its rules come from. It explains the idea behind [six papers](#six-papers). You do not need the papers to follow it.
+This page is for readers who have met quantum mechanics in a course and have wondered where its rules come from. It explains the idea behind [six papers](#six-papers) and [the result](#what-it-takes-in-the-end) to which they lead. You do not need the papers to follow it.
 
 ## What question does a polarizer ask of a photon?
 
@@ -63,9 +63,9 @@ Many have looked for a better beginning. Each school has to put something in, an
 
 ## Six papers
 
-Paper 0 asks where the chain law comes from. Papers 1 to 5 begin with it. Each of them takes away something that is usually given, and asks what the chain law leaves. “Dimension” counts exclusive answers: a qubit has two.
+Paper 0 asks where the chain law comes from. Papers 1 to 5 begin with it. Each of them takes away something that is usually given, and asks what the chain law leaves. At the end stands the **result**, [a theorem from which nothing more can be taken away](#what-it-takes-in-the-end). “Dimension” counts exclusive answers: a qubit has two.
 
-<p align="center"><img src="pictures/papers.svg" width="560" alt="The six papers as a diagram. Paper 0 stands at the left and gives the chain law to Papers 1 and 2. Paper 2 needs theorems of Paper 1, Paper 3 needs one of Paper 2, and Paper 0 needs one of Paper 5. Ideas go on with new proofs from 1 to 0, 3 and 4, from 2 to 5, from 3 to 4 and 5, and from 4 to 5."></p>
+<p align="center"><img src="pictures/papers.svg" width="640" alt="The six papers and their result as a diagram. Paper 0 stands at the left and gives the chain law to Papers 1 and 2. Paper 2 needs theorems of Paper 1, Paper 3 needs one of Paper 2, and Paper 0 needs one of Paper 5. Ideas go on with new proofs from 1 to 0, 3 and 4, from 2 to 5, from 3 to 4 and 5, and from 4 to 5. The result stands at the right and needs theorems of Papers 3, 4 and 5."></p>
 
 **0. Without the chain law.** Here states can be mixed, and every pure state has a filter, as every polarization has a polarizer. Suppose that *x* passes the filter for *y* with the same probability as *y* the filter for *x*, whatever the two pure states are. Then what a filter leaves of a pure state is always pure, and the chain law follows. What remains are the states of quantum theory and of its few relatives. The converse holds, too, from three exclusive states on: the chain law makes the two probabilities the same. The proof takes this step from Paper 5.<br>
 *Filters leave pure states pure*: [PDF](https://github.com/ajhewitt/chain-law-pure/blob/main/chain_law_pure_states.pdf), [repository](https://github.com/ajhewitt/chain-law-pure), DOI to come
@@ -87,14 +87,18 @@ Paper 0 asks where the chain law comes from. Papers 1 to 5 begin with it. Each o
 
 ## What it takes in the end
 
-Paper 5 makes two assumptions.
+Each paper takes something away. How far can this go? In the end there are only questions, their answers, and a ranking: of two sequences of answers, which is the more plausible? No probability is given, no state and no space. Three plain conditions go with the ranking. A question put again at once gets the same answer. The more plausible a yes, the less plausible its no. And an advantage, repeated often enough, makes up for any loss. Then there are two assumptions.
 
 1. **What a state settles makes no difference to it.** This is the chain law, together with the assumption that every state can be asked for by a question of its own.
 2. **The order of two questions in a round trip can matter. The order of two round trips cannot.**
 
+> **The result.** Every such ranking comes from quantum theory. Out come a complex Hilbert space of three or more dimensions, its states and its questions, the change that an answer makes, and the Born rule. Nothing else fits, and nothing more can be taken away: without any one of the conditions something else is possible as well.
+
+So four of the six sentences of [the textbook](#what-the-textbook-takes-for-granted) are results, and not even a probability has to be given for them. The converse holds, too: on every such space the Born rule gives a ranking of this kind. A computer has checked every step of the proof. The folder [`lean`](lean/README.md) has the exact words, and for each condition an example that has all the others.
+
 What is a round trip? Send vertically polarized light into the two arms of an interferometer. In one arm, let it pass a polarizer for diagonal light, then one for circular light, and then one for vertical light. It has made a round trip: its polarization is what it was. But it is weaker, and its phase against the other arm has shifted by 45 degrees. Exchange the diagonal and the circular polarizer, and the phase shifts by 45 degrees the other way. So the order of two questions in a round trip matters. Two whole round trips can be exchanged, since each of them only changes the strength and the phase. A [worked example](examples/round-trip.md) has the numbers.
 
-The two assumptions hold if and only if the answers follow quantum theory on a complex Hilbert space of three or more dimensions. The folder [`lean`](lean/README.md#answers) states the two as premises and this as their result, in formal terms, with a proof that a computer has checked. The proof also says what the space is made of:
+Paper 5 makes the same two assumptions about probabilities, and its proof says what the space is made of:
 
 - **Its vectors are changes.** Each records what it changes to put a question.
 - **The imaginary unit is a difference in order.** Up to a factor, it is the difference between the two orders of two questions in a round trip.
@@ -106,6 +110,7 @@ The two assumptions hold if and only if the answers follow quantum theory on a c
 - **Why this answer?** Why a question gets the answer that it gets remains as open as before. Paper 5 only notes a price: whatever tells you the answer to an open question beforehand costs something that was certain.
 - **Ideal questions.** That every state has a question of its own is an idealization.
 - **Order.** The chain law can be traced to something simpler: for states that can be mixed in Paper 0, and for one half of a maximally entangled pair in Paper 5. For the rule about round trips no such source is known.
+- **Weaker conditions.** None of the conditions for the result can be left out. Whether one of them could be weakened is not known.
 - **No new predictions.** The papers ask where the rules come from. They do not change them.
 
 ## Reading on
@@ -115,11 +120,11 @@ The two assumptions hold if and only if the answers follow quantum theory on a c
 - *You like geometry:* begin with Paper 2, then read Papers 1 and 3.
 - *You think of states as the points of a convex set:* begin with Paper 0.
 - *You come from QBism:* read [what *q* counts, and when it is 2](applications/urgleichung.md).
-- *You want to know exactly what goes in and what comes out:* the folder [`lean`](lean/README.md) states the premises and the results of the whole project in the language of the proof checker Lean, which has checked every proof. Of Paper 0 it has the main results in finite dimension.
+- *You want to know exactly what goes in and what comes out:* the folder [`lean`](lean/README.md) states the result in the language of the proof checker Lean, which has checked every proof, and [this page](lean/Reconstruction/README.md) says how the proof goes. The folder has the main results of the papers, too, of Paper 0 those in finite dimension.
 - *You want to check a formula or an example:* every repository has a folder `anc` with scripts for this.
 
 ## Citing and licence
 
-Please cite the papers; the DOIs above always lead to the current versions. These pages and their pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. The Lean files in the folder `lean` are licensed under the [Apache License 2.0](lean/LICENSE). Claude (Anthropic) was used throughout this work, as each paper says, and also for these pages, and ChatGPT (OpenAI) in a more limited way; the author is responsible for the content.
+Please cite the papers; the DOIs above always lead to the current versions. For the result at the end, and for the proofs in Lean, please cite this repository: version 1.0, DOI to come. These pages and their pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. The Lean files in the folder `lean` are licensed under the [Apache License 2.0](lean/LICENSE). Claude (Anthropic) was used throughout this work, as each paper says, and also for these pages, and ChatGPT (OpenAI) in a more limited way; the author is responsible for the content.
 
 Alastair Hewitt, antÉ – Institute for Research in Anticipatory Systems, ORCID [0009-0005-0373-993X](https://orcid.org/0009-0005-0373-993X)
