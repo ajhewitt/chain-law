@@ -16,7 +16,7 @@ Each of these questions on the foundations of quantum theory was asked, or left 
 | [8](#q8) | von Neumann 1937, Landsman 1997 | What about systems with exactly three exclusive states? | With the chain law, quantum theory and one exception |
 | [9](#q9) | Appleby, Fuchs, Stacey and Zhu 2017 | If all parts of a qplex are smaller qplexes, is it quantum theory? | Yes |
 | [10](#q10) | Appleby, Ericsson and Fuchs 2011 | Do four conditions on a set of probability vectors single out the quantum states? | No |
-| [11](#q11) | Ruebeck, Lillystone and Emerson 2020 | Do measurements in a row show that the quantum state is not knowledge about something hidden? | Not by themselves |
+| [11](#q11) | Aaronson, Bouland, Chua and Lowther 2013 | In infinite dimension, can all pairs of states that do not exclude each other share hidden states in one model, with one law chosen for each state? | No, but in a separable space those of a dense set can |
 
 ## States that can be mixed
 
@@ -54,7 +54,7 @@ Each of these questions on the foundations of quantum theory was asked, or left 
 <a name="q10"></a>**10. Appleby, Ericsson and Fuchs 2011.** They have four conditions on a set of probability vectors, and know of no set that meets them all but that of the quantum states. They guess that the fourth one, on maximally distant states, might be crucial for getting quantum theory back ([arXiv:0910.2750](https://arxiv.org/abs/0910.2750), pp. 7, 8 and 15).<br>
 *Answer.* The four are not enough. If *d* ≥ 3 and there is a SIC in dimension *d*, there are other sets that meet them. [The same page](applications/any-two-states.md#remarks), Remark 4.
 
-<a name="q11"></a>**11. Ruebeck, Lillystone and Emerson 2020.** Could the quantum state be knowledge about something hidden? They showed that all models of this kind known at the time fail for measurements in a row, from three exclusive states on. This reopened the possibility, they write, to exclude such models without any further assumption ([Quantum 4, 242](https://doi.org/10.22331/q-2020-03-16-242), Section 5).<br>
-*Answer.* Without a further assumption it cannot be done. For any two states that do not exclude each other there is such a model for all measurements in a row. But one assumption is enough: a question that can have only one answer makes no hidden difference. [Settled questions and hidden states](applications/settled-questions.md), Theorems 1 and 3.
+<a name="q11"></a>**11. Aaronson, Bouland, Chua and Lowther 2013.** For every finite dimension they have a model for single measurements in which one law can be chosen for each state such that any two states that do not exclude each other share hidden states. What can be said about infinite dimension they left open ([Phys. Rev. A 88, 032111](https://doi.org/10.1103/PhysRevA.88.032111), Section 4).<br>
+*Answer.* There is no such model for all states. For every law of a state there are other states, as close to every state as you like, that share no hidden state with it, whatever law they have. But in a separable space there is a model in which all pairs from a dense set of states share hidden states, unless they exclude each other, and it has the right probabilities for all measurements in a row. [Settled questions and hidden states](applications/settled-questions.md#infinite-dimension), Theorems 4 and 5.
 
 [Back to the main page](README.md)

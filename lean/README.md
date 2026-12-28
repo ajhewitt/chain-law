@@ -7,7 +7,7 @@ The boundary is one theorem. Questions are put one after the other, and of two s
 | | | File |
 |---|---|---|
 | **What goes in** | Ten clauses on this ranking: six in general, and two premises of two parts each. No number is given to anything. | [`Premises`](Reconstruction/Premises.lean) |
-| **What comes out** | A complex Hilbert space of dimension at least three, and only one. Its rays are the states, answers change them by the rule of Lüders, and the probabilities of the Born rule are the only ones that fit the ranking. | [`Results`](Reconstruction/Results.lean) |
+| **What comes out** | A complex Hilbert space of dimension at least three, and only one. The states are rays in it, as close as you like to every ray. Answers change them by the rule of Lüders, and the probabilities of the Born rule are the only ones that fit the ranking. | [`Results`](Reconstruction/Results.lean) |
 | **What can be left out** | Nothing. For each clause there is a ranking that has the other nine and does not come from a complex Hilbert space. | [`Limits`](Reconstruction/Limits.lean) |
 
 The theorem holds in both directions: what comes out also gives back what went in. The file [`Boundary.lean`](Boundary.lean) puts it together:
@@ -103,7 +103,7 @@ That is all. [`Premises.lean`](Reconstruction/Premises.lean) imports lists, and 
 
 ## What comes out
 
-**The premises hold if and only if the answers are projections of a complex Hilbert space of dimension at least three, and the more plausible sequence is the one with the greater Born probability.**
+**The premises hold if and only if the answers are projections of a complex Hilbert space of dimension at least three, among them the projection on every state, the states are dense among the rays, and the more plausible sequence is the one with the greater Born probability.**
 
 ```lean
 def space : Prop := ∀ (A : Type u) (R : Plausibility A), (R.Ranks ∧ R.AddsUp ∧ ∃ ans, R.Premise1 ans ∧ R.Premise2 ans) ↔
@@ -137,7 +137,7 @@ def born : Prop := ∀ (A : Type u) (R : Plausibility A) (H : Type u) [NormedAdd
   (e : H) (Qh : A → H →L[ℂ] H), R.Kinematics e Qh → ∀ P : List A → ℝ, R.Probabilities P ↔ ∀ w, P w = ‖apply Qh w e‖ ^ 2
 ```
 
-The states are the rays, and answers change them by the rule of Lüders (`states`). There is only one such space, up to a unitary or antiunitary map (`unique`). And every complex Hilbert space of dimension at least three comes out in this way (`occurs`).
+The states are rays, and answers change them by the rule of Lüders (`states`). There is only one such space, up to a unitary or antiunitary map (`unique`). And every complex Hilbert space of dimension at least three comes out in this way (`occurs`).
 
 ## Nothing can be left out
 
@@ -165,7 +165,7 @@ The proof stands on the systems Answers and Rankings, and from Geometry it takes
 | System | What goes in | What comes out |
 |---|---|---|
 | **[Answers](Answers/README.md)** | Every sequence of answers has a probability. Two premises: what a state settles makes no difference to it; and the order of two noes in a round trip can matter, but that of two round trips cannot. | A complex Hilbert space of dimension at least three, the Born rule, and Lüders' change of state. |
-| **[Rankings](Rankings/README.md)** | Some states exclude each other, and of two sequences of states one can be the more plausible. Six rules for this ranking and three conditions on the states. | The states are the rays of a space over the real numbers, the complex numbers or the quaternions, and the ranking is that of the Born rule. |
+| **[Rankings](Rankings/README.md)** | Some states exclude each other, and of two sequences of states one can be the more plausible. Six rules for this ranking and three conditions on the states. | The states are rays of a Hilbert space over the real numbers, the complex numbers or the quaternions, as close as you like to every ray, and the ranking is that of the Born rule. |
 | **[Geometry](Geometry/README.md)** | A plane or a space with right angles, and numbers on it that obey the chain law. Or, in their place, states that can be mixed: every pure state has a test, and the probabilities are symmetric. | With a rule for sums, only the classical planes and spaces, with the Born weight. Without it, three cases. From the states the chain law itself comes out, and with three exclusive states and no separate parts only the density matrices over `ℝ`, `ℂ` and `ℍ` and the states of `H₃(𝕆)` are left. |
 
 One idea goes into all of them, the chain law: if the end of a sequence settles the answer to a question, it makes no difference whether this question is put before. In Geometry it can also be a result, if one begins with states.

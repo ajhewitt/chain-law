@@ -2,7 +2,7 @@
 
 Put questions to a system, one after another, that are answered yes or no. Nobody tells you a probability, a state or a space. All you know is which of two sequences of answers is the more plausible.
 
-> **Theorem.** If this ranking has the ten properties (a) to (j) below, then the answers are projections of a complex Hilbert space of dimension at least three, and of two sequences the more plausible one has the greater probability by the Born rule. The converse holds as well. And none of the ten properties can be left out.
+> **Theorem.** If this ranking has the ten properties (a) to (j) below, then the answers are projections of a complex Hilbert space of dimension at least three, and of two sequences the more plausible one has the greater probability by the Born rule. The states are dense among the rays of the space, and each of them has an answer of its own. With this, the converse holds as well. And none of the ten properties can be left out.
 
 This is the [boundary of the project](../README.md). It ties the [six papers](../../README.md#six-papers) together and is in none of them.
 

@@ -1,0 +1,329 @@
+/* The look of the web version of these pages. The colours are those of the pictures. */
+
+:root {
+  --ink: #24292f;    /* the text */
+  --soft: #57606a;   /* what stands beside the text */
+  --rim: #1f4e79;    /* the header, the headings and the links */
+  --glass: #f1f5fa;  /* behind theorems and code */
+  --line: #d3dce6;   /* between the rows of a table */
+  --light: #e8a33d;  /* the beam */
+  --reading: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, "Noto Serif", Georgia, serif;
+  --plain: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --code: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #fff;
+  font: 18px/1.62 var(--reading);
+}
+
+a {
+  color: #1a5c9c;
+  text-decoration-color: #a9c4de;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--light);
+  outline-offset: 3px;
+}
+
+/* The header, with the links to the parts of the site, the title and the beam. */
+
+header {
+  color: #fff;
+  background: var(--rim);
+}
+
+.column,
+main {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.site {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  padding-top: 14px;
+  font: 15px/1.4 var(--plain);
+}
+
+.site a {
+  padding: 7px 0;
+  color: #dbe7f3;
+  text-decoration: none;
+}
+
+.site a:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: var(--light);
+}
+
+h1 {
+  margin: 0;
+  padding: 34px 0 26px;
+  font-size: 44px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.beam {
+  display: block;
+}
+
+/* The text. */
+
+main {
+  padding-top: 36px;
+  padding-bottom: 72px;
+}
+
+.opening > p:first-child {
+  font-size: 1.2em;
+}
+
+h2,
+h3,
+h4 {
+  color: var(--rim);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+h2 {
+  margin: 2em 0 0.6em;
+  font-size: 27px;
+}
+
+h3 {
+  margin: 1.7em 0 0.5em;
+  font-size: 21px;
+}
+
+h4 {
+  margin: 1.5em 0 0.4em;
+  font-size: 18px;
+}
+
+p,
+ul,
+ol,
+table,
+pre,
+blockquote {
+  margin: 0 0 1.15em;
+}
+
+ul,
+ol {
+  padding-left: 1.3em;
+}
+
+li {
+  margin-bottom: 0.4em;
+}
+
+li::marker {
+  color: var(--light);
+}
+
+ol > li::marker {
+  color: var(--soft);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+sub,
+sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+hr {
+  margin: 2.5em 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* A formula on a line of its own is moved in. What begins with a bold word is a theorem or a rule. */
+
+blockquote {
+  padding-left: 1.3em;
+}
+
+blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+blockquote:has(> p:first-child > strong:first-child) {
+  padding: 16px 20px;
+  background: var(--glass);
+  border-left: 3px solid var(--light);
+}
+
+/* Tables. One that is too wide moves sideways by itself. */
+
+table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font: 15px/1.5 var(--plain);
+}
+
+th,
+td {
+  padding: 9px 18px 9px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  color: var(--rim);
+  border-bottom: 2px solid var(--rim);
+}
+
+/* Code. A link to a file looks like every other link. */
+
+code {
+  padding: 0.1em 0.3em;
+  background: var(--glass);
+  border-radius: 3px;
+  font: 0.82em var(--code);
+  overflow-wrap: break-word;
+}
+
+a code {
+  padding: 0;
+  background: none;
+}
+
+pre {
+  width: fit-content;
+  min-width: 100%;
+  max-width: calc(100% + max(0px, min(50vw - 400px, 260px))); /* long lines may use the margin */
+  padding: 14px 16px;
+  overflow-x: auto;
+  background: var(--glass);
+  border-radius: 3px;
+  line-height: 1.5;
+}
+
+pre code {
+  padding: 0;
+  background: none;
+  font-size: 13px;
+}
+
+/* The list of the headings, on a wide screen only. */
+
+.page {
+  position: relative;
+}
+
+.contents {
+  position: absolute;
+  top: 34px;
+  bottom: 0;
+  left: 24px;
+  width: calc(50% - 420px);
+}
+
+.contents ul {
+  position: sticky;
+  top: 28px;
+  max-width: 210px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+  font: 14px/1.35 var(--plain);
+}
+
+.contents a {
+  display: block;
+  padding: 5px 0;
+  color: var(--soft);
+  text-decoration: none;
+}
+
+.contents a:hover {
+  color: var(--rim);
+}
+
+@media (max-width: 1180px) {
+  .contents {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 17px;
+    line-height: 1.58;
+  }
+  .site {
+    justify-content: space-between;
+    gap: 0 10px;
+    padding-top: 10px;
+    font-size: 14px;
+  }
+  .home {
+    flex-basis: 100%;
+  }
+  h1 {
+    padding: 22px 0 20px;
+    font-size: 31px;
+  }
+  main {
+    padding-top: 28px;
+    padding-bottom: 48px;
+  }
+  h2 {
+    font-size: 24px;
+  }
+  table {
+    font-size: 14px;
+  }
+  th,
+  td {
+    padding-right: 12px;
+  }
+  pre code {
+    font-size: 12px;
+    white-space: pre-wrap;
+  }
+}
+
+@media print {
+  header {
+    color: inherit;
+    background: none;
+  }
+  .site,
+  .beam,
+  .contents {
+    display: none;
+  }
+}

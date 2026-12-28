@@ -1,5 +1,4 @@
 # Settings for the web version of these pages, https://ajhewitt.github.io/chain-law/
-theme: jekyll-theme-leap-day
 title: THE CHAIN LAW
 description: How much of quantum theory follows from one small rule of probability?
 lang: en
@@ -23,7 +22,7 @@ defaults:
   - scope:
       path: "lean/Reconstruction"
     values:
-      description: "A theorem with its proof in Lean 4: ten conditions on a ranking of sequences of yes-or-no answers hold if and only if the answers are projections of a complex Hilbert space, ranked by the Born rule. None can be left out."
+      description: "A theorem with its proof in Lean 4: ten conditions on a ranking of sequences of yes-or-no answers make the answers projections of a complex Hilbert space, ranked by the Born rule. None can be left out."
   - scope:
       path: "examples"
     values:

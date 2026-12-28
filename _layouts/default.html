@@ -4,33 +4,48 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 {% seo %}
-    <link rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: site.github.build_revision | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/pages.css?v=' | append: site.github.build_revision | relative_url }}">
   </head>
   <body>
     <header>
-      <h1>{{ page.title | default: site.title }}</h1>
+      <div class="column">
+        <nav class="site" aria-label="These pages">
+          {% unless page.url == '/' %}<a class="home" href="{{ '/' | relative_url }}">The chain law</a>{% endunless %}
+          <a href="{{ '/' | relative_url }}#what-it-takes-in-the-end">Result</a>
+          <a href="{{ '/' | relative_url }}#six-papers">Papers</a>
+          <a href="{{ '/' | relative_url }}#reading-on">Applications</a>
+          <a href="{{ '/lean/' | relative_url }}">Lean proof</a>
+          <a href="{{ site.github.repository_url }}">GitHub</a>
+        </nav>
+        <h1>{{ page.title | default: site.title }}</h1>
+      </div>
+      <!-- The light of the opening picture. Behind each polarizer half of it is left. -->
+      <svg class="beam" width="100%" height="30" aria-hidden="true">
+        <g stroke="#e8a33d">
+          <line x1="0" y1="15" x2="25%" y2="15" stroke-width="12"/>
+          <line x1="25%" y1="15" x2="50%" y2="15" stroke-width="6"/>
+          <line x1="50%" y1="15" x2="75%" y2="15" stroke-width="3"/>
+          <line x1="75%" y1="15" x2="100%" y2="15" stroke-width="1.5"/>
+        </g>
+        <g fill="#e6eef6" stroke="#1f4e79" stroke-width="2">
+          <svg x="25%" y="15" overflow="visible"><circle r="13"/><path d="M0-7V7"/></svg>
+          <svg x="50%" y="15" overflow="visible"><circle r="13"/><path d="M-5 5L5-5"/></svg>
+          <svg x="75%" y="15" overflow="visible"><circle r="13"/><path d="M-7 0H7"/></svg>
+        </g>
+      </svg>
     </header>
 
-    <div id="banner">
-      <div class="buttons">
-        {% unless page.url == '/' %}<a class="button" href="{{ '/' | relative_url }}">The chain law</a>{% endunless %}
-        <a class="button" href="{{ site.github.repository_url }}">View on GitHub</a>
-      </div>
-    </div>
-
-    <div class="wrapper">
-      <nav aria-label="On this page"><ul></ul></nav>
-      <section>
+    <div class="page">
+      <nav class="contents" aria-label="On this page"><ul></ul></nav>
+      <main{% if page.url == '/' %} class="opening"{% endif %}>
 {{ content }}
-      </section>
+      </main>
     </div>
-
-    <footer><small>Theme: <a href="https://github.com/pages-themes/leap-day">Leap Day</a> by Matt Graham</small></footer>
 
     <script>
       // The list of headings beside the text.
-      var list = document.querySelector('nav ul');
-      document.querySelectorAll('section h2[id]').forEach(function (h) {
+      var list = document.querySelector('.contents ul');
+      document.querySelectorAll('main h2[id]').forEach(function (h) {
         var item = document.createElement('li'), link = document.createElement('a');
         link.href = '#' + h.id;
         link.textContent = h.textContent;
@@ -39,7 +54,7 @@
       });
       // Lean files, licences and folders without a page can be read on GitHub only.
       var site = '{{ "/" | absolute_url }}', code = '{{ site.github.repository_url }}/', branch = '{{ site.github.source.branch | default: "main" }}/';
-      document.querySelectorAll('section a[href]').forEach(function (a) {
+      document.querySelectorAll('main a[href]').forEach(function (a) {
         if (a.href.indexOf(site) !== 0) return;
         var path = a.href.slice(site.length);
         if (/(\.(lean|tsv|toml|json)|\/(LICENSE|NOTICE))$/.test(path)) a.href = code + 'blob/' + branch + path;
