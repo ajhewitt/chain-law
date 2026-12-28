@@ -5,7 +5,34 @@ description: How much of quantum theory follows from one small rule of probabili
 lang: en
 plugins:
   - jekyll-seo-tag
+  - jekyll-sitemap
 # The heading of a page goes into the coloured bar, so it is not repeated below it.
 titles_from_headings:
   enabled: true
   strip_title: true
+# What a search engine shows below the title of a page.
+defaults:
+  - scope:
+      path: "README.md"
+    values:
+      description: "Six papers and their result: the complex Hilbert space, the Born rule and the change of a state by an answer, from one small rule of probability. With a proof checked in Lean 4."
+  - scope:
+      path: "lean"
+    values:
+      description: "What goes in, what comes out, and the proofs in Lean 4: ten conditions on a ranking of sequences of answers give the complex Hilbert space and the Born rule."
+  - scope:
+      path: "lean/Reconstruction"
+    values:
+      description: "A theorem with its proof in Lean 4: ten conditions on a ranking of sequences of yes-or-no answers hold if and only if the answers are projections of a complex Hilbert space, ranked by the Born rule. None can be left out."
+  - scope:
+      path: "examples"
+    values:
+      description: "Worked examples of the chain law in quantum theory, with all numbers."
+  - scope:
+      path: "applications/urgleichung.md"
+    values:
+      description: "The Urgleichung of QBism from the chain law: what the number q counts, and when it is 2."
+  - scope:
+      path: "applications/any-two-states.md"
+    values:
+      description: "When any two states of a qplex define a qubit, the qplex is the set of quantum states."
