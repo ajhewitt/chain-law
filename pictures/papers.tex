@@ -10,7 +10,7 @@
   used/.style={-{Stealth[length=3.2mm,width=2.6mm]},line width=1.7pt,draw=ink,shorten >=2pt,shorten <=2pt},
   law/.style={used,draw=mixline},
   idea/.style={used,line width=0.9pt,dash pattern=on 3.6pt off 2.6pt}]
-\begin{scope}[on background layer]\fill[white,rounded corners=8pt] (-1.7,-8.95) rectangle (15.35,1.7);\end{scope}
+\begin{scope}[on background layer]\fill[white,rounded corners=8pt] (-1.7,-8.45) rectangle (15.35,1.7);\end{scope}
 \node[mix] (p0) at (0,-2.15) {{\LARGE\bfseries 0}\\without the\\chain law};
 \node[tab] (p1) at (3.35,0) {{\LARGE\bfseries 1}\\without a\\number system};
 \node[tab] (p2) at (3.35,-4.3) {{\LARGE\bfseries 2}\\without\\coordinates};
@@ -18,12 +18,12 @@
 \node[seq] (p4) at (10.05,0) {{\LARGE\bfseries 4}\\without\\numbers};
 \node[seq] (p5) at (10.05,-4.3) {{\LARGE\bfseries 5}\\without\\a space};
 \node[seq,line width=2.4pt] (r) at (13.6,-2.15) {{\LARGE\bfseries result}\\nothing more\\can go};
-\draw[law] (p0.41) -- (p1.201);\draw[idea] (p1.221) -- (p0.21);
-\draw[law] (p0) -- (p2);\draw[used] (p5.212) .. controls (7.0,-6.75) and (1.2,-7.0) .. (p0.-86);
+\draw[law] (p0) -- (p1);
+\draw[law] (p0) -- (p2);
 \draw[used] (p1) -- (p2);\draw[used] (p2) -- (p3);
-\draw[idea] (p1) -- (p3);\draw[idea] (p1) -- (p4);\draw[idea] (p2) -- (p5);\draw[idea] (p3) -- (p4);\draw[idea] (p3) -- (p5);\draw[idea] (p4) -- (p5);
+\draw[idea] (p1) -- (p3);\draw[idea] (p1) -- (p4);\draw[idea] (p2) -- (p5);\draw[idea] (p3) -- (p4);\draw[idea] (p3) -- (p5);
 \draw[used] (p3) -- (r);\draw[used] (p4) -- (r);\draw[used] (p5) -- (r);
-\begin{scope}[shift={(-1.3,-7.05)}]
+\begin{scope}[shift={(-1.3,-6.55)}]
 \draw[law] (0,0) -- (1.0,0); \node[anchor=west] at (1.05,0) {gives the chain law};
 \draw[used] (0,-0.72) -- (1.0,-0.72); \node[anchor=west] at (1.05,-0.72) {a theorem needs it};
 \draw[idea] (0,-1.44) -- (1.0,-1.44); \node[anchor=west] at (1.05,-1.44) {an idea goes on, with new proofs};
