@@ -17,6 +17,7 @@ Each of these questions on the foundations of quantum theory was asked, or left 
 | [9](#q9) | Appleby, Fuchs, Stacey and Zhu 2017 | If all parts of a qplex are smaller qplexes, is it quantum theory? | Yes |
 | [10](#q10) | Appleby, Ericsson and Fuchs 2011 | Do four conditions on a set of probability vectors single out the quantum states? | No |
 | [11](#q11) | Ruebeck, Lillystone and Emerson 2020 | Do measurements in a row show that the quantum state is not knowledge about something hidden? | Not by themselves |
+| [12](#q12) | Aaronson, Bouland, Chua and Lowther 2013, Leifer 2014 | Can any two states that do not exclude each other share hidden states if the model is the same after every rotation? | Yes, in finite dimension |
 
 ## States that can be mixed
 
@@ -55,6 +56,9 @@ Each of these questions on the foundations of quantum theory was asked, or left 
 *Answer.* The four are not enough. If *d* ≥ 3 and there is a SIC in dimension *d*, there are other sets that meet them. [The same page](applications/any-two-states.md#remarks), Remark 4.
 
 <a name="q11"></a>**11. Ruebeck, Lillystone and Emerson 2020.** Could the quantum state be knowledge about something hidden? They showed that all models of this kind known at the time fail for measurements in a row, from three exclusive states on. This reopened the possibility, they write, to exclude such models without any further assumption ([Quantum 4, 242](https://doi.org/10.22331/q-2020-03-16-242), Section 5).<br>
-*Answer.* Without a further assumption it cannot be done. For any two states that do not exclude each other there is such a model for all measurements in a row. But one assumption is enough: a question that can have only one answer makes no hidden difference. [Settled questions and hidden states](applications/settled-questions.md), Theorems 1 and 3.
+*Answer.* Without a further assumption it cannot be done. For any two states that do not exclude each other there is such a model for all measurements in a row, and in finite dimension one model can serve all these pairs at once. But one assumption is enough: a question that can have only one answer makes no hidden difference. [Settled questions and hidden states](applications/settled-questions.md), Theorems 1, 3 and 4.
+
+<a name="q12"></a>**12. Aaronson, Bouland, Chua and Lowther 2013, Leifer 2014.** Is there a model in which any two states that do not exclude each other share some hidden states, and which every unitary map leaves as it is? From three exclusive states on there is none if the hidden states are the pure states or the unitary maps themselves. For larger sets of hidden states the question was left open ([Phys. Rev. A 88, 032111](https://doi.org/10.1103/PhysRevA.88.032111), Section 4; [Quanta 3, 67](https://doi.org/10.12743/quanta.v3i1.22), Section 14.2).<br>
+*Answer.* There is one in every finite dimension. It has the right probabilities not only for one measurement, but for all measurements in a row. [Settled questions and hidden states](applications/settled-questions.md), Theorem 4.
 
 [Back to the main page](README.md)

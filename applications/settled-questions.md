@@ -2,7 +2,7 @@
 
 *The proof for the page [Is something hidden behind the state?](hidden-states.md)*
 
-A question is *settled* in a state if it can have only one answer there. Suppose that there are hidden states, so that every pure state comes with a probability law on them. If settled questions leave these laws as they are, the laws of any two different pure states are disjoint, from dimension three on ([Theorem 1](#the-theorem)). If the two states are not too close to each other, it is enough to assume this for one of them ([Theorem 2](#one-state-alone)), and otherwise it is not ([Theorem 4](#models-with-overlap)). Without the assumption the laws can overlap as much as the probabilities of the answers allow ([Theorem 3](#models-with-overlap)).
+A question is *settled* in a state if it can have only one answer there. Suppose that there are hidden states, so that every pure state comes with a probability law on them. If settled questions leave these laws as they are, the laws of any two different pure states are disjoint, from dimension three on ([Theorem 1](#the-theorem)). If the two states are not too close to each other, it is enough to assume this for one of them ([Theorem 2](#one-state-alone)), and otherwise it is not ([Theorem 5](#models-with-overlap)). Without the assumption the laws can overlap as much as the probabilities of the answers allow ([Theorem 3](#models-with-overlap)). In finite dimension every pure state can even be given one law such that all pairs overlap that are not orthogonal, though only a little ([Theorem 4](#models-with-overlap)).
 
 ## The setting
 
@@ -62,7 +62,7 @@ and this is at most the sum of all these disturbances. In (a) it is zero.
 
 > **Theorem 2.** Let *H* have the dimension *d* ≥ 3, and let *μ*<sub>*x*</sub> be a law of *x* on which no question settled in *x* leaves a trace. Then *μ*<sub>*x*</sub> is disjoint from every law of every pure state *y* with *T*(*x*, *y*) ≤ 1 − 1/*d*. If *H* has infinite dimension, this holds for all *y* ≠ *x*.
 
-The bound and the measurement in the proof are those of Hardy’s theorem in the form of [Leifer 2014](https://doi.org/10.12743/quanta.v3i1.22), Theorem 9.2. There unitary maps take the place of the questions.
+The bound and the measurement in the proof are those of Hardy’s theorem in the form of [Leifer 2014](https://doi.org/10.12743/quanta.v3i1.22), Theorem 9.2. There unitary maps take the place of the questions, and they leave almost every hidden state as it is, not only the law.
 
 *Proof.* We can assume that *x* and *y* are not orthogonal. Let *n* = *d*, or, if the dimension is infinite, let *n* ≥ 3 be so large that *T*(*x*, *y*) ≤ 1 − 1/*n*. Let *W* be the real span of *n* orthonormal vectors that contains *x* and, with a suitable phase, *y*. For a positive number *c* < 1/*n* let *e*<sub>1</sub>, …, *e*<sub>*n*</sub> be an orthonormal basis of *W* with ⟨*e*<sub>*i*</sub>, *x*⟩ = √*c* for *i* ≥ 2 and ⟨*e*<sub>1</sub>, *x*⟩ > 0. For *i* ≥ 2 let *ψ*<sub>*i*</sub> be the vector *x* − √*c* *e*<sub>*i*</sub>, divided by its norm, so that *T*(*x*, *ψ*<sub>*i*</sub>) = 1 − *c*. And let *ψ* be a state in the plane of *x* and *e*<sub>1</sub>, on the other side of *x*, with 1 − 1/*n* < *T*(*x*, *ψ*) < 1 − *c*. By Lemma 2, questions settled in *x* lead from *y* to *ψ*, and from *ψ* to every *ψ*<sub>*i*</sub>.
 
@@ -72,7 +72,7 @@ In such a hidden state ask for *e*<sub>1</sub>, …, *e*<sub>*n*</sub> in turn, 
 
 Now let *c* tend to 1/*n*, and *T*(*x*, *ψ*) to 1 − 1/*n*. The angle between *e*<sub>1</sub> and *x* then tends to the angle whose cosine is 1/√*n*, and the angle between *x* and *ψ* to the one whose sine is 1/√*n*. Together they tend to 90°. So *T*(*e*<sub>1</sub>, *ψ*) tends to 0, and *m* = 0. ∎
 
-The bound cannot be raised ([Theorem 4](#models-with-overlap)).
+The bound cannot be raised ([Theorem 5](#models-with-overlap)).
 
 ## Models with overlap
 
@@ -91,7 +91,7 @@ Now use two kinds of hidden states: *common* ones (*l*, *w*), and *private* ones
 | (*l*, *w*) | *w*<sub>*i*</sub> / *w* | (*l*<sub>*i*</sub>, *w*<sub>*i*</sub>) |
 | (*a*, *l*, *w*) | (tr *a*<sub>*i*</sub> − *w*<sub>*i*</sub>) / (tr *a* − *w*) | (*a*<sub>*i*</sub>, *l*<sub>*i*</sub>, *w*<sub>*i*</sub>) |
 
-If a denominator is zero, any rule will do, because such cases have the probability zero. Let *a* be a state, and let the hidden state be (*l*, *w*) with probability *w* and (*a*, *l*, *w*) with probability 1 − *w*. A sequence of results leads to some (*l*′, *w*′) with probability *w*′, and to (*a*′, *l*′, *w*′) with probability tr *a*′ − *w*′. Together this is tr *a*′, the right probability of the sequence. So *a* can have a law of this kind for every *l* ≤ *a* and *w* ≤ (tr *l*)<sup>+</sup>, and the common part does not tell which state it was.
+If a denominator is zero, any measurable rule will do, because such cases have the probability zero. Let *a* be a state, and let the hidden state be (*l*, *w*) with probability *w* and (*a*, *l*, *w*) with probability 1 − *w*. A sequence of results leads to some (*l*′, *w*′) with probability *w*′, and to (*a*′, *l*′, *w*′) with probability tr *a*′ − *w*′. Together this is tr *a*′, the right probability of the sequence. So *a* can have a law of this kind for every *l* ≤ *a* and *w* ≤ (tr *l*)<sup>+</sup>, and the common part does not tell which state it was.
 
 > **Theorem 3.** For any two pure states *x* and *y* of a Hilbert space of any dimension there is a model that gives the right probabilities for all finite sequences of measurements, where each may depend on the results before it, and in which *x* and *y* have laws with the overlap 1 − √(1 − *T*(*x*, *y*)). No model has laws of *x* and *y* with a larger overlap.
 
@@ -101,7 +101,25 @@ The laws of *x* and *y* in a model differ at least as much as the probabilities 
 
 For a single measurement this is Theorem 8 of [Saha, Ray, Manna and Leifer 2026](https://arxiv.org/abs/2612.34376) for two states. In the model a question settled in *x* takes *l* to Π*l*Π. So the hidden state keeps a record of the question.
 
-> **Theorem 4.** Let *H* have the finite dimension *d* ≥ 3, and let 1 − 1/*d* < *T* < 1 for *T* = *T*(*x*, *y*). There is a model with a law of *x* on which no question settled in *x* leaves a trace, and with a law of *y* that overlaps with it. The overlap is (√*T* − √((*d* − 1)(1 − *T*)))².
+In this model the laws belong to the pair *x*, *y*. But the hidden states, and what a measurement does to them, are the same for all pairs. In finite dimension one law for every state is enough:
+
+> **Theorem 4.** Let *H* have finite dimension. In the model with these hidden states every pure state *x* can be given a law *μ*<sub>*x*</sub> such that<br>
+> (a) the laws of any two pure states overlap, unless the states are orthogonal, and<br>
+> (b) every unitary map that takes the state *x* to the state *y* takes *μ*<sub>*x*</sub> to *μ*<sub>*y*</sub>.
+
+*Proof.* Take all Hermitian operators *l* that have a positive trace and satisfy *l* ≤ *z* for some pure state *z*. Their eigenvalues are at most 1, and they add up to more than 0. So these operators form a bounded set in a real vector space of finite dimension. Draw *l* from this set at random, with the uniform distribution *ν*. If *l* ≤ *x*, let the hidden state be (*l*, tr *l*) with probability tr *l* and (*x*, *l*, tr *l*) with probability 1 − tr *l*. Otherwise let it be the quantum state itself, (*x*, *x*, 0). For every *l* this is a law of *x* by the above, and so it is on average. This is *μ*<sub>*x*</sub>.
+
+(a) Let *x* and *y* be different and not orthogonal. The operator *l*<sub>0</sub> = *x* − *p* in the proof of Theorem 3 satisfies *l*<sub>0</sub> ≤ *x*, *l*<sub>0</sub> ≤ *y* and tr *l*<sub>0</sub> > 0. For a small *δ* > 0 every Hermitian *l* that is close enough to *l*<sub>0</sub> − *δ*1 satisfies *l* ≤ *l*<sub>0</sub> and tr *l* > 0. So the operators of our set that are below both *x* and *y* contain an open ball. The overlap of the two laws is the integral of tr *l* over these operators, and it is positive.
+
+(b) A unitary map *U* is a measurement with a single result, which takes *a* to *UaU*<sup>−1</sup>. It takes (*l*, *w*) to (*UlU*<sup>−1</sup>, *w*) and (*a*, *l*, *w*) to (*UaU*<sup>−1</sup>, *UlU*<sup>−1</sup>, *w*). If every *l* is replaced by *UlU*<sup>−1</sup>, our set and its uniform distribution stay the same. ∎
+
+The overlaps are small, on a complex space of dimension two at most 1/70. From dimension three on the greatest overlap, 1 − √(1 − *T*(*x*, *y*)), cannot be had for all pairs at once if every state has one law ([Barrett, Cavalcanti, Lal and Maroney 2014](https://doi.org/10.1103/PhysRevLett.112.250403)). Three states are enough to see this ([Saha, Ray, Manna and Leifer 2026](https://arxiv.org/abs/2612.34376), Theorem 10).
+
+For a single measurement in an orthonormal basis of a complex space (a) is a theorem of [Aaronson, Bouland, Chua and Lowther 2013](https://doi.org/10.1103/PhysRevA.88.032111). They also show that from dimension three on (a) and (b) exclude each other if the hidden states are the pure states or the unitary maps themselves. Whether this is so for larger sets of hidden states they left open (Section 4), and so did [Leifer 2014](https://doi.org/10.12743/quanta.v3i1.22) (Section 14.2). Theorem 4 shows that it is not.
+
+By (b) a unitary map that leaves *x* as it is leaves no trace on *μ*<sub>*x*</sub>. So in finite dimension Theorem 1 would be false for such maps in the place of questions.
+
+> **Theorem 5.** Let *H* have the finite dimension *d* ≥ 3, and let 1 − 1/*d* < *T* < 1 for *T* = *T*(*x*, *y*). There is a model with a law of *x* on which no question settled in *x* leaves a trace, and with a law of *y* that overlaps with it. The overlap is (√*T* − √((*d* − 1)(1 − *T*)))².
 
 *Proof.* With a suitable phase *y* = √*T* (*x* + *ζ*<sub>0</sub>), where *ζ*<sub>0</sub> is orthogonal to *x* and its length *t* satisfies *t*² = (1 − *T*)/*T*. Let *s* = *t* √(*d* − 1), so that *s* < 1, and
 
@@ -117,7 +135,7 @@ In the law of *x* the hidden state is *S* with probability *w*, and otherwise *X
 
 1. **Dimension two.** Let *H* be complex. Here only two questions are settled in *x*, the trivial one and the one that asks for *x*. In the model of [Kochen and Specker 1967](https://doi.org/10.1512/iumj.1968.17.17004) the hidden states are the points *λ* of the unit sphere, the law of the state with the Bloch vector *a* has the density max(*a* · *λ*, 0)/π, and the answer to the question for the state with the Bloch vector *b* is yes if *b* · *λ* > 0. Let the trivial question leave the hidden state alone, and let the hidden state be drawn anew after every other answer from the law of the state that the answer leaves, as in formula (16) of [Ruebeck, Lillystone and Emerson 2020](https://doi.org/10.22331/q-2020-03-16-242). Then all sequences have the right probabilities. Settled questions leave no trace, and the laws of two states overlap unless they are orthogonal.
 2. **Fewer questions.** For systems of odd prime dimension, also for several of them, the stabilizer states and their measurements, which can have more than two results, have a model in which the laws are the discrete Wigner functions ([Ruebeck, Lillystone and Emerson 2020](https://doi.org/10.22331/q-2020-03-16-242), Section 4.3). There the law is a linear function of the density operator. So *μ*<sub>*x*</sub>*K* is the law of Π*x* = *x*, and settled questions leave no trace, although they can change the hidden state. The laws of two states overlap unless the states are orthogonal.
-3. **One law for every state.** The maps from *a* to *a*<sub>*i*</sub> can also lead to another Hilbert space, so the model of Theorem 3 covers channels as well. In Theorem 6 of [Saha, Ray, Manna and Leifer 2026](https://arxiv.org/abs/2612.34376) every pure state has a single law. The model shows that this is needed.
-4. **Unitary maps.** If the assumption is made for unitary maps that leave *x* as it is, in the place of questions, less is known: [Allen 2016](https://doi.org/10.1007/s40509-015-0066-2) shows that the overlap of two states with 0 < *T* < 1/4 tends to zero as the dimension grows. What makes the difference is that a question put again changes nothing more.
+3. **One law for every state.** The maps from *a* to *a*<sub>*i*</sub> can also lead to another Hilbert space, so the model of Theorem 3 covers channels as well. By Theorem 6 of [Saha, Ray, Manna and Leifer 2026](https://arxiv.org/abs/2612.34376) different pure states have disjoint laws if each of them has a single law, whatever channel has led to it. The model shows that this assumption is needed, and Theorem 4 that it is not enough to make it for the unitary maps of *H*.
+4. **Unitary maps.** Suppose that unitary maps that leave *x* as it is leave no trace on *μ*<sub>*x*</sub>. In finite dimension this is not enough, by Theorem 4. What makes the difference is that a question is settled in the state to which it leads, while a unitary map moves on. But the overlap is small: for 0 < *T* < 1/4 it is at most *T*(1 + 2√*T*)/(*d* − 2) in dimension *d* > 3 ([Allen 2016](https://doi.org/10.1007/s40509-015-0066-2), Theorem 2). In infinite dimension this holds for every *d*. So the laws of such states are disjoint there, and Theorem 4 needs the finite dimension.
 
 [Is something hidden behind the state?](hidden-states.md) · [Back to the main page](../README.md)
