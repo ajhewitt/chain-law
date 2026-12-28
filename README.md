@@ -68,13 +68,13 @@ Paper 0 asks where the chain law comes from. Papers 1 to 5 begin with it. Each o
 <p align="center"><img src="pictures/papers.svg" width="640" alt="The six papers and their result as a diagram. Paper 0 stands at the left and gives the chain law to Papers 1 and 2. Paper 2 needs theorems of Paper 1, and Paper 3 needs one of Paper 2. Ideas go on with new proofs from 1 to 3 and 4, from 2 to 5, and from 3 to 4 and 5. The result stands at the right and needs theorems of Papers 3, 4 and 5."></p>
 
 **0. Without the chain law.** Here states can be mixed, and every pure state has a filter, as every polarization has a polarizer. Suppose that *x* passes the filter for *y* with the same probability as *y* the filter for *x*, whatever the two pure states are. Then what a filter leaves of a pure state is always pure, and the chain law follows. What remains are the states of quantum theory and of its few relatives. The converse holds, too, from three exclusive states on: the chain law makes the two probabilities the same. The proof takes this step from Paper 5.<br>
-*Filters leave pure states pure*: [PDF](https://github.com/ajhewitt/chain-law-pure/blob/main/chain_law_pure_states.pdf), [repository](https://github.com/ajhewitt/chain-law-pure), [doi:10.5281/zenodo.25702842](https://doi.org/10.5281/zenodo.25702842)
+*Filters leave pure states pure*: [PDF](https://github.com/ajhewitt/chain-law-pure/blob/main/chain_law_pure_states.pdf), [repository](https://github.com/ajhewitt/chain-law-pure), [doi:10.5281/zenodo.25702842](https://doi.org/10.5281/zenodo.25702842); closes [\[1\]](questions.md#q1) [\[2\]](questions.md#q2) [\[3\]](questions.md#q3) [\[4\]](questions.md#q4)
 
 **1. Without a number system.** The space has an inner product, but nobody says which numbers it is built on. Only the real numbers, the complex numbers and the quaternions remain, or parts of them such as the fractions, and the probabilities have to follow the Born rule.<br>
-*Transition probabilities with the chain law fix the scalars of a Hermitian space*: [PDF](https://github.com/ajhewitt/chain-law-hermitian/blob/main/chain_law_hermitian_spaces.pdf), [repository](https://github.com/ajhewitt/chain-law-hermitian), [doi:10.5281/zenodo.25033266](https://doi.org/10.5281/zenodo.25033266)
+*Transition probabilities with the chain law fix the scalars of a Hermitian space*: [PDF](https://github.com/ajhewitt/chain-law-hermitian/blob/main/chain_law_hermitian_spaces.pdf), [repository](https://github.com/ajhewitt/chain-law-hermitian), [doi:10.5281/zenodo.25033266](https://doi.org/10.5281/zenodo.25033266); closes [\[5\]](questions.md#q5) [\[6\]](questions.md#q6) [\[7\]](questions.md#q7)
 
 **2. Without coordinates.** In three dimensions there are geometries without any good system of coordinates. Only four kinds of planes remain, the real, complex, quaternionic and octonionic ones, or parts of them.<br>
-*Transition probabilities on orthocomplemented projective planes*: [PDF](https://github.com/ajhewitt/chain-law-planes/blob/main/chain_law_projective_planes.pdf), [repository](https://github.com/ajhewitt/chain-law-planes), [doi:10.5281/zenodo.25033319](https://doi.org/10.5281/zenodo.25033319)
+*Transition probabilities on orthocomplemented projective planes*: [PDF](https://github.com/ajhewitt/chain-law-planes/blob/main/chain_law_projective_planes.pdf), [repository](https://github.com/ajhewitt/chain-law-planes), [doi:10.5281/zenodo.25033319](https://doi.org/10.5281/zenodo.25033319); closes [\[8\]](questions.md#q8)
 
 **3. Without sums.** Nobody says that the probabilities of exclusive answers add up. Exactly three cases remain, each for a whole plane at once. The larger of the two counts alone; or they add up once the scale is changed, and the plane is one of the four kinds above; or both can be as small as you like.<br>
 *A trichotomy for the chain law on orthocomplemented projective planes*: [PDF](https://github.com/ajhewitt/chain-law-trichotomy/blob/main/chain_law_trichotomy.pdf), [repository](https://github.com/ajhewitt/chain-law-trichotomy), [doi:10.5281/zenodo.25506379](https://doi.org/10.5281/zenodo.25506379)
@@ -119,8 +119,10 @@ Paper 5 makes the same two assumptions about probabilities, and its proof says w
 - *You want to see it at work:* go through a [worked example](examples/README.md).
 - *You like geometry:* begin with Paper 2, then read Papers 1 and 3.
 - *You think of states as the points of a convex set:* begin with Paper 0.
-- *You come from QBism:* read [what *q* counts, and when it is 2](applications/urgleichung.md).
+- *You come from QBism:* read [what *q* counts, and when it is 2](applications/urgleichung.md); closes [\[9\]](questions.md#q9) [\[10\]](questions.md#q10).
+- *You ask whether the state is real or only knowledge:* read [whether something is hidden behind it](applications/hidden-states.md); closes [\[11\]](questions.md#q11).
 - *You want to know exactly what goes in and what comes out:* the folder [`lean`](lean/README.md) states the result in the language of the proof checker Lean, which has checked every proof, and [this page](lean/Reconstruction/README.md) says how the proof goes. The folder has the main results of the papers, too, of Paper 0 those in finite dimension.
+- *You want to know what is settled here:* the page of [closed questions](questions.md) says who asked them, and where the answers are. The numbers behind the word “closes” lead there.
 - *You want to check a formula or an example:* every repository has a folder `anc` with scripts for this.
 
 ## Citing and licence

@@ -3,6 +3,7 @@ message: "If you use the theorem or the library, please cite this repository. Fo
 type: software
 title: "The chain law: quantum kinematics from a ranking of answers"
 version: "1.0"
+date-released: "2026-12-28"
 license:
   - CC-BY-4.0
   - Apache-2.0
@@ -20,5 +21,6 @@ keywords:
   - comparative probability
   - sequential measurement
   - complex numbers in quantum theory
+  - hidden variables
   - Lean 4
   - formal proof

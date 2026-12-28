@@ -33,6 +33,18 @@ defaults:
     values:
       description: "The Urgleichung of QBism from the chain law: what the number q counts, and when it is 2."
   - scope:
+      path: "questions.md"
+    values:
+      description: "Eleven open questions from the literature on the foundations of quantum theory that are closed here, with who asked them, the answers and the proofs."
+  - scope:
+      path: "applications/hidden-states.md"
+    values:
+      description: "Is the quantum state knowledge about hidden variables? Not from dimension three on, if a question with only one possible answer makes no hidden difference."
+  - scope:
+      path: "applications/settled-questions.md"
+    values:
+      description: "The proof: if settled questions leave the probability laws on the hidden states as they are, the laws of different pure states are disjoint, from dimension three on."
+  - scope:
       path: "applications/any-two-states.md"
     values:
       description: "When any two states of a qplex define a qubit, the qplex is the set of quantum states."
