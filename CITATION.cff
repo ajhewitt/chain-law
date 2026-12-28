@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use the theorem or the library, please cite this repository. For the results of the papers, please cite the papers."
+message: "If you use the theorems on these pages or the library, please cite this repository. For the results of the papers, please cite the papers."
 type: software
 title: "The chain law: quantum kinematics from a ranking of answers"
 version: "1.0"
