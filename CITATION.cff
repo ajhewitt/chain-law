@@ -3,6 +3,14 @@ message: "If you use the theorems on these pages or the library, please cite thi
 type: software
 title: "The chain law: quantum kinematics from a ranking of answers"
 version: "1.0"
+doi: 10.5281/zenodo.25723173
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25723173
+    description: "Version 1.0"
+  - type: doi
+    value: 10.5281/zenodo.25723172
+    description: "All versions"
 date-released: "2026-12-28"
 license:
   - CC-BY-4.0
