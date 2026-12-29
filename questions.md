@@ -51,7 +51,7 @@ Each of these questions on the foundations of quantum theory was asked, or left 
 ## Applications
 
 <a name="q9"></a>**9. Appleby, Fuchs, Stacey and Zhu 2017.** Take *d* mutually maximally distant pure states of a qplex, let any *d* − 1 of them define a smaller qplex, and so on down to two. They saw no way to meet this condition other than quantum theory ([arXiv:1612.03234](https://arxiv.org/abs/1612.03234), Section VII, p. 24).<br>
-*Answer.* There is none if the condition is asked of every such set of states. If it is asked of a single set, there are others. [When any two states define a qubit](applications/any-two-states.md), Theorem 1 and Remark 1; the proof uses Paper 0.
+*Answer.* There is none if the condition is asked of every such set of states. If it is asked only of finitely many sets, there are others. [When any two states define a qubit](applications/any-two-states.md), Theorem 1 and Remark 1; the proof uses Paper 0.
 
 <a name="q10"></a>**10. Appleby, Ericsson and Fuchs 2011.** They have four conditions on a set of probability vectors, and know of no set that meets them all but that of the quantum states. They guess that the fourth one, on maximally distant states, might be crucial for getting quantum theory back ([arXiv:0910.2750](https://arxiv.org/abs/0910.2750), pp. 7, 8 and 15).<br>
 *Answer.* The four are not enough. If *d* ≥ 3 and there is a SIC in dimension *d*, there are other sets that meet them. [The same page](applications/any-two-states.md#remarks), Remark 4.
