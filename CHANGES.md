@@ -8,7 +8,7 @@
 - The main page opens with the result, and the diagram of the papers shows it as a solid circle.
 - The proof on settled questions: Theorem 4 holds for every probability law on the hidden states. So with infinitely many exclusive states there is no σ-finite measure with respect to which all states have densities. With finitely many, countably many hidden states are enough if settled questions may leave a trace (Theorem 6). The construction of Theorem 5 also gives a model in finite dimension.
 - Closed questions: number 8 is that of Cassinelli and Lahti, whose projection postulate contains the chain law. Under the axioms of von Neumann and of Landsman the case of three exclusive states stays open.
-- Closed questions: number 12 is new, a question of Montina on the number of hidden states. Number 3 is about perfect systems, for which the answer is yes, and it names the earlier work on power cones.
+- Closed questions: number 12 is new, a question of Montina on the number of hidden states. Number 3 is about perfect systems, for which the answer is yes, and it names the earlier work on power cones. Number 9 says that the condition of 2017 is not enough if it is asked of one set of states.
 - The page on *q* says what Fuchs, Stacey and Weiss have on this number, and that the condition of 2017 on smaller qplexes has other solutions if it is asked only of finitely many sets of states. This is shown on the page of the proof, in Remark 1.
 - The main page names earlier work on the rule about round trips, by Garner, Müller and Dahlsten.
 - The pages have the address [chainlaw.ante.institute](https://chainlaw.ante.institute/).

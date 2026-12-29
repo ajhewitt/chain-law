@@ -10,14 +10,14 @@ Each of these questions on the foundations of quantum theory was asked, or left 
 | [2](#q2) | Barnum and Hilgert 2019 | The same. And can a self-dual cone take the place of the symmetry? | Yes. No. |
 | [3](#q3) | Barnum, Barrett, Krumm and Müller 2015 | Can the cone over a puffed-up triangle be self-dual? Are spectra unique in a perfect system? | Yes, to both |
 | [4](#q4) | Niestegge 2024 | Are there more self-dual cones of a certain kind than those of the Jordan algebras? | No |
-| [5](#q5) | Guz 1980 | On which numbers can the space of quantum logic be built? | With the chain law, on the real numbers, the complex numbers and the quaternions |
+| [5](#q5) | Guz 1980 | On which numbers can the space of quantum logic be built? | With the chain law, on the real numbers, the complex numbers and the quaternions, or parts of them |
 | [6](#q6) | Zhong 2015 | How are the numbers of the space related to the real ones? Are its probabilities the usual ones? | They are part of one of these three systems. Yes. |
 | [7](#q7) | Cassinelli and Lahti 2016 | Do the probabilities come from the inner product? | With the projection postulate, yes |
-| [8](#q8) | Cassinelli and Lahti 2016 | What about systems with exactly three exclusive states? | With the projection postulate, quantum theory and one exception |
-| [9](#q9) | Appleby, Fuchs, Stacey and Zhu 2017 | If all parts of a qplex are smaller qplexes, is it quantum theory? | Yes |
+| [8](#q8) | Cassinelli and Lahti 2016 | What about systems with exactly three exclusive states? | With the projection postulate, the same three systems of numbers and one exception |
+| [9](#q9) | Appleby, Fuchs, Stacey and Zhu 2017 | If a qplex is made of smaller qplexes, down to qubits, is it quantum theory? | Asked of one set of states, no. Asked of every set, yes. |
 | [10](#q10) | Appleby, Ericsson and Fuchs 2011 | Do four conditions on a set of probability vectors single out the quantum states? | No |
 | [11](#q11) | Aaronson, Bouland, Chua and Lowther 2013 | In infinite dimension, can all pairs of states that do not exclude each other share hidden states in one model, with one law chosen for each state? | No, but in a separable space those of a dense set can |
-| [12](#q12) | Montina 2010 | If there are finitely many exclusive states, are countably many hidden states enough? | Yes |
+| [12](#q12) | Montina 2010 | If there are finitely many exclusive states, are countably many hidden states enough? | Yes, for all questions in a row |
 
 ## States that can be mixed
 
@@ -51,7 +51,7 @@ Each of these questions on the foundations of quantum theory was asked, or left 
 ## Applications
 
 <a name="q9"></a>**9. Appleby, Fuchs, Stacey and Zhu 2017.** Take *d* mutually maximally distant pure states of a qplex, let any *d* − 1 of them define a smaller qplex, and so on down to two. They saw no way to meet this condition other than quantum theory ([arXiv:1612.03234](https://arxiv.org/abs/1612.03234), Section VII, p. 24).<br>
-*Answer.* There is none if the condition is asked of every such set of states. If it is asked only of finitely many sets, there are others. [When any two states define a qubit](applications/any-two-states.md), Theorem 1 and Remark 1; the proof uses Paper 0.
+*Answer.* They ask this of one set of *d* states. Then there are other ways, and also for any finite number of sets, if *d* ≥ 3 and there is a SIC in dimension *d*. If the condition is asked of every set, there is none. [When any two states define a qubit](applications/any-two-states.md), Remark 1 and Theorem 1; the proof of the theorem uses Paper 0.
 
 <a name="q10"></a>**10. Appleby, Ericsson and Fuchs 2011.** They have four conditions on a set of probability vectors, and know of no set that meets them all but that of the quantum states. They guess that the fourth one, on maximally distant states, might be crucial for getting quantum theory back ([arXiv:0910.2750](https://arxiv.org/abs/0910.2750), pp. 7, 8 and 15).<br>
 *Answer.* The four are not enough. If *d* ≥ 3 and there is a SIC in dimension *d*, there are other sets that meet them. [The same page](applications/any-two-states.md#remarks), Remark 4.
