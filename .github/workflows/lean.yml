@@ -1,0 +1,56 @@
+# A machine of GitHub builds the library in Lean from scratch, checks it with two programs, and signs the result.
+# For a release it also puts the certificate and the proof beside the release.
+name: Lean
+on:
+  push:
+    branches: [next]
+    paths:
+      - "lean/**/*.lean"
+      - "lean/lakefile.toml"
+      - "lean/lake-manifest.json"
+      - "lean/lean-toolchain"
+      - "lean/certificate/certificate.sh"
+      - ".github/workflows/lean.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: write            # for the files beside a release
+  id-token: write            # for the signature
+  attestations: write
+  artifact-metadata: write
+jobs:
+  certificate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build every file
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          lake-package-directory: lean
+          auto-config: false
+          build: true
+          use-github-cache: false # nothing of an earlier run is used again
+      - name: Check with two programs
+        working-directory: lean
+        env:
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          sh certificate/certificate.sh "$RUNNER_TEMP/out"
+          { echo '```'; cat "$RUNNER_TEMP/out/certificate.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Certificate::$(sed -z 's/%/%25/g; s/\n/%0A/g' "$RUNNER_TEMP/out/certificate.txt")"
+      - name: Sign
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            ${{ runner.temp }}/out/certificate.txt
+            ${{ runner.temp }}/out/boundary.ndjson.xz
+      - name: Put both beside the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" "$RUNNER_TEMP/out/certificate.txt" "$RUNNER_TEMP/out/boundary.ndjson.xz" --clobber --repo "$GITHUB_REPOSITORY"
