@@ -2,7 +2,7 @@
 
 *The proof for the page [Is something hidden behind the state?](hidden-states.md)*
 
-A question is *settled* in a state if it can have only one answer there. Suppose that there are hidden states, so that every pure state comes with a probability law on them. If settled questions leave these laws as they are, the laws of any two different pure states are disjoint, from dimension three on ([Theorem 1](#the-theorem)). If the two states are not too close to each other, it is enough to assume this for one of them ([Theorem 2](#one-state-alone)), and otherwise it is not ([Theorem 3](#models-with-overlap)). Without the assumption the laws can overlap. [Titov 2026](https://github.com/OpenRSI-Foundation/physics-commons/issues/435) has shown this in every finite dimension, for all measurements in a row, with one law for each pure state. In infinite dimension this cannot be done for all pure states ([Theorem 4](#infinite-dimension)), but in a separable space it can be done for those of a dense subspace ([Theorem 5](#infinite-dimension)).
+A question is *settled* in a state if it can have only one answer there. Suppose that there are hidden states, so that every pure state comes with a probability law on them. If settled questions leave these laws as they are, the laws of any two different pure states are disjoint, from dimension three on ([Theorem 1](#the-theorem)). If the two states are not too close to each other, it is enough to assume this for one of them ([Theorem 2](#one-state-alone)), and otherwise it is not ([Theorem 3](#models-with-overlap)). Without the assumption the laws can overlap. [Titov 2026](https://github.com/OpenRSI-Foundation/physics-commons/issues/435) has shown this in every finite dimension, for all measurements in a row, with one law for each pure state. In infinite dimension this cannot be done for all pure states ([Theorem 4](#infinite-dimension)), but in a separable space it can be done for those of a dense subspace ([Theorem 5](#infinite-dimension)). In finite dimension countably many hidden states are enough without the assumption. With it they are enough only in dimension two ([Theorem 6](#how-many-hidden-states)).
 
 ## The setting
 
@@ -113,7 +113,7 @@ In infinite dimension the laws of states that are not orthogonal cannot always o
 
 The distance of two pure states *x* and *y* is √(1 − *T*(*x*, *y*)) here. With it the pure states form a complete metric space. A set of pure states is *meagre* if it is the union of countably many sets whose closures have no inner points. By Baire's theorem a meagre set contains no ball.
 
-> **Theorem 4.** Let *μ* be a law of a pure state in a model.<br>
+> **Theorem 4.** Let *μ* be a probability law on Λ in a model, for example a law of a pure state.<br>
 > (a) For every *ε* > 0 the pure states that have a law whose overlap with *μ* is at least *ε* form a set with compact closure.<br>
 > (b) If *H* has infinite dimension, the pure states that have a law which is not disjoint from *μ* form a meagre set. So as close as you like to every pure state there is one all of whose laws are disjoint from *μ*.
 
@@ -131,7 +131,11 @@ For every *j* let *ν*<sub>*j*</sub> be a law of *y*<sub>*j*</sub> with *ω*(*μ
 
 (b) In infinite dimension every ball contains infinitely many pure states that have the same positive distance from each other. So a compact set has no inner points. The set in (b) is the union of the sets in (a) for *ε* = 1, 1/2, 1/3, …, so it is meagre. ∎
 
-The questions in this proof form a single measurement. So the theorem also holds for models that are only about single measurements, with any finite number of results. For every finite dimension [Aaronson, Bouland, Chua and Lowther 2013](https://doi.org/10.1103/PhysRevA.88.032111) have such a model, in which one law can be chosen for each state such that any two of them overlap unless the states are orthogonal, and they asked what can be said about infinite dimension. By (b) there is no such model there.
+> **Corollary.** If *H* has infinite dimension, there is no σ-finite measure on Λ such that every pure state has a law with a density with respect to it. The pure states that have one form a meagre set.
+
+For such a measure has the same null sets as some probability law *μ*, and a law with a density with respect to *μ* is not disjoint from *μ*.
+
+The questions in the proof of Theorem 4 form a single measurement. So the theorem also holds for models that are only about single measurements, with any finite number of results. For every finite dimension [Aaronson, Bouland, Chua and Lowther 2013](https://doi.org/10.1103/PhysRevA.88.032111) have such a model, in which one law can be chosen for each state such that any two of them overlap unless the states are orthogonal, and they asked what can be said about infinite dimension. By (b) there is no such model there.
 
 Lemma 3 is a variant of Theorem 11(i) of [Saha, Ray, Manna and Leifer 2026](https://arxiv.org/abs/2612.34376), and the step from there to the sum of the overlaps is that of their Theorem 2. The sets of states for which there is such a measurement were characterized by [Johnston, Russo and Sikora 2025](https://doi.org/10.22331/q-2025-02-04-1622), who also treat equal inner products (Theorem 3.2 and Example 3.3). That in infinite dimension no hidden state fits all states of a ball follows from Theorem 1 of [Patra, Pironio and Massar 2013](https://doi.org/10.1103/PhysRevLett.111.090402).
 
@@ -144,6 +148,40 @@ The set in (b) can still contain all states of a dense subspace that are not ort
 Let *y* and *z* be unit vectors in *E* that are not orthogonal. It is enough to find one of these operators that is below both. For *v* ∈ *H* the absolute value of ⟨*y*, *v*⟩ is at most ‖*y*‖<sub>*E*</sub>‖*D*<sup>1/2</sup>*v*‖. So if *q* = *y* + *e* and *η* = ‖*e*‖<sub>*E*</sub>, the projections satisfy *q* − *y* ≤ (2*η*‖*y*‖<sub>*E*</sub> + *η*²)*D*. Choose *n* with tr *D*/*n* < 1 − √(1 − *T*(*y*, *z*)), and then *q* and *r* in *Q* so close to *y* and *z* in the norm of *E* that *q* − *y* ≤ *D*/*n*, *r* − *z* ≤ *D*/*n* and tr *D*/*n* < 1 − √(1 − *T*(*q*, *r*)) = tr *l*(*q*, *r*). Then *l*(*q*, *r*) − *D*/*n* has a positive trace, and it is at most *q* − *D*/*n* ≤ *y* and at most *r* − *D*/*n* ≤ *z*. ∎
 
 For an oscillator in one dimension with the number operator *N* take *D* = (1 + *N*)<sup>−2</sup>. Then *E* consists of the vectors for which the energy has a finite mean square. So for these states, too, hidden states that fit several of them cannot be excluded without a further assumption, such as that of Theorem 1.
+
+## How many hidden states
+
+Finitely many hidden states are never enough, as [Hardy 2004](https://doi.org/10.1016/j.shpsb.2003.12.001) has shown. Are countably many enough? [Montina 2010](https://casinoqmc.net/tti_talks/deBB_10/montina_tti2010.pdf) asked this in a talk (slide 11). The answer depends on the dimension, and on whether settled questions may leave a trace:
+
+| Dimension | Settled questions may leave a trace | No settled question leaves a trace |
+|:-:|:-:|:-:|
+| 2 | yes | yes |
+| 3, 4, … | yes | no |
+| infinite | no | no |
+
+In infinite dimension there is not even a σ-finite measure with respect to which all laws have densities, by the corollary to Theorem 4. In finite dimension we have:
+
+> **Theorem 6.** Let *H* have finite dimension. There is a model with countably many hidden states.
+
+*Proof.* A *history* is a finite sequence of questions with their answers, and ∅ is the empty one. For a history *h* and a question let *h*1 and *h*0 be *h* followed by the yes and by the no. We consider functions *F* of the histories with *F*(*h*) = *F*(*h*1) + *F*(*h*0) for every question. For a Hermitian operator *a* let *F*<sub>*a*</sub>(*h*) be the trace of the operator to which the answers in *h* take *a*. This is such a function. As for the common part above, let *R*(*F*)(∅) = *F*(∅)<sup>+</sup> and
+
+> *R*(*F*)(*hi*) = *R*(*F*)(*h*) *F*(*hi*)<sup>+</sup> / (*F*(*h*1)<sup>+</sup> + *F*(*h*0)<sup>+</sup>)
+
+for *i* = 1 and *i* = 0, or 0 if *R*(*F*)(*h*) = 0. If *R*(*F*)(*h*) > 0, then *F*(*h*) > 0, and the denominator is positive. So *R*(*F*) is again such a function. It is never negative, and *R*(*F*) = *F* if *F* ≥ 0.
+
+(1) *If F ≤ G, then R(F) ≤ R(G).* For *R*(*F*)(*h*) is the product of *F*(*h*)<sup>+</sup> and of one factor for every question in *h*. If *s* and *t* are the values of *F* after its two answers, the factor is (*s* + *t*)<sup>+</sup>/(*s*<sup>+</sup> + *t*<sup>+</sup>), or 0 if neither is positive. It does not become smaller if *s* or *t* grows, because for *s* + *t* > 0 it is 1 minus the sum of the negative parts divided by the sum of the positive parts.
+
+(2) A *form* is a function that one gets from functions *F*<sub>*a*</sub> by finitely many sums, differences and applications of *R*. It is *rational* if the matrices of these *a* in a fixed orthonormal basis have rational components. There are countably many rational forms. *For every form F and every ε > 0 there are rational forms G ≤ F ≤ G′ with G′(∅) − G(∅) ≤ ε.* For *F*<sub>*a*</sub> this is so because the dimension is finite: there are such matrices with *b* ≤ *a* ≤ *b*′ and tr *b*′ − tr *b* ≤ *ε*. It carries over to sums and differences, and by (1) also from *F* to *R*(*F*), with *R*(*G*) and *R*(*G*′).
+
+(3) *Every form F ≥ 0 is a sum of countably many rational forms G ≥ 0.* Let *F*(∅) > 0, since otherwise *F* = 0. By (2) there is a rational form *G* ≤ *F* with *G*(∅) ≥ *F*(∅)/2. Then 0 ≤ *R*(*G*) ≤ *R*(*F*) = *F*. The form *F* − *R*(*G*) is never negative, and its value at ∅ is at most half that of *F*. Go on with it. What is left after *n* steps is at most 2<sup>−*n*</sup>*F*(∅) for every history.
+
+(4) *If F is a form and i an answer to a question, then F<sub>i</sub>(h) = F(ih) is a form, too.* Here *ih* is the history that begins with *i* and goes on with *h*. For *F*<sub>*a*</sub> this function belongs to the operator to which *i* takes *a*. For *R*(*F*) it is *cR*(*F*<sub>*i*</sub>), where *c* is *F*(∅)<sup>+</sup> divided by *F*(1)<sup>+</sup> + *F*(0)<sup>+</sup>, or 0. And a form times a number *c* ≥ 0 is a form, because *cF*<sub>*a*</sub> = *F*<sub>*ca*</sub> and *cR*(*F*) = *R*(*cF*).
+
+Now let the hidden states be the rational forms *F* ≥ 0 with *F*(∅) > 0. By (4) and (3) *F*<sub>*i*</sub> is a sum of rational forms *G*<sub>1</sub>, *G*<sub>2</sub>, … ≥ 0 for each answer *i*. In the hidden state *F* let the answer be *i* and the next hidden state *G*<sub>*n*</sub> with probability *G*<sub>*n*</sub>(∅)/*F*(∅). By induction on the length, a history *h* then has the probability *F*(*h*)/*F*(∅). For a pure state *x* write *F*<sub>*x*</sub> as such a sum, too, and let the hidden state be *G*<sub>*n*</sub> with probability *G*<sub>*n*</sub>(∅). Then *h* has the probability Σ<sub>*n*</sub> *G*<sub>*n*</sub>(*h*) = *F*<sub>*x*</sub>(*h*), as it should be. ∎
+
+**If no settled question leaves a trace.** From dimension three on the laws of different pure states are then disjoint (Theorem 1). So in a model with countably many hidden states at most countably many pure states have a law on which no settled question leaves a trace: each of these laws has a hidden state of positive probability that none of the others has. In dimension two it is different. If a question can have both answers, each of them asks for a single state, and after the answer this is the state. So choose one law for every pure state in the model of Theorem 6, and after each such answer draw the hidden state anew from the law of this state. Then all probabilities remain right, and no settled question leaves a trace.
+
+**Other changes.** The proof of Theorem 6 also works for all other measurements with finitely many results that are allowed above, and so for single changes that can be undone, such as a rotation: they count as measurements with one result. It does not give a model for changes that go on continuously. For these [Montina 2011](https://doi.org/10.1103/PhysRevA.83.032107) has shown that the hidden states need at least as many dimensions as the pure states, under three conditions: the hidden state is all that is remembered, its probabilities are regular in a certain sense, and its changes are invertible, so that it can be reached again from every hidden state that can follow it.
 
 ## Remarks
 

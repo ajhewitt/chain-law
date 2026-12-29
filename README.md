@@ -120,13 +120,13 @@ Paper 5 makes the same two assumptions about probabilities, and its proof says w
 - *You like geometry:* begin with Paper 2, then read Papers 1 and 3.
 - *You think of states as the points of a convex set:* begin with Paper 0.
 - *You come from QBism:* read [what *q* counts, and when it is 2](applications/urgleichung.md); closes [\[9\]](questions.md#q9) [\[10\]](questions.md#q10).
-- *You ask whether the state is real or only knowledge:* read [whether something is hidden behind it](applications/hidden-states.md); closes [\[11\]](questions.md#q11).
+- *You ask whether the state is real or only knowledge:* read [whether something is hidden behind it](applications/hidden-states.md); closes [\[11\]](questions.md#q11) [\[12\]](questions.md#q12).
 - *You want to know exactly what goes in and what comes out:* [the boundary of the project](lean/README.md) states the result in the language of the proof checker Lean, which has checked every proof, and [this page](lean/Reconstruction/README.md) says how the proof goes. The folder has the main results of the papers, too, of Paper 0 those in finite dimension.
 - *You want to know what is settled here:* the page of [closed questions](questions.md) says who asked them, and where the answers are. The numbers behind the word “closes” lead there.
 - *You want to check a formula or an example:* every repository has a folder `anc` with scripts for this.
 
 ## Citing and licence
 
-Please cite the papers; the DOIs above always lead to the current versions. For the result at the end, for the theorems on the pages of applications, and for the proofs in Lean, please cite this repository. Version 1.0 is archived on Zenodo as [doi:10.5281/zenodo.25723173](https://doi.org/10.5281/zenodo.25723173), and [doi:10.5281/zenodo.25723172](https://doi.org/10.5281/zenodo.25723172) always leads to the current version. These pages and their pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. The Lean files in the folder `lean` are licensed under the [Apache License 2.0](lean/LICENSE). Claude (Anthropic) was used throughout this work, as each paper says, and also for these pages; a few ideas began with ChatGPT (OpenAI). The author is responsible for the content.
+Please cite the papers; the DOIs above always lead to the current versions. For the result at the end, for the theorems on the pages of applications, and for the proofs in Lean, please cite this repository. All versions are archived on Zenodo, and [doi:10.5281/zenodo.25723172](https://doi.org/10.5281/zenodo.25723172) always leads to the current one. These pages and their pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. The Lean files in the folder `lean` are licensed under the [Apache License 2.0](lean/LICENSE). Claude (Anthropic) was used throughout this work, as each paper says, and also for these pages; a few ideas began with ChatGPT (OpenAI). The author is responsible for the content.
 
 Alastair Hewitt, antÉ – Institute for Research in Anticipatory Systems, ORCID [0009-0005-0373-993X](https://orcid.org/0009-0005-0373-993X)
