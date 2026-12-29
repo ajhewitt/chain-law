@@ -87,7 +87,7 @@ Paper 0 asks where the chain law comes from. Papers 1 to 5 begin with it. Each o
 
 ## What it takes in the end
 
-Each paper takes something away. How far can this go? In the end there are only questions, their answers, and a ranking: of two sequences of answers, which is the more plausible? No probability is given, no state and no space. Three plain conditions go with the ranking. A question put again at once gets the same answer. The more plausible a yes, the less plausible its no. And an advantage, repeated often enough, makes up for any loss. Then there are two assumptions.
+Each paper takes something away. How far can this go? In the end there are only questions, their answers, and a ranking: of two sequences of answers, which is the more plausible? That any two can be compared is an assumption, too. No probability is given, no state and no space. Three plain conditions go with the ranking. A question put again at once gets the same answer. The more plausible a yes, the less plausible its no. And an advantage, repeated often enough, makes up for any loss. Then there are two assumptions.
 
 1. **What a state settles makes no difference to it.** Every state is pure: a question of its own singles it out. And asking beforehand what it settles makes no difference to finding it, which is the chain law.
 2. **The order of two questions in some round trip matters. The order of this round trip and any other does not.**
@@ -98,7 +98,7 @@ So four of the six sentences of [the textbook](#what-the-textbook-takes-for-gran
 
 What is a round trip? Send vertically polarized light into the two arms of an interferometer. In one arm, let it pass a polarizer for diagonal light, then one for circular light, and then one for vertical light. It has made a round trip: its polarization is what it was. But it is weaker, and its phase against the other arm has shifted by 45 degrees. Exchange the diagonal and the circular polarizer, and the phase shifts by 45 degrees the other way. So the order of two questions in a round trip matters. Two whole round trips can be exchanged, since each of them only changes the strength and the phase. For the result it is enough to know this of a single round trip, and for light in a single state. A [worked example](examples/round-trip.md) has the numbers.
 
-Paper 5 makes the same two assumptions about probabilities, and its proof says what the space is made of:
+Paper 5 makes these two assumptions about probabilities, the second one for any two round trips, and its proof says what the space is made of:
 
 - **Its vectors are changes.** Each records what it changes to put a question.
 - **The imaginary unit is a difference in order.** Up to a factor, it is the difference between the two orders of two questions in a round trip.
@@ -121,12 +121,12 @@ Paper 5 makes the same two assumptions about probabilities, and its proof says w
 - *You think of states as the points of a convex set:* begin with Paper 0.
 - *You come from QBism:* read [what *q* counts, and when it is 2](applications/urgleichung.md); closes [\[9\]](questions.md#q9) [\[10\]](questions.md#q10).
 - *You ask whether the state is real or only knowledge:* read [whether something is hidden behind it](applications/hidden-states.md); closes [\[11\]](questions.md#q11) [\[12\]](questions.md#q12).
-- *You want to know exactly what goes in and what comes out:* [the boundary of the project](lean/README.md) states the result in the language of the proof checker Lean, which has checked every proof, and [this page](lean/Reconstruction/README.md) says how the proof goes. The folder has the main results of the papers, too, of Paper 0 those in finite dimension.
+- *You want to know exactly what goes in and what comes out:* [the boundary of the project](lean/README.md) states the result in the language of the proof checker Lean, which has checked its proof, and [this page](lean/Reconstruction/README.md) says how the proof goes. The folder has the main results of the papers, too, of Paper 0 those in finite dimension. The proofs on the pages of applications are not in it.
 - *You want to know what is settled here:* the page of [closed questions](questions.md) says who asked them, and where the answers are. The numbers behind the word “closes” lead there.
 - *You want to check a formula or an example:* every repository has a folder `anc` with scripts for this.
 
 ## Citing and licence
 
-Please cite the papers; the DOIs above always lead to the current versions. For the result at the end, for the theorems on the pages of applications, and for the proofs in Lean, please cite this repository. All versions are archived on Zenodo, and [doi:10.5281/zenodo.25723172](https://doi.org/10.5281/zenodo.25723172) always leads to the current one. These pages and their pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. The Lean files in the folder `lean` are licensed under the [Apache License 2.0](lean/LICENSE). Claude (Anthropic) was used throughout this work, as each paper says, and also for these pages; a few ideas began with ChatGPT (OpenAI). The author is responsible for the content.
+The papers are preprints. Please cite them; the DOIs above always lead to the current versions. For the result at the end, for the theorems on the pages of applications, and for the proofs in Lean, please cite this repository. All versions are archived on Zenodo, and [doi:10.5281/zenodo.25723172](https://doi.org/10.5281/zenodo.25723172) always leads to the current one. These pages and their pictures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), like the papers. The Lean files in the folder `lean` are licensed under the [Apache License 2.0](lean/LICENSE). Claude (Anthropic) was used throughout this work, as each paper says, and also for these pages; a few ideas began with ChatGPT (OpenAI). The author is responsible for the content.
 
 Alastair Hewitt, antÉ – Institute for Research in Anticipatory Systems, ORCID [0009-0005-0373-993X](https://orcid.org/0009-0005-0373-993X)

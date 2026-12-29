@@ -43,7 +43,7 @@ For (f) we need to say what a state is. A sequence is *possible* if it is not th
 - **(i)** (`OrderMatters`) *y*′*z*′*b*′ and *z*′*y*′*b*′ are excursions and lead *x* to two different states.
 - **(j)** (`Exchanges`) If *L* is an excursion, then *y*′*z*′*b*′*L* and *Ly*′*z*′*b*′ lead *x* to the same state.
 
-In an interferometer, *a* and *b* are two polarizations in one arm, and *x* is light in both arms. A [worked example](../../examples/round-trip.md) has the numbers. Paper 5 makes these two assumptions about probabilities, and it takes three states that exclude one another. Here they come out, and no number is given to anything.
+In an interferometer, *a* and *b* are two polarizations in one arm, and *x* is light in both arms. A [worked example](../../examples/round-trip.md) has the numbers. Paper 5 makes these two assumptions about probabilities, the second one for any two excursions, and it takes three states that exclude one another. Here they come out, and no number is given to anything.
 
 **What comes out.** There are a complex Hilbert space of dimension at least three, a unit vector *e* in it, and for every answer *Q* a projection *Q̂*, with 1 − *Q̂* for its no, such that *w* ≽ *v* exactly if *P*(*w*) ≥ *P*(*v*), where
 
@@ -72,7 +72,7 @@ If *Q* leads from *x* to *y*, then *Q* ∼ *Qy* ∼ *y* in the state *x*, by (h)
 
 **4. Numbers.** By Hölder’s theorem the round trips from a state have numbers, which are multiplied if one trip follows the other. As in Paper 4, they come from numbers *p*(*x*, *y*) for the single steps, and (h) becomes the chain law for *p*. Nothing is known yet about sums. The theorem of Paper 3 leaves three cases. Either of the two numbers for a yes and its no the larger one is always 1. Then some answers would cost nothing without being certain, against step 1. Or both can be as small as you like. This contradicts (e): of the tests on one line, those with a less plausible yes than a given one have a more plausible no. Or, once the scale is changed, the two numbers add up to 1. This is the case that is left.
 
-**5. The space.** The products of these numbers along the sequences are probabilities, and they satisfy the assumptions of Paper 5. Its theorem gives the complex Hilbert space, the projections, the rays and the rule of Lüders. And of two sequences with different probabilities the more probable one is the more plausible.
+**5. The space.** The products of these numbers along the sequences are probabilities, and they satisfy the assumptions of Paper 5. The second one is given here only for one round trip and one state, and it follows for all of them (`all_round_trips`). The theorem of that paper gives the complex Hilbert space, the projections, the rays and the rule of Lüders. And of two sequences with different probabilities the more probable one is the more plausible.
 
 **6. Equal probabilities tie.** Suppose that among sequences with the same probability those that lead to *y* came before those that lead to *s*. By step 2 this does not depend on the sequences. Take a state *x* in which *y* and *s* are equally probable. By (e), what the no to *s* leaves of *x* then comes before what the no to *y* leaves of *x*. The space has room for two triples of states that exclude one another, *y*, *b*, *c* and *s*, *a*, *d*, and for three such states *x*, by which “*y* before *s*” turns into “*a* before *b*”, then into “*c* before *d*”, and then into “*s* before *y*”.
 
