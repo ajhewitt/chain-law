@@ -8,6 +8,7 @@
 - The main page opens with the result, and the diagram of the papers shows it as a solid circle.
 - The proof on settled questions: Theorem 4 holds for every probability law on the hidden states. So with infinitely many exclusive states there is no common measure with respect to which all states have densities. With finitely many, countably many hidden states are enough if settled questions may leave a trace (Theorem 6).
 - Closed questions: number 8 is that of Cassinelli and Lahti, whose projection postulate contains the chain law. Under the axioms of von Neumann and of Landsman the case of three exclusive states stays open.
+- Closed questions: number 12 is new, a question of Montina on the number of hidden states.
 - The main page names earlier work on the rule about round trips, by Garner, Müller and Dahlsten.
 - The pages have the address [chainlaw.ante.institute](https://chainlaw.ante.institute/).
 - The page on Lean says how many lines there are, and names ChatGPT beside Claude.

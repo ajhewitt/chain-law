@@ -17,6 +17,7 @@ Each of these questions on the foundations of quantum theory was asked, or left 
 | [9](#q9) | Appleby, Fuchs, Stacey and Zhu 2017 | If all parts of a qplex are smaller qplexes, is it quantum theory? | Yes |
 | [10](#q10) | Appleby, Ericsson and Fuchs 2011 | Do four conditions on a set of probability vectors single out the quantum states? | No |
 | [11](#q11) | Aaronson, Bouland, Chua and Lowther 2013 | In infinite dimension, can all pairs of states that do not exclude each other share hidden states in one model, with one law chosen for each state? | No, but in a separable space those of a dense set can |
+| [12](#q12) | Montina 2010 | If there are finitely many exclusive states, are countably many hidden states enough? | Yes |
 
 ## States that can be mixed
 
@@ -57,5 +58,8 @@ Each of these questions on the foundations of quantum theory was asked, or left 
 
 <a name="q11"></a>**11. Aaronson, Bouland, Chua and Lowther 2013.** For every finite dimension they have a model for single measurements in which one law can be chosen for each state such that any two states that do not exclude each other share hidden states. What can be said about infinite dimension they left open ([Phys. Rev. A 88, 032111](https://doi.org/10.1103/PhysRevA.88.032111), Section 4).<br>
 *Answer.* There is no such model for all states. For every law of a state there are other states, as close to every state as you like, that share no hidden state with it, whatever law they have. But in a separable space there is a model in which all pairs from a dense set of states share hidden states, unless they exclude each other, and it has the right probabilities for all measurements in a row. [Settled questions and hidden states](applications/settled-questions.md#infinite-dimension), Theorems 4 and 5.
+
+<a name="q12"></a>**12. Montina 2010.** By [Hardy's theorem](https://doi.org/10.1016/j.shpsb.2003.12.001) even the smallest quantum system needs infinitely many hidden states. Montina notes that a countable set would satisfy this, and calls it a weak condition ([Phys. Lett. A 375, 1385](https://doi.org/10.1016/j.physleta.2011.02.010), introduction). In a talk he asked whether such a set is enough ([slides](https://casinoqmc.net/tti_talks/deBB_10/montina_tti2010.pdf), p. 11). Dakić, Šuvakov, Paterek and Brukner had stated that there must be at least as many hidden states as pure states ([Phys. Rev. Lett. 101, 190402](https://doi.org/10.1103/PhysRevLett.101.190402), p. 4). But the theorem that they cite for this has conditions on how the hidden states change.<br>
+*Answer.* If there are finitely many exclusive states, countably many hidden states are enough, for all questions in a row. If there are infinitely many, they are not. And if no settled question leaves a trace, they are enough only for two exclusive states. [Settled questions and hidden states](applications/settled-questions.md#how-many-hidden-states), Theorem 6 and the table above it.
 
 [Back to the main page](README.md)
