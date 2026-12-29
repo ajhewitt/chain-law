@@ -13,7 +13,7 @@ Each of these questions on the foundations of quantum theory was asked, or left 
 | [5](#q5) | Guz 1980 | On which numbers can the space of quantum logic be built? | With the chain law, on the real numbers, the complex numbers and the quaternions, or parts of them |
 | [6](#q6) | Zhong 2015 | How are the numbers of the space related to the real ones? Are its probabilities the usual ones? | They are part of one of these three systems. Yes. |
 | [7](#q7) | Cassinelli and Lahti 2016 | Do the probabilities come from the inner product? | With the projection postulate, yes |
-| [8](#q8) | Cassinelli and Lahti 2016 | What about systems with exactly three exclusive states? | With the projection postulate, the same three systems of numbers and one exception |
+| [8](#q8) | Cassinelli and Lahti 2016 | What about systems with exactly three exclusive states? | With the projection postulate, the same three systems of numbers and one exception, or parts of them |
 | [9](#q9) | Appleby, Fuchs, Stacey and Zhu 2017 | If a qplex is made of smaller qplexes, down to qubits, is it quantum theory? | Asked of one set of states, no. Asked of every set, yes. |
 | [10](#q10) | Appleby, Ericsson and Fuchs 2011 | Do four conditions on a set of probability vectors single out the quantum states? | No |
 | [11](#q11) | Aaronson, Bouland, Chua and Lowther 2013 | In infinite dimension, can all pairs of states that do not exclude each other share hidden states in one model, with one law chosen for each state? | No, but in a separable space those of a dense set can |
