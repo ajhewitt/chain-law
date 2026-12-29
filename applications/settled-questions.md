@@ -151,7 +151,7 @@ For an oscillator in one dimension with the number operator *N* take *D* = (1 + 
 
 ## How many hidden states
 
-Finitely many hidden states are never enough, as [Hardy 2004](https://doi.org/10.1016/j.shpsb.2003.12.001) has shown. Are countably many enough? This depends on the dimension, and on whether settled questions may leave a trace:
+Finitely many hidden states are never enough, as [Hardy 2004](https://doi.org/10.1016/j.shpsb.2003.12.001) has shown. Are countably many enough? [Montina 2010](https://casinoqmc.net/tti_talks/deBB_10/montina_tti2010.pdf) asked this in a talk (slide 11). The answer depends on the dimension, and on whether settled questions may leave a trace:
 
 | Dimension | Settled questions may leave a trace | No settled question leaves a trace |
 |:-:|:-:|:-:|
