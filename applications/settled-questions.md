@@ -113,7 +113,7 @@ In infinite dimension the laws of states that are not orthogonal cannot always o
 
 The distance of two pure states *x* and *y* is √(1 − *T*(*x*, *y*)) here. With it the pure states form a complete metric space. A set of pure states is *meagre* if it is the union of countably many sets whose closures have no inner points. By Baire's theorem a meagre set contains no ball.
 
-> **Theorem 4.** Let *μ* be a law of a pure state in a model.<br>
+> **Theorem 4.** Let *μ* be a probability law on Λ in a model, for example a law of a pure state.<br>
 > (a) For every *ε* > 0 the pure states that have a law whose overlap with *μ* is at least *ε* form a set with compact closure.<br>
 > (b) If *H* has infinite dimension, the pure states that have a law which is not disjoint from *μ* form a meagre set. So as close as you like to every pure state there is one all of whose laws are disjoint from *μ*.
 
@@ -131,7 +131,11 @@ For every *j* let *ν*<sub>*j*</sub> be a law of *y*<sub>*j*</sub> with *ω*(*μ
 
 (b) In infinite dimension every ball contains infinitely many pure states that have the same positive distance from each other. So a compact set has no inner points. The set in (b) is the union of the sets in (a) for *ε* = 1, 1/2, 1/3, …, so it is meagre. ∎
 
-The questions in this proof form a single measurement. So the theorem also holds for models that are only about single measurements, with any finite number of results. For every finite dimension [Aaronson, Bouland, Chua and Lowther 2013](https://doi.org/10.1103/PhysRevA.88.032111) have such a model, in which one law can be chosen for each state such that any two of them overlap unless the states are orthogonal, and they asked what can be said about infinite dimension. By (b) there is no such model there.
+> **Corollary.** If *H* has infinite dimension, there is no σ-finite measure on Λ such that every pure state has a law with a density with respect to it. The pure states that have one form a meagre set.
+
+For such a measure has the same null sets as some probability law *μ*, and a law with a density with respect to *μ* is not disjoint from *μ*.
+
+The questions in the proof of Theorem 4 form a single measurement. So the theorem also holds for models that are only about single measurements, with any finite number of results. For every finite dimension [Aaronson, Bouland, Chua and Lowther 2013](https://doi.org/10.1103/PhysRevA.88.032111) have such a model, in which one law can be chosen for each state such that any two of them overlap unless the states are orthogonal, and they asked what can be said about infinite dimension. By (b) there is no such model there.
 
 Lemma 3 is a variant of Theorem 11(i) of [Saha, Ray, Manna and Leifer 2026](https://arxiv.org/abs/2612.34376), and the step from there to the sum of the overlaps is that of their Theorem 2. The sets of states for which there is such a measurement were characterized by [Johnston, Russo and Sikora 2025](https://doi.org/10.22331/q-2025-02-04-1622), who also treat equal inner products (Theorem 3.2 and Example 3.3). That in infinite dimension no hidden state fits all states of a ball follows from Theorem 1 of [Patra, Pironio and Massar 2013](https://doi.org/10.1103/PhysRevLett.111.090402).
 

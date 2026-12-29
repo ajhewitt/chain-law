@@ -64,7 +64,7 @@ Let every state be prepared in one fixed way. With finitely many exclusive state
 
 > **Theorem.** Let there be infinitely many exclusive states, and let a pure state be prepared in some way. Then as close as you like to every state there is one that shares no hidden state with this preparation, however it is prepared itself.
 
-This needs no assumption on the questions that a state settles, and single measurements with any finite number of results are enough to show it. But it does not decide the matter. For an oscillator in one dimension there is a model in which any two states share hidden states, unless they exclude each other, if only the mean square of the energy is finite in both. So the assumption is needed here, too. [The proofs](settled-questions.md#infinite-dimension) are on the other page.
+This needs no assumption on the questions that a state settles, and single measurements with any finite number of results are enough to show it. So the hidden states of a particle cannot be points of a space with finitely many coordinates on which every quantum state is a density, as it is for a gas. But the theorem does not decide the matter. For an oscillator in one dimension there is a model in which any two states share hidden states, unless they exclude each other, if only the mean square of the energy is finite in both. So the assumption is needed here, too. [The proofs](settled-questions.md#infinite-dimension) are on the other page.
 
 ## Three ways out
 
