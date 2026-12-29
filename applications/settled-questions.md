@@ -2,7 +2,7 @@
 
 *The proof for the page [Is something hidden behind the state?](hidden-states.md)*
 
-A question is *settled* in a state if it can have only one answer there. Suppose that there are hidden states, so that every pure state comes with a probability law on them. If settled questions leave these laws as they are, the laws of any two different pure states are disjoint, from dimension three on ([Theorem 1](#the-theorem)). If the two states are not too close to each other, it is enough to assume this for one of them ([Theorem 2](#one-state-alone)), and otherwise it is not ([Theorem 3](#models-with-overlap)). Without the assumption the laws can overlap. [Titov 2026](https://github.com/OpenRSI-Foundation/physics-commons/issues/435) has shown this in every finite dimension, for all measurements in a row, with one law for each pure state. In infinite dimension this cannot be done for all pure states ([Theorem 4](#infinite-dimension)), but in a separable space it can be done for those of a dense subspace ([Theorem 5](#infinite-dimension)). In finite dimension countably many hidden states are enough without the assumption, and never with it ([Theorem 6](#how-many-hidden-states)).
+A question is *settled* in a state if it can have only one answer there. Suppose that there are hidden states, so that every pure state comes with a probability law on them. If settled questions leave these laws as they are, the laws of any two different pure states are disjoint, from dimension three on ([Theorem 1](#the-theorem)). If the two states are not too close to each other, it is enough to assume this for one of them ([Theorem 2](#one-state-alone)), and otherwise it is not ([Theorem 3](#models-with-overlap)). Without the assumption the laws can overlap. [Titov 2026](https://github.com/OpenRSI-Foundation/physics-commons/issues/435) has shown this in every finite dimension, for all measurements in a row, with one law for each pure state. In infinite dimension this cannot be done for all pure states ([Theorem 4](#infinite-dimension)), but in a separable space it can be done for those of a dense subspace ([Theorem 5](#infinite-dimension)). In finite dimension countably many hidden states are enough without the assumption. With it they are enough only in dimension two ([Theorem 6](#how-many-hidden-states)).
 
 ## The setting
 
@@ -151,7 +151,15 @@ For an oscillator in one dimension with the number operator *N* take *D* = (1 + 
 
 ## How many hidden states
 
-Suppose that no settled question leaves a trace. From dimension three on the laws of different pure states are then disjoint (Theorem 1). So there are more than countably many hidden states, and there is no σ-finite measure with respect to which all laws have densities. Without this assumption there is still no such measure in infinite dimension, by the corollary to Theorem 4. In finite dimension, however, countably many hidden states are enough. Finitely many are not, as [Hardy 2004](https://doi.org/10.1016/j.shpsb.2003.12.001) has shown.
+Finitely many hidden states are never enough, as [Hardy 2004](https://doi.org/10.1016/j.shpsb.2003.12.001) has shown. Are countably many enough? This depends on the dimension, and on whether settled questions may leave a trace:
+
+| Dimension | Settled questions may leave a trace | No settled question leaves a trace |
+|:-:|:-:|:-:|
+| 2 | yes | yes |
+| 3, 4, … | yes | no |
+| infinite | no | no |
+
+In infinite dimension there is not even a σ-finite measure with respect to which all laws have densities, by the corollary to Theorem 4. In finite dimension we have:
 
 > **Theorem 6.** Let *H* have finite dimension. There is a model with countably many hidden states.
 
@@ -171,7 +179,9 @@ for *i* = 1 and *i* = 0, or 0 if *R*(*F*)(*h*) = 0. If *R*(*F*)(*h*) > 0, then *
 
 Now let the hidden states be the rational forms *F* ≥ 0 with *F*(∅) > 0. In the hidden state *F* the answer *i* has the probability *F*(*i*)/*F*(∅). By (4) and (3) *F*<sub>*i*</sub> is a sum of rational forms *G*<sub>1</sub>, *G*<sub>2</sub>, … ≥ 0, and after the answer *i* the hidden state is *G*<sub>*n*</sub> with probability *G*<sub>*n*</sub>(∅)/*F*(*i*). By induction on the length, a history *h* then has the probability *F*(*h*)/*F*(∅) in the hidden state *F*. For a pure state *x* write *F*<sub>*x*</sub> as such a sum, too, and let the hidden state be *G*<sub>*n*</sub> with probability *G*<sub>*n*</sub>(∅). Then *h* has the probability Σ<sub>*n*</sub> *G*<sub>*n*</sub>(*h*) = *F*<sub>*x*</sub>(*h*), as it should be. ∎
 
-The proof also works for all other measurements with finitely many results that are allowed above. If the probabilities of a model are regular in a certain sense and the hidden state is all that is remembered, the hidden states need at least as many dimensions as the pure states ([Montina 2011](https://doi.org/10.1103/PhysRevA.83.032107)). The probabilities here are not regular.
+**If no settled question leaves a trace.** From dimension three on the laws of different pure states are then disjoint (Theorem 1). So in a model with countably many hidden states at most countably many pure states have a law on which no settled question leaves a trace: each of these laws has a hidden state of positive probability that none of the others has. In dimension two it is different. If a question can have both answers, each of them asks for a single state, and after the answer this is the state. So choose one law for every pure state in the model of Theorem 6, and after each such answer draw the hidden state anew from the law of this state. Then all probabilities remain right, and no settled question leaves a trace.
+
+**Other changes.** The proof of Theorem 6 also works for all other measurements with finitely many results that are allowed above, and so for changes that can be undone, such as a rotation: they count as measurements with one result. For changes that go on continuously, [Montina 2011](https://doi.org/10.1103/PhysRevA.83.032107) has shown that the hidden states need at least as many dimensions as the pure states, if the hidden state is all that is remembered and its probabilities are regular in a certain sense. The probabilities here are not.
 
 ## Remarks
 
