@@ -1,6 +1,6 @@
 # Changes
 
-## Version 1.1 (in preparation)
+## Version 1.1 (29 December 2026)
 
 - Assumption 2 asks for less. In version 1.0 any two round trips had to be exchangeable, in every state. Now it is enough that one round trip in which the order of the two questions matters can be exchanged with every other, in one state. That any two can be exchanged is a result: `all_round_trips`.
 - In `lean/Reconstruction` the assumption no longer names a third state. Three states that exclude one another come out, by a shorter proof that does not use that an advantage adds up.
