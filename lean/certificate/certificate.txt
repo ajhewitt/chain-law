@@ -1,0 +1,32 @@
+THE CHAIN LAW: CERTIFICATE FOR THE LIBRARY IN LEAN
+
+What was checked
+  repository   https://github.com/ajhewitt/chain-law
+  commit       5cc59195304c70327b7efc86ad3ab8ffc271cb07
+  sources      448afa03ebe1675da06be8aa7f0c24d68ddfc115d869e626f3f5a234d7c8ba82
+               To compare, run this in the folder lean:
+               git ls-files -s '*.lean' lakefile.toml lake-manifest.json lean-toolchain | sha256sum
+  Lean         v4.33.1
+  Mathlib      0df444a360eaa60ab8c11dca51a86af692955474
+  where        https://github.com/ajhewitt/chain-law/actions/runs/52574586791
+
+What came out
+  1. Lean has built every file of the library, 386 in all.
+  2. leanchecker, a program that comes with Lean, has put every declaration of every file through
+     Lean's kernel once more.
+  3. nanoda, a checker in Rust that shares no code with Lean, has verified the theorem `boundary`
+     with everything it rests on, Mathlib included: 34581 declarations, no errors.
+  4. nanoda has done the same for all 249 named results of the library: 77655 declarations, no errors.
+  Three axioms were allowed in 3 and 4, those of Lean's own logic: propext, Classical.choice and
+  Quot.sound. Any other axiom, or a gap in a proof, would have ended the check with an error.
+
+What this does not say
+  Whether the statements mean what the pages say they mean. No program can know this. The theorem
+  with its definitions takes about 90 lines, in Reconstruction/Premises.lean, Results.lean and
+  Limits.lean. They are for you to read.
+
+The proof itself
+  boundary.ndjson   SHA-256 b4ce2ad295659cbf7cdbb022b7da1436d696582f4e8e924bd276d2165b3a7018
+  This file holds the theorem and its whole proof. It lies beside the release, packed as
+  boundary.ndjson.xz. nanoda checks it in less than a minute, without Lean and without Mathlib.
+  The parts taken from Mathlib are under the Apache License 2.0.

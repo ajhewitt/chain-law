@@ -172,7 +172,15 @@ In every folder the file `Premises.lean` holds what goes in, and `Results.lean` 
 
 ## How to check it
 
-Get a copy of this repository, [install Lean](https://lean-lang.org/install/), and in the folder `lean` run
+You need not run anything to know that the library passes. A machine of GitHub has built it from scratch and checked it with two programs, one of which shares no code with Lean. The [certificate](certificate/certificate.txt) says what came out. It is signed, and the signature shows that it comes from this run and not from us. With the [command line program of GitHub](https://cli.github.com) you can confirm this in the folder [`certificate`](certificate):
+
+```
+gh attestation verify certificate.txt --repo ajhewitt/chain-law
+```
+
+Beside the [release](https://github.com/ajhewitt/chain-law/releases/latest) lies a file with the theorem and its whole proof.
+
+To check the library yourself, get a copy of this repository, [install Lean](https://lean-lang.org/install/), and in the folder `lean` run
 
 ```
 lake exe cache get
@@ -204,6 +212,7 @@ The theorem ties the papers together and is in none of them; its page is that of
 ## The folders
 
 - [`Reconstruction`](Reconstruction) holds the theorem.
+- [`certificate`](certificate) holds the certificate with its signature, and the script that checks the library.
 - `Words` holds more definitions, and `Proofs` the work. Some statements also import files from `Proofs`, because an object such as the octonion plane has to be built before a statement can name it.
 - [`Shared`](Shared) holds what more than one system uses. It has no premises. `Table` leads from numbers with the chain law to vectors over `ℝ`, `ℂ`, `ℍ` or to the octonion plane, and serves all three systems; `Space`, `Plane` and `Grade` serve Rankings and Geometry.
 - [`Examples`](Examples): the numbers in the examples of the [page](../README.md).

@@ -58,7 +58,7 @@
         if (a.href.indexOf(site) !== 0) return;
         var path = a.href.slice(site.length);
         if (/(\.(lean|tsv|toml|json)|\/(LICENSE|NOTICE))$/.test(path)) a.href = code + 'blob/' + branch + path;
-        else if (/\/third_party\/?$/.test(path)) a.href = code + 'tree/' + branch + path;
+        else if (/\/(third_party|certificate)\/?$/.test(path)) a.href = code + 'tree/' + branch + path;
       });
     </script>
   </body>

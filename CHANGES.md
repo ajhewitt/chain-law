@@ -13,6 +13,7 @@
 - The main page names earlier work on the rule about round trips, by Garner, Müller and Dahlsten.
 - The pages have the address [chainlaw.ante.institute](https://chainlaw.ante.institute/).
 - The main page says that the ranking compares any two sequences, that the papers are preprints, and which proofs are not in Lean.
+- The library in Lean has a [certificate](lean/certificate/certificate.txt). A machine of GitHub builds the library from scratch, checks it with two programs and signs what came out.
 - The page on Lean says how many lines there are, and names ChatGPT beside Claude.
 
 ## Version 1.0 (28 December 2026)
