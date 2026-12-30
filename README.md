@@ -2,7 +2,7 @@
 
 *How much of quantum theory follows from one small [rule of probability](https://en.wikipedia.org/wiki/Chain_rule_%28probability%29)?*
 
-With two further assumptions about questions, this rule gives the complex Hilbert space, the Born rule and the change of a state by an answer. This page presents [the result](#what-it-takes-in-the-end) and the [six papers](#six-papers) that lead to it.
+The rule says that a state cannot remember being asked what it knows. With some further assumptions about questions and answers, it gives the complex Hilbert space, the Born rule and the change of a state by an answer. This page presents [the result](#what-it-takes-in-the-end) and the [six papers](#six-papers) that lead to it.
 
 ## What question does a polarizer ask of a photon?
 
@@ -89,8 +89,11 @@ Paper 0 asks where the chain law comes from. Papers 1 to 5 begin with it. Each o
 
 Each paper takes something away. How far can this go? In the end there are only questions, their answers, and a ranking: of two sequences of answers, which is the more plausible? That any two can be compared is an assumption, too. No probability is given, no state and no space. Three plain conditions go with the ranking. A question put again at once gets the same answer. The more plausible a yes, the less plausible its no. And an advantage, repeated often enough, makes up for any loss. Then there are two assumptions.
 
-1. **What a state settles makes no difference to it.** Every state is pure: a question of its own singles it out. And asking beforehand what it settles makes no difference to finding it, which is the chain law.
-2. **The order of two questions in some round trip matters. The order of this round trip and any other does not.**
+1. **A state cannot remember being asked what it knows.** Every state has a question of its own, so you can always ask whether you are back. Asking beforehand what a state settles makes no difference to finding it.\*
+2. **A round trip can remember which way it went, but not when.** The order of two questions in some round trip matters. The order of this round trip and any other does not.†
+
+\* *This is the [chain law](#when-asking-makes-no-difference).*<br>
+† *With real numbers, a round trip remembers too little. With quaternions, it can remember too much.*
 
 > **The result.** Every such ranking comes from quantum theory. Out come a complex Hilbert space of three or more dimensions, the states as directions in it, the questions as projections, the change that an answer makes, and the Born rule. Nothing else fits, and none of the conditions can be left out: without any one of them something else is possible as well.
 
