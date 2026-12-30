@@ -2,7 +2,7 @@
 
 *How much of quantum theory follows from one small [rule of probability](https://en.wikipedia.org/wiki/Chain_rule_%28probability%29)?*
 
-With two further assumptions about questions, this rule gives the complex Hilbert space, the Born rule and the change of a state by an answer. This page presents [the result](#what-it-takes-in-the-end) and the [six papers](#six-papers) that lead to it.
+The rule says that a state cannot remember being asked what it knows. With some further assumptions about questions and answers, it gives the complex Hilbert space, the Born rule and the change of a state by an answer. This page presents [the result](#what-it-takes-in-the-end) and the [six papers](#six-papers) that lead to it.
 
 ## What question does a polarizer ask of a photon?
 
