@@ -89,8 +89,8 @@ Paper 0 asks where the chain law comes from. Papers 1 to 5 begin with it. Each o
 
 Each paper takes something away. How far can this go? In the end there are only questions, their answers, and a ranking: of two sequences of answers, which is the more plausible? That any two can be compared is an assumption, too. No probability is given, no state and no space. Three plain conditions go with the ranking. A question put again at once gets the same answer. The more plausible a yes, the less plausible its no. And an advantage, repeated often enough, makes up for any loss. Then there are two assumptions.
 
-1. **What a state settles makes no difference to it.** Every state is pure: a question of its own singles it out. And asking beforehand what it settles makes no difference to finding it, which is the chain law.
-2. **The order of two questions in some round trip matters. The order of this round trip and any other does not.**
+1. **You can keep an answer or see the effect of asking, but not both.** Every state is pure: a question of its own singles it out, so you can always ask whether you are back. And asking beforehand what a state settles makes no difference to finding it, which is the chain law.
+2. **A round trip can remember which way it went, but not when.** The order of two questions in some round trip matters. The order of this round trip and any other does not. Without this, real numbers or quaternions could take the place of the complex ones.
 
 > **The result.** Every such ranking comes from quantum theory. Out come a complex Hilbert space of three or more dimensions, the states as directions in it, the questions as projections, the change that an answer makes, and the Born rule. Nothing else fits, and none of the conditions can be left out: without any one of them something else is possible as well.
 
