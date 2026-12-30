@@ -67,7 +67,7 @@ Many have looked for a better beginning. Each school has to put something in, an
 
 ## Six papers
 
-Paper 0 asks where the chain law comes from. Papers 1 to 5 begin with it. Each of them takes away something that is usually given, and asks what the chain law leaves. At the end stands the **result**, [a theorem in which every condition is needed](#what-it-takes-in-the-end). “Dimension” counts exclusive answers: a qubit has two.
+Paper 0 asks where the chain law comes from. Papers 1 to 5 begin with it. Each of them takes away something that is usually given, and asks what the chain law leaves. At the end stands the **result**, [a theorem in which every condition is needed](#what-it-takes-in-the-end).
 
 <p align="center"><img src="pictures/papers.svg" width="640" alt="The six papers and their result as a diagram. Paper 0 stands at the left and gives the chain law to Papers 1 and 2. Paper 2 needs theorems of Paper 1, and Paper 3 needs one of Paper 2. Ideas go on with new proofs from 1 to 3 and 4, from 2 to 5, and from 3 to 4 and 5. The result stands at the right and needs theorems of Papers 3, 4 and 5."></p>
 
