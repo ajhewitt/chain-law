@@ -2,7 +2,11 @@
 
 *How much of quantum theory can be recovered from comparisons alone?*
 
-Suppose all you know of a system is which of two sequences of yes-or-no answers is the more plausible. When does this determine a complex Hilbert space, the Born rule and the change of a state by an answer? At the heart of it is the chain law, one small [rule of probability](https://en.wikipedia.org/wiki/Chain_rule_%28probability%29): a state cannot remember being asked what it knows. This page presents [the result](#what-it-takes-in-the-end) and the [six papers](#six-papers) that lead to it.
+Suppose all you know of a system is which of any two sequences of yes-or-no answers is more plausible, or whether they are equally plausible. When does this ranking determine a complex Hilbert space, the Born rule and the change of a state by an answer?
+
+At the heart of the result is a simple principle, the chain law. A state cannot remember being asked what it knows.
+
+This page presents [the result](#what-it-takes-in-the-end) and the [six papers](#six-papers) that lead to it.
 
 ## What question does a polarizer ask of a photon?
 
