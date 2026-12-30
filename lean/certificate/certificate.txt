@@ -2,13 +2,13 @@ THE CHAIN LAW: CERTIFICATE FOR THE LIBRARY IN LEAN
 
 What was checked
   repository   https://github.com/ajhewitt/chain-law
-  commit       5cc59195304c70327b7efc86ad3ab8ffc271cb07
-  sources      448afa03ebe1675da06be8aa7f0c24d68ddfc115d869e626f3f5a234d7c8ba82
+  commit       014c6571206ea86a454feb925f520b347b72c8cb
+  sources      e8bac8111da6872dfc956c28f9090be9773a3277d831efc58236d7835ce6eaad
                To compare, run this in the folder lean:
                git ls-files -s '*.lean' lakefile.toml lake-manifest.json lean-toolchain | sha256sum
   Lean         v4.33.1
   Mathlib      0df444a360eaa60ab8c11dca51a86af692955474
-  where        https://github.com/ajhewitt/chain-law/actions/runs/52574586791
+  where        https://github.com/ajhewitt/chain-law/actions/runs/52753241408
 
 What came out
   1. Lean has built every file of the library, 386 in all.
