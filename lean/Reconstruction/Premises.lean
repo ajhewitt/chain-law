@@ -9,9 +9,9 @@ There are no probabilities, no states and no space to begin with.
 * **What is given**, `Plausibility`: answers, each with its no, and a relation between the finite sequences of answers.
 * **It is a ranking**, `Ranks`: `Total`, `Transitive`, `Start`, `Again` and `Reverse`.
 * **An advantage adds up**, `AddsUp`.
-* **Premise (1)**, `Premise1`: what a state settles makes no difference to it.  It has two parts, `Asks` and `Chain`.
-* **Premise (2)**, `Premise2`: the order of two noes in some round trip matters, the order of this round trip and any other does not.
-  It has two parts, `OrderMatters` and `Exchanges`.
+* **Premise (1)**, `Premise1`: a state cannot remember being asked what it knows.  It has two parts, `Asks` and `Chain`.
+* **Premise (2)**, `Premise2`: a round trip can remember which way it went, but not when.  It has two parts, `OrderMatters` and
+  `Exchanges`.
 
 These are ten clauses, and none of them can be left out: `Reconstruction/Limits.lean` has a ranking for each in which all the others
 hold and that one does not.
@@ -102,7 +102,8 @@ def Asks : Prop := ∀ x y : R.State, y.Certain (ans x) ↔ y = x
 def Chain : Prop := ∀ (x : R.State) (Q : A), x.Certain Q →
   ∀ w, R.ge (w ++ [Q, ans x]) (w ++ [ans x]) ∧ R.ge (w ++ [ans x]) (w ++ [Q, ans x])
 
-/-- **Premise (1): what a state settles makes no difference to it.** -/
+/-- **Premise (1): a state cannot remember being asked what it knows.**  Every state has a question of its own, and asking beforehand
+    what a state settles makes no difference to finding it. -/
 structure Premise1 : Prop where
   certain : Asks ans
   chain : Chain ans
@@ -133,8 +134,8 @@ def OrderMatters (a b x y z : R.State) : Prop :=
 def Exchanges (a b x y z : R.State) : Prop :=
   ∀ L, Excursion ans a b L → ∃ s : R.State, Leads x (noes ans [y, z] b ++ L) s ∧ Leads x (L ++ noes ans [y, z] b) s
 
-/-- **Premise (2): the order of two noes in some round trip matters, the order of this round trip and any other does not**, for some
-    states `a`, `b`, `x`, `y` and `z`. -/
+/-- **Premise (2): a round trip can remember which way it went, but not when.**  The order of two noes in some round trip matters, the
+    order of this round trip and any other does not, for some states `a`, `b`, `x`, `y` and `z`. -/
 def Premise2 : Prop := ∃ a b x y z : R.State, OrderMatters ans a b x y z ∧ Exchanges ans a b x y z
 
 end Plausibility

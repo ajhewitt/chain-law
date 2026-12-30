@@ -33,12 +33,12 @@ The names in brackets are those of the clauses in [`Premises.lean`](Premises.lea
 
 For (f) we need to say what a state is. A sequence is *possible* if it is not the least plausible of all. What a possible sequence *w* leaves is a **state**, the ranking of all that can follow: in this state *v* ≽ *u* means that *wv* ≽ *wu*. A sequence that is possible in the state *x* leads to a state, and if this is *x* again, the sequence is a *round trip* from *x*. Now let *u* and *v* be round trips from *x*, with *u* the more plausible, and let *t* be possible in *x*. Then (f) says that *u*ⁿ*t* ≽ *v*ⁿ in the state *x* for some number *n*. Repeated often enough, the advantage makes up for any loss.
 
-**(1) What a state settles makes no difference to it.** An answer is *certain* in a state if it is at least as plausible there as ∅.
+**(1) A state cannot remember being asked what it knows.** An answer is *certain* in a state if it is at least as plausible there as ∅.
 
 - **(g)** (`Asks`) Every state *x* has a question of its own, and the yes to it is certain in *x* and in no other state. We write *x* for this yes, too.
 - **(h)** (`Chain`) The [chain law](../../README.md#when-asking-makes-no-difference): if *Q* is certain in *x*, then *wQx* ∼ *wx* for every *w*. Asking *Q* beforehand makes no difference to finding *x*.
 
-**(2) The order of two noes in some round trip matters. The order of this round trip and any other does not.** A state *excludes* the state *y* if the yes to *y* is not possible in it. It is *between* *a* and *b* if it excludes every state that excludes both *a* and *b*. An *excursion* is a row of noes to states between *a* and *b*, with the no to *b* at its end, that is possible in *a*. For some states *a* and *b*, some states *y* and *z* between them, and some state *x*:
+**(2) A round trip can remember which way it went, but not when.** The order of two noes in some round trip matters. The order of this round trip and any other does not. A state *excludes* the state *y* if the yes to *y* is not possible in it. It is *between* *a* and *b* if it excludes every state that excludes both *a* and *b*. An *excursion* is a row of noes to states between *a* and *b*, with the no to *b* at its end, that is possible in *a*. For some states *a* and *b*, some states *y* and *z* between them, and some state *x*:
 
 - **(i)** (`OrderMatters`) *y*′*z*′*b*′ and *z*′*y*′*b*′ are excursions and lead *x* to two different states.
 - **(j)** (`Exchanges`) If *L* is an excursion, then *y*′*z*′*b*′*L* and *Ly*′*z*′*b*′ lead *x* to the same state.

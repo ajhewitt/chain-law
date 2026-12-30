@@ -1,8 +1,12 @@
 # THE CHAIN LAW
 
-*How much of quantum theory follows from one small [rule of probability](https://en.wikipedia.org/wiki/Chain_rule_%28probability%29)?*
+*How much of quantum theory can be recovered from comparisons alone?*
 
-The rule says that a state cannot remember being asked what it knows. With some further assumptions about questions and answers, it gives the complex Hilbert space, the Born rule and the change of a state by an answer. This page presents [the result](#what-it-takes-in-the-end) and the [six papers](#six-papers) that lead to it.
+Suppose all you know of a system is which of any two sequences of yes-or-no answers is more plausible, or whether they are equally plausible. When does this ranking determine a complex Hilbert space, the Born rule and the change of a state by an answer?
+
+At the heart of the result is a simple principle, the [chain law](https://en.wikipedia.org/wiki/Chain_rule_%28probability%29). A state cannot remember being asked what it knows.
+
+This page presents [the result](#what-it-takes-in-the-end) and the [six papers](#six-papers) that lead to it.
 
 ## What question does a polarizer ask of a photon?
 
