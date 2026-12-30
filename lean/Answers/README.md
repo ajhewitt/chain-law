@@ -40,7 +40,7 @@ def Leads (x : W.State) (v : List A) (y : W.State) : Prop :=
   0 < x.prob v ∧ ∀ u, y.prob u = x.prob (v ++ u) / x.prob v
 ```
 
-**Premise (1): what a state settles makes no difference to it.** Every state `x` has an answer `ans x` that asks for it: it is certain in `x` and in no other state. And if the answer `Q` is certain in `x`, then asking `Q` beforehand makes no difference to finding `x`. This is the chain law.
+**Premise (1): a state cannot remember being asked what it knows.** Every state `x` has an answer `ans x` that asks for it: it is certain in `x` and in no other state. And if the answer `Q` is certain in `x`, then asking `Q` beforehand makes no difference to finding `x`. This is the chain law.
 
 ```lean
 structure Premise1 (ans : W.State → A) : Prop where
@@ -49,7 +49,7 @@ structure Premise1 (ans : W.State → A) : Prop where
     ∀ w, W.P (w ++ [Q, ans x]) = W.P (w ++ [ans x])
 ```
 
-**Premise (2): the order of two noes in some round trip matters, the order of this round trip and any other does not.** Take three states `a`, `b`, `c` that exclude one another, two states `y` and `z` between `a` and `b`, and a state `x` between `a` and `c`. The noes to `y`, to `z` and then to `b` are a *round trip*: they lead `a` back to `a`. If the noes to `y` and `z` change places, `x` is led to a different state. But in `x` this round trip can be exchanged with every other one that begins with the no to `y`.
+**Premise (2): a round trip can remember which way it went, but not when.** The order of two noes in some round trip matters, the order of this round trip and any other does not. Take three states `a`, `b`, `c` that exclude one another, two states `y` and `z` between `a` and `b`, and a state `x` between `a` and `c`. The noes to `y`, to `z` and then to `b` are a *round trip*: they lead `a` back to `a`. If the noes to `y` and `z` change places, `x` is led to a different state. But in `x` this round trip can be exchanged with every other one that begins with the no to `y`.
 
 ```lean
 def Excludes (x y : W.State) : Prop := x.prob [ans y] = 0

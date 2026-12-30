@@ -1,7 +1,7 @@
 # Settings for the web version of these pages. Search engines are given this address.
 url: https://chainlaw.ante.institute
 title: THE CHAIN LAW
-description: How much of quantum theory follows from one small rule of probability?
+description: How much of quantum theory can be recovered from comparisons alone?
 lang: en
 plugins:
   - jekyll-seo-tag
@@ -15,7 +15,7 @@ defaults:
   - scope:
       path: "README.md"
     values:
-      description: "Six papers and their result: the complex Hilbert space, the Born rule and the change of a state by an answer, from one small rule of probability. With a proof checked in Lean 4."
+      description: "Six papers and their result: the complex Hilbert space, the Born rule and the change of a state by an answer, from comparisons alone: which of two sequences of answers is the more plausible? With a proof checked in Lean 4."
   - scope:
       path: "lean"
     values:

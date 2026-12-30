@@ -66,7 +66,7 @@ def AddsUp : Prop := ∀ (x : R.State) u v t, Leads x u x → Leads x v x → ¬
   ∃ n, x.1 (times n u ++ t) (times n v)
 ```
 
-**Premise (1): what a state settles makes no difference to it.** Every state `x` has an answer `ans x` that asks for it: it is certain in `x` and in no other state. And if the answer `Q` is certain in `x`, then asking `Q` beforehand makes no difference to finding `x`. This is the [**chain law**](../README.md#when-asking-makes-no-difference).
+**Premise (1): a state cannot remember being asked what it knows.** Every state `x` has an answer `ans x` that asks for it: it is certain in `x` and in no other state. And if the answer `Q` is certain in `x`, then asking `Q` beforehand makes no difference to finding `x`. This is the [**chain law**](../README.md#when-asking-makes-no-difference).
 
 ```lean
 def Asks : Prop := ∀ x y : R.State, y.Certain (ans x) ↔ y = x
@@ -75,7 +75,7 @@ def Chain : Prop := ∀ (x : R.State) (Q : A), x.Certain Q →
   ∀ w, R.ge (w ++ [Q, ans x]) (w ++ [ans x]) ∧ R.ge (w ++ [ans x]) (w ++ [Q, ans x])
 ```
 
-**Premise (2): the order of two noes in some round trip matters, the order of this round trip and any other does not.** A round trip begins in a state `a`. It is a row of noes to states between `a` and `b`, with the no to `b` at its end, and it is possible in `a`. The premise is made for some two states `a` and `b`, for one round trip, `y`′ `z`′ `b`′, and for one state `x`. If the noes to `y` and `z` change places, the round trip leads `x` to a different state. But whether it is made before or after another round trip, `x` is led to the same state.
+**Premise (2): a round trip can remember which way it went, but not when.** The order of two noes in some round trip matters, the order of this round trip and any other does not. A round trip begins in a state `a`. It is a row of noes to states between `a` and `b`, with the no to `b` at its end, and it is possible in `a`. The premise is made for some two states `a` and `b`, for one round trip, `y`′ `z`′ `b`′, and for one state `x`. If the noes to `y` and `z` change places, the round trip leads `x` to a different state. But whether it is made before or after another round trip, `x` is led to the same state.
 
 ```lean
 def Excludes (x y : R.State) : Prop := ¬ x.Possible [ans y]
@@ -162,7 +162,7 @@ The proof stands on the systems Answers and Rankings, and from Geometry it takes
 
 | System | What goes in | What comes out |
 |---|---|---|
-| **[Answers](Answers/README.md)** | Every sequence of answers has a probability. Two premises: what a state settles makes no difference to it; and the order of two noes in some round trip matters, but not the order of this round trip and any other. | A complex Hilbert space of dimension at least three, the Born rule, and Lüders' change of state. |
+| **[Answers](Answers/README.md)** | Every sequence of answers has a probability. Two premises: a state cannot remember being asked what it knows; and a round trip can remember which way it went, but not when. | A complex Hilbert space of dimension at least three, the Born rule, and Lüders' change of state. |
 | **[Rankings](Rankings/README.md)** | Some states exclude each other, and of two sequences of states one can be the more plausible. Six rules for this ranking and three conditions on the states. | The states are rays of a Hilbert space over the real numbers, the complex numbers or the quaternions, as close as you like to every ray, and the ranking is that of the Born rule. |
 | **[Geometry](Geometry/README.md)** | A plane or a space with right angles, and numbers on it that obey the chain law. Or, in their place, states that can be mixed: every pure state has a test, and the probabilities are symmetric. | With a rule for sums, only the classical planes and spaces, with the Born weight. Without it, three cases. From the states the chain law itself comes out, and with three exclusive states and no separate parts only the density matrices over `ℝ`, `ℂ` and `ℍ` and the states of `H₃(𝕆)` are left. |
 
