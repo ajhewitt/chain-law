@@ -4,7 +4,7 @@
 
 Suppose all you know of a system is which of any two sequences of yes-or-no answers is more plausible, or whether they are equally plausible. When does this ranking determine a complex Hilbert space, the Born rule and the change of a state by an answer?
 
-At the heart of the result is a simple principle, the chain law. A state cannot remember being asked what it knows.
+At the heart of the result is a simple principle, the [chain law](https://en.wikipedia.org/wiki/Chain_rule_%28probability%29). A state cannot remember being asked what it knows.
 
 This page presents [the result](#what-it-takes-in-the-end) and the [six papers](#six-papers) that lead to it.
 
