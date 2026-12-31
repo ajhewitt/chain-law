@@ -56,13 +56,14 @@ theorem limit {a b c x y z : W.State} (ab : World.Excludes ans a b) (ac : World.
       · exact F.exchange_of ans (exchange H h)
       · exact absurd rfl hj
   · intro h
-    obtain ⟨K, ad, ans', H1, H2⟩ := (all_iff _).1 h
-    have := H1.ranked K
+    obtain ⟨ans', a, b, x, y, z, h⟩ := h
+    have H1 : W.machine.ranking.Premise1 ans' := ⟨h .asks, h .chain⟩
+    have := (fit H).ranked
     have tie : ∀ w v, W.machine.ranking.ge w v → W.machine.ranking.ge v w → W.P w = W.P v := fun w v h1 h2 => by
       have h1' : W.machine.val (World.own W) v ≤ W.machine.val (World.own W) w := h1
       have h2' : W.machine.val (World.own W) w ≤ W.machine.val (World.own W) v := h2
       rw [val, val] at h1' h2'; exact le_antisymm h2' h1'
-    exact no ((fit H).complex_of H1 H2 ((fit H).one_of ans' tie H1))
+    exact no ((fit H).complex_of H1 ⟨a, b, x, y, z, h .orderMatters, h .exchanges⟩ ((fit H).one_of ans' tie H1))
 
 end ChainLaw.Plausibility.Base
 

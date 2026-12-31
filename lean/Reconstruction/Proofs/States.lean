@@ -3,7 +3,7 @@ import Reconstruction.Proofs.Cost
 /-!
 # States of a ranking
 
-What the setting and Premise (1) say of states: an answer is certain if its no is impossible, exclusion is symmetric, every
+What the setting and the premises say of states: an answer is certain if its no is impossible, exclusion is symmetric, every
 answer leads to the state that asks for it, and there is a way from every state to every other.
 -/
 
@@ -21,11 +21,20 @@ class Ranked {A : Type*} (R : Plausibility A) : Prop where
 
 variable {A : Type*} {R : Plausibility A}
 
-theorem Premise1.ranked {ans : R.State → A} (K : R.Ranks) (H : R.Premise1 ans) : R.Ranked where
+theorem Premise1.ranked {ans : R.State → A} (K : R.Ranks) (H : R.Premise1 ans) (T : R.Premise2 ans) : R.Ranked where
   total := K.total
   trans := K.transitive
-  cost := H.cost K
-  again v w Q := by have := K.again v w Q []; rwa [List.append_nil] at this
+  cost := H.cost K T
+  again := K.again
+  reverse := K.reverse
+
+/-- the same if a no right after its yes is impossible whatever follows -/
+theorem Premise1.ranked_of_after {ans : R.State → A} (K : R.Ranks) (H : R.Premise1 ans)
+    (ag : ∀ v w Q u, R.ge v (w ++ [Q, R.no Q] ++ u)) : R.Ranked where
+  total := K.total
+  trans := K.transitive
+  cost := (Rules.mk K H).cost_of ((Rules.mk K H).stays_of_after ag)
+  again := K.again
   reverse := K.reverse
 
 /-! ### What needs no rule -/
@@ -70,6 +79,10 @@ theorem total (w v : List A) : R.ge w v ∨ R.ge v w := k.total w v
 theorem trans {w v u : List A} (h : R.ge w v) (h' : R.ge v u) : R.ge w u := k.trans w v u h h'
 theorem cost (w : List A) (Q : A) : R.ge w (w ++ [Q]) := k.cost w Q
 theorem again (v w : List A) (Q : A) : R.ge v (w ++ [Q, R.no Q]) := k.again v w Q
+theorem again_after (v w : List A) (Q : A) (u : List A) : R.ge v (w ++ [Q, R.no Q] ++ u) := by
+  induction u using List.reverseRecOn with
+  | nil => simpa using again v w Q
+  | append_singleton u S ih => exact trans ih (by simpa using cost (w ++ [Q, R.no Q] ++ u) S)
 theorem reverse (w : List A) (Q S : A) (h : R.ge (w ++ [Q]) (w ++ [S])) : R.ge (w ++ [R.no S]) (w ++ [R.no Q]) :=
   k.reverse w Q S h
 

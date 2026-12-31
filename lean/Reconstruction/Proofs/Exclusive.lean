@@ -3,8 +3,10 @@ import Reconstruction.Proofs.Ranking
 /-!
 # Three states that exclude one another
 
-Premise (2) does not say that some states exclude one another.  It follows: `Premise1.exclusive`.  If one round trip whose order matters
-in a state can be exchanged there with every other, then this state excludes `b`.
+In Premise (2) the state `a` excludes `b`.  A third state comes out, so that three exclude one another: `Premise1.exclusive`.  If one
+round trip whose order matters in a state can be exchanged there with every other, then this state excludes `b`.  Once a further answer
+makes no sequence more plausible (`Premise1.cost`), it is no longer needed that `a` excludes `b`.  So here only the rest of Premise (2) is
+assumed: `OneTrip`.
 -/
 
 set_option autoImplicit false
@@ -81,6 +83,12 @@ namespace Plausibility
 
 variable {A : Type*} {R : Plausibility A} [R.Ranked] {ans : R.State → A}
 
+/-- Premise (2) without the words that `a` excludes `b` -/
+def OneTrip (ans : R.State → A) : Prop := ∃ a b x y z : R.State, OrderMatters ans a b x y z ∧ Exchanges ans a b x y z
+
+omit [R.Ranked] in
+theorem Premise2.trip (h : R.Premise2 ans) : OneTrip ans := by obtain ⟨a, b, x, y, z, -, k⟩ := h; exact ⟨a, b, x, y, z, k⟩
+
 namespace Premise1
 
 variable (H : R.Premise1 ans)
@@ -123,6 +131,18 @@ theorem no_certain {x s b : R.State} {v : List A} (l : Leads x (v ++ [R.no (ans 
 
 theorem no_again {x s b : R.State} {v : List A} (l : Leads x (v ++ [R.no (ans b)]) s) : Leads s [R.no (ans b)] s :=
   H.leads_of_certain (H.no_certain l)
+
+/-- **Excursions are round trips**, if `a` excludes `b`. -/
+theorem returns {a b : R.State} (ab : Excludes ans a b) {L : List A} (E : Excursion ans a b L) : Leads a L a := by
+  obtain ⟨ys, hy, rfl, p⟩ := E
+  obtain ⟨s, l⟩ : ∃ s, Leads a (noes ans ys b) s := ⟨_, a.leads_after _ p⟩
+  have lm := H.excl.left_mem a b
+  have rm := H.excl.right_mem a b
+  have on := H.stays_on_line (ys ++ [b]) (fun y h => by
+    rcases List.mem_append.1 h with h | h
+    · exact H.between_iff.1 (hy y h)
+    · rw [List.mem_singleton.1 h]; exact rm) lm (by simpa [noes] using l)
+  rwa [Excl.line_unique H.ex on lm rm (H.certain_no_iff.1 (H.no_certain (v := ys.map fun y => R.no (ans y)) l)) ab] at l
 
 /-- Noes to states of a line that are possible in a state `p` of it lead two states outside the line, with `p` between them, to
     different states. -/
@@ -204,7 +224,7 @@ theorem excludes_of_one {a b y z x : R.State} (hy : y ∈ H.excl.Line a b) (hz :
     over `b`.  Then `b` excludes `x`.  Let `d` be what the no to `b` leaves of `a`, and `c` what the no to `d` leaves of `x`.  Then
     `d`, `b` and `c` exclude one another, `x` is between `d` and `c`, and `y' z' b'` can be exchanged in `x` with every round trip
     from `d` over `b` that begins with the same no. -/
-theorem exclusive (two : R.Premise2 ans) : ∃ a b c x y z : R.State, (Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c) ∧
+theorem exclusive (two : OneTrip ans) : ∃ a b c x y z : R.State, (Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c) ∧
     Between ans a c x ∧ Between ans a b y ∧ Between ans a b z ∧
     (∃ s t : R.State, Leads x (noes ans [y, z] b) s ∧ Leads x (noes ans [z, y] b) t ∧ s ≠ t) ∧
     ∀ r, Between ans a b r → Excursion ans a b (noes ans [y, r] b) →

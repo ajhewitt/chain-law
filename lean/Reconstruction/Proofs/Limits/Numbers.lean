@@ -119,8 +119,8 @@ theorem val_times {x : X} {u : List A} (h : Run M.next x u = some x) (n : ℕ) (
 /-- an answer is certain after it -/
 def Again : Prop := ∀ {x Q y}, M.next x Q = some y → M.next y (M.no Q) = none
 
-theorem val_again (ag : M.Again) (x : X) (v : List A) (Q : A) (u : List A) : M.val x (v ++ [Q, M.no Q] ++ u) = 0 := by
-  refine M.val_append_none ?_ u
+theorem val_again (ag : M.Again) (x : X) (v : List A) (Q : A) : M.val x (v ++ [Q, M.no Q]) = 0 := by
+  refine M.val_none ?_
   rw [run_append]
   cases Run M.next x v with
   | none => rfl
@@ -185,16 +185,16 @@ theorem Good.rel_inj {ans : X → A} (G : M.Good ans) {x y : X} (h : ∀ v v', M
 
 variable {M} in
 theorem Good.zero {ans : X → A} (G : M.Good ans) (ag : M.Again) (x : X) : ∃ u, M.val x u = 0 :=
-  ⟨_, M.val_again ag x [] (ans x) []⟩
+  ⟨_, M.val_again ag x [] (ans x)⟩
 
 theorem ranks (ag : M.Again) (Q : A) : M.ranking.Ranks where
   total w v := le_total _ _
   transitive w v u h k := le_trans k h
-  start := ⟨[] ++ [Q, M.no Q] ++ [], fun h => by
-    have h' : (1 : ℝ) ≤ M.val M.start ([] ++ [Q, M.no Q] ++ []) := h
+  start := ⟨[] ++ [Q, M.no Q], fun h => by
+    have h' : (1 : ℝ) ≤ M.val M.start ([] ++ [Q, M.no Q]) := h
     rw [M.val_again ag] at h'; exact not_le.2 one_pos h'⟩
-  again v w Q u := by
-    show M.val M.start (w ++ [Q, M.no Q] ++ u) ≤ _
+  again v w Q := by
+    show M.val M.start (w ++ [Q, M.no Q]) ≤ _
     rw [M.val_again ag]; exact M.val_nonneg _ _
   reverse w Q S h := by
     show M.val M.start (w ++ [M.no Q]) ≤ M.val M.start (w ++ [M.no S])

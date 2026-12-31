@@ -32,9 +32,7 @@ theorem ranks_of_order (no : W.no = R.no) (ord : ∀ w v, R.ge w v ↔ W.P v ≤
     have := W.again [] Q
     rw [List.nil_append] at this
     rw [ord, W.nil, this]; exact not_le.2 one_pos⟩
-  again v w Q u := by
-    rw [ord, ← no, le_antisymm ((World.mono (w ++ [Q, W.no Q]) u).trans (W.again w Q).le) (W.nonneg _)]
-    exact W.nonneg v
+  again v w Q := by rw [ord, ← no, W.again]; exact W.nonneg v
   reverse w Q S h := by
     rw [ord] at *; rw [← no]; have := W.split w Q; have := W.split w S; linarith
 
@@ -42,7 +40,7 @@ theorem ranked_of_order (no : W.no = R.no) (ord : ∀ w v, R.ge w v ↔ W.P v �
   total := (ranks_of_order no ord Q).total
   trans := (ranks_of_order no ord Q).transitive
   cost w Q := by rw [ord]; exact World.mono w [Q]
-  again v w Q := by have := (ranks_of_order no ord Q).again v w Q []; rwa [List.append_nil] at this
+  again := (ranks_of_order no ord Q).again
   reverse := (ranks_of_order no ord Q).reverse
 
 /-- a ranking by numbers has the states of the numbers -/

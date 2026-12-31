@@ -69,7 +69,7 @@ namespace Plausibility
 variable {A : Type u} {R : Plausibility A} {ans : R.State → A}
 
 /-- **From Premise (2) to the imaginary unit**, once there are numbers. -/
-theorem Fit.unit_of {W : World A} (F : Fit R W) [R.Ranked] (H : R.Premise1 ans) (H2 : R.Premise2 ans)
+theorem Fit.unit_of {W : World A} (F : Fit R W) [R.Ranked] (H : R.Premise1 ans) (H2 : OneTrip ans)
     (H1 : W.Premise1 (F.ask ans)) : ∃ (h : H1.table.Three) (c : W.State) (I : Module.End ℝ (h.Ch c)), I * I = -1 ∧
       (∀ x y, ⟪I x, I y⟫_ℝ = ⟪x, y⟫_ℝ) ∧ (∀ v, H1.table.p v c = 0 → I * (h.sys c).pr v = (h.sys c).pr v * I) ∧
       ∀ v, H1.table.p v c = 0 → ∀ ω ω', (h.sys c).pr v ω = ω → ω ≠ 0 → (h.sys c).pr v ω' = ω' → ω' ∈ Submodule.span ℝ {ω, I ω} := by
@@ -86,15 +86,14 @@ theorem Fit.unit_of {W : World A} (F : Fit R W) [R.Ranked] (H : R.Premise1 ans) 
   exact (F.same_iff _ _ _).1 (ex r ((F.between_iff ans _ _ _).2 hr) ((F.excursion_iff ans _ _ _).2 E))
 
 /-- **From Premise (2) to the complex space**, once there are numbers. -/
-theorem Fit.complex_of {W : World A} (F : Fit R W) [R.Ranked] (H : R.Premise1 ans) (H2 : R.Premise2 ans)
+theorem Fit.complex_of {W : World A} (F : Fit R W) [R.Ranked] (H : R.Premise1 ans) (H2 : OneTrip ans)
     (H1 : W.Premise1 (F.ask ans)) : W.IsComplex := by
   obtain ⟨h3, c, I, I1, I2, I3, I4⟩ := F.unit_of H H2 H1
   exact World.rep_of_unit H1 { I := I, sq := I1, iso := I2, comm := I3, line := I4 : h3.Unit c }
 
 /-- **The numbers come out.** -/
-theorem Premise1.exists_numbers (K : R.Ranks) (H : R.Premise1 ans) (H2 : R.Premise2 ans) (ad : R.AddsUp) :
+theorem Premise1.exists_numbers [R.Ranked] (H : R.Premise1 ans) (H2 : OneTrip ans) (ad : R.AddsUp) :
     ∃ (W : World A) (F : Fit R W), (∀ w v, R.ge w v ↔ W.P v ≤ W.P w) ∧ W.Premise1 (F.ask ans) ∧ W.IsComplex := by
-  have := H.ranked K
   have three : ∃ a b c : R.State, Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c := by
     obtain ⟨a, b, c, -, -, -, h, -⟩ := H.exclusive H2; exact ⟨a, b, c, h⟩
   have two := H.two_of_three three

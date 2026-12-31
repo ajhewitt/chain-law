@@ -46,9 +46,9 @@ def Transitive : Prop := ∀ w v u, R.ge w v → R.ge v u → R.ge w u
 /-- To have asked nothing is possible. -/
 def Start : Prop := R.Possible []
 
-/-- A question put again at once gets the same answer: a sequence with a no right after its yes is the least plausible of all,
-    whatever follows. -/
-def Again : Prop := ∀ v w Q u, R.ge v (w ++ [Q, R.no Q] ++ u)
+/-- A question put again at once gets the same answer: a sequence that ends with a no right after its yes is the least plausible of
+    all. -/
+def Again : Prop := ∀ v w Q, R.ge v (w ++ [Q, R.no Q])
 
 /-- If one answer is the more plausible, its no is the less plausible. -/
 def Reverse : Prop := ∀ w Q S, R.ge (w ++ [Q]) (w ++ [S]) → R.ge (w ++ [R.no S]) (w ++ [R.no Q])
@@ -119,24 +119,25 @@ def Between (a b y : R.State) : Prop := ∀ z, Excludes ans z a → Excludes ans
 /-- The sequence of the noes to the states `ys`, one after the other, and then to `b`. -/
 def noes (ys : List R.State) (b : R.State) : List A := ys.map (fun y => R.no (ans y)) ++ [R.no (ans b)]
 
-/-- An excursion: noes to states between `a` and `b`, and at the end the no to `b`, that are possible in `a`.  It is a round trip:
-    it leads back to `a`. -/
+/-- An excursion: noes to states between `a` and `b`, and at the end the no to `b`, that are possible in `a`.  If `a` excludes `b`,
+    it is a round trip: it leads back to `a`. -/
 def Excursion (a b : R.State) (L : List A) : Prop :=
   ∃ ys : List R.State, (∀ y ∈ ys, Between ans a b y) ∧ L = noes ans ys b ∧ a.Possible L
 
-/-- The order of two noes matters: `y' z' b'` and `z' y' b'` are round trips, and they lead `x` to two different states. -/
+/-- The order of two noes matters: `y' z' b'` and `z' y' b'` are excursions, and they lead `x` to two different states. -/
 def OrderMatters (a b x y z : R.State) : Prop :=
   Between ans a b y ∧ Between ans a b z ∧ Excursion ans a b (noes ans [y, z] b) ∧ Excursion ans a b (noes ans [z, y] b) ∧
     ∃ s t : R.State, Leads x (noes ans [y, z] b) s ∧ Leads x (noes ans [z, y] b) t ∧ s ≠ t
 
-/-- The round trip `y' z' b'` can be exchanged with every other one: whatever the round trip `L` is, `y' z' b' L` and `L y' z' b'` lead
+/-- The excursion `y' z' b'` can be exchanged with every other one: whatever the excursion `L` is, `y' z' b' L` and `L y' z' b'` lead
     `x` to the same state. -/
 def Exchanges (a b x y z : R.State) : Prop :=
   ∀ L, Excursion ans a b L → ∃ s : R.State, Leads x (noes ans [y, z] b ++ L) s ∧ Leads x (L ++ noes ans [y, z] b) s
 
-/-- **Premise (2): a round trip can remember which way it went, but not when.**  The order of two noes in some round trip matters, the
-    order of this round trip and any other does not, for some states `a`, `b`, `x`, `y` and `z`. -/
-def Premise2 : Prop := ∃ a b x y z : R.State, OrderMatters ans a b x y z ∧ Exchanges ans a b x y z
+/-- **Premise (2): a round trip can remember which way it went, but not when.**  For some states `a`, `b`, `x`, `y` and `z`, `a` excludes
+    `b`, so that the excursions are round trips, the order of two noes in one of them matters, and the order of this one and any other
+    does not. -/
+def Premise2 : Prop := ∃ a b x y z : R.State, Excludes ans a b ∧ OrderMatters ans a b x y z ∧ Exchanges ans a b x y z
 
 end Plausibility
 

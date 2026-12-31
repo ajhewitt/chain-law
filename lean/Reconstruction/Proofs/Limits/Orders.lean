@@ -160,11 +160,11 @@ theorem minimalT : ∃ (A : Type) (R : Plausibility A),
       refine ⟨u, ?_⟩
       rintro (k | ⟨k, -⟩) <;> rw [hu, M.val_nil] at k <;> linarith
     | again =>
-      intro v w Q u
+      intro v w Q
       refine relT_none ?_ v
-      rcases run_none_or M.start (w ++ [Q, W.no Q] ++ u) with ⟨h, -⟩ | ⟨y, -, h⟩
+      rcases run_none_or M.start (w ++ [Q, W.no Q]) with ⟨h, -⟩ | ⟨y, -, h⟩
       · exact h
-      · rw [show M.val M.start (w ++ [Q, W.no Q] ++ u) = 0 from M.val_again again _ _ _ _] at h; exact absurd h (lt_irrefl _)
+      · rw [show M.val M.start (w ++ [Q, W.no Q]) = 0 from M.val_again again _ _ _] at h; exact absurd h (lt_irrefl _)
     | reverse =>
       intro w Q S h
       cases k : Run M.next M.start w with
@@ -253,10 +253,10 @@ theorem minimalL : ∃ (A : Type) (R : Plausibility A),
       · rw [M.val_nil] at k; linarith
       · exact lt_irrefl _ k
     | again =>
-      intro v w Q u
+      intro v w Q
       refine Or.inl ?_
-      show M.val M.start (w ++ [Q, W.no Q] ++ u) ≤ _
-      rw [show M.val M.start (w ++ [Q, W.no Q] ++ u) = 0 from M.val_again again _ _ _ _]
+      show M.val M.start (w ++ [Q, W.no Q]) ≤ _
+      rw [show M.val M.start (w ++ [Q, W.no Q]) = 0 from M.val_again again _ _ _]
       exact M.val_nonneg _ _
     | reverse =>
       rintro w Q S (h | ⟨-, h⟩)
@@ -342,9 +342,9 @@ theorem minimalS : ∃ (A : Type) (R : Plausibility A),
     | transitive => exact fun w v u h k => le_trans k h
     | start => exact absurd rfl hj
     | again =>
-      intro v w Q u
-      show num (w ++ [Q, W.no Q] ++ u) ≤ num v
-      rw [num_eq (by simp), show M.val M.start (w ++ [Q, W.no Q] ++ u) = 0 from M.val_again again _ _ _ _]
+      intro v w Q
+      show num (w ++ [Q, W.no Q]) ≤ num v
+      rw [num_eq (by simp), show M.val M.start (w ++ [Q, W.no Q]) = 0 from M.val_again again _ _ _]
       exact num_nonneg v
     | reverse =>
       intro w Q S h
@@ -432,11 +432,11 @@ theorem minimalR : ∃ (A : Type) (R : Plausibility A),
       refine ⟨u, ?_⟩
       rintro (k | ⟨k, -⟩) <;> rw [hu, M.val_nil] at k <;> linarith
     | again =>
-      intro v w Q u
+      intro v w Q
       refine relR_none ?_ v
-      rcases run_none_or M.start (w ++ [Q, W.no Q] ++ u) with ⟨h, -⟩ | ⟨y, -, h⟩
+      rcases run_none_or M.start (w ++ [Q, W.no Q]) with ⟨h, -⟩ | ⟨y, -, h⟩
       · exact h
-      · rw [show M.val M.start (w ++ [Q, W.no Q] ++ u) = 0 from M.val_again again _ _ _ _] at h; exact absurd h (lt_irrefl _)
+      · rw [show M.val M.start (w ++ [Q, W.no Q]) = 0 from M.val_again again _ _ _] at h; exact absurd h (lt_irrefl _)
     | reverse => exact absurd rfl hj
     | addsUp =>
       refine frameR.addsUp (fun x v v' h => Or.inl h) fun x u v hu hv h => ?_
