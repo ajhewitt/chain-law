@@ -13,4 +13,4 @@ The rankings that show that no clause can be left out. Each file uses, of this f
 | [`Power`](Power.lean) | A ranking with infinitely small differences: `addsUp` |
 | [`Almost`](Almost.lean) | Infinitely small differences in three dimensions: `addsUp` |
 | [`Heights`](Heights.lean) | Rankings by numbers in which something impossible becomes possible again |
-| [`OneWay`](OneWay.lean) | Exclusion in one direction only: why it has to be said that `a` excludes `b` |
+| [`OneWay`](OneWay.lean) | Exclusion in one direction only: why the round trips have to lead back |

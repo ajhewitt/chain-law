@@ -3,8 +3,8 @@
 ## Version 1.2 (in preparation)
 
 - The condition on repeated questions asks for less. If a question is put twice in a row and gets two different answers, the sequence is impossible. That nothing possible comes after it was part of the condition. Now it is a result.
-- For this, assumption 2 says in Lean what it says in words: the trips are round trips, since *a* excludes *b*. That they lead back to *a* is a result, too: `round_trips`.
-- One of the two has to be said. If *a* need not exclude *b*, there is a ranking with all other conditions in which something impossible becomes possible again: `return_needed`. If the condition says “whatever follows”, as before, then *a* need not exclude *b*: `whatever_follows`.
+- Assumption 2 is shorter and asks for less. It speaks only of round trips of three noes, which lead a state *a* back to *a*. That any two round trips can be exchanged, of any length and in every state, is a result: `all_round_trips`.
+- The round trips have to lead back. If they only had to be possible, there would be a ranking with all the rest in which something impossible becomes possible again: `return_needed`. With the longer condition on repeated questions this cannot happen: `whatever_follows`.
 - The two assumptions have the same words everywhere: a state cannot remember being asked what it knows; a round trip can remember which way it went, but not when.
 - The main page has a new opening.
 

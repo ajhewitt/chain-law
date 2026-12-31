@@ -80,7 +80,7 @@ What came out
 
 What this does not say
   Whether the statements mean what the pages say they mean. No program can know this. The theorem
-  with its definitions takes about 95 lines, in Reconstruction/Premises.lean, Results.lean and
+  with its definitions takes about 90 lines, in Reconstruction/Premises.lean, Results.lean and
   Limits.lean. They are for you to read.
 
 The proof itself

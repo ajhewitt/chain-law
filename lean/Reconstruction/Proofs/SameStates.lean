@@ -136,44 +136,28 @@ theorem between_iff (a b y : R.State) :
   · intro h z h1 h2
     exact (F.excludes_iff ans _ _).2 (h _ ((F.excludes_iff ans _ _).1 h1) ((F.excludes_iff ans _ _).1 h2))
 
-theorem noes_eq (ys : List R.State) (b : R.State) :
-    noes ans ys b = World.noes (F.ask ans) (ys.map F.states) (F.states b) := by
-  unfold noes World.noes
-  rw [List.map_map, F.no, F.ask_states]
-  congr 1
-  refine List.map_congr_left fun y _ => ?_
-  show _ = R.no (F.ask ans (F.states y)); rw [F.ask_states]
+theorem trip_eq (y z b : R.State) : trip ans y z b = World.noes (F.ask ans) [F.states y, F.states z] (F.states b) := by
+  show _ = [W.no (F.ask ans (F.states y)), W.no (F.ask ans (F.states z)), W.no (F.ask ans (F.states b))]
+  rw [F.no, F.ask_states, F.ask_states, F.ask_states]; rfl
 
-theorem excursion_iff (a b : R.State) (L : List A) :
-    Excursion ans a b L ↔ World.Excursion (F.ask ans) (F.states a) (F.states b) L := by
-  constructor
-  · rintro ⟨ys, h1, h2, h3⟩
-    refine ⟨ys.map F.states, fun s hs => ?_, by rw [h2, F.noes_eq], (F.possible a L).1 h3⟩
-    obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hs
-    exact (F.between_iff ans _ _ _).1 (h1 y hy)
-  · rintro ⟨ss, h1, h2, h3⟩
-    have e : (ss.map F.states.symm).map F.states = ss := by rw [List.map_map]; simp
-    refine ⟨ss.map F.states.symm, fun y hy => ?_, by rw [h2, F.noes_eq, e], (F.possible a L).2 h3⟩
-    obtain ⟨s, hs, rfl⟩ := List.mem_map.1 hy
-    exact (F.between_iff ans _ _ _).2 (by rw [Equiv.apply_symm_apply]; exact h1 s hs)
+theorem roundTrip_iff (a b y z : R.State) :
+    RoundTrip ans a b y z ↔ World.RoundTrip (F.ask ans) (F.states a) (F.states b) (F.states y) (F.states z) := by
+  unfold RoundTrip World.RoundTrip
+  rw [F.between_iff ans, F.between_iff ans, F.leads_iff, F.trip_eq ans]
 
 /-- **`OrderMatters` is the same with and without numbers.** -/
 theorem order_iff (a b x y z : R.State) : OrderMatters ans a b x y z ↔
     World.TripMatters (F.ask ans) (F.states a) (F.states b) (F.states x) (F.states y) (F.states z) := by
-  have e2 : ∀ y z b : R.State, noes ans [y, z] b = World.noes (F.ask ans) [F.states y, F.states z] (F.states b) :=
-    fun y z b => F.noes_eq ans [y, z] b
+  unfold OrderMatters World.TripMatters World.OrderMatters
+  rw [F.roundTrip_iff ans, F.roundTrip_iff ans, ← F.trip_eq ans, ← F.trip_eq ans]
+  refine and_congr_right fun _ => and_congr_right fun _ => ?_
   constructor
-  · rintro ⟨hy, hz, E1, E2, s, t, h1, h2, ne⟩
-    exact ⟨(F.between_iff ans _ _ _).1 hy, (F.between_iff ans _ _ _).1 hz,
-      by rw [← e2]; exact (F.excursion_iff ans _ _ _).1 E1, by rw [← e2]; exact (F.excursion_iff ans _ _ _).1 E2,
-      F.states s, F.states t, by rw [← e2]; exact (F.leads_iff _ _ _).1 h1,
-      by rw [← e2]; exact (F.leads_iff _ _ _).1 h2, fun k => ne (F.states.injective k)⟩
-  · rintro ⟨hy, hz, E1, E2, s, t, h1, h2, ne⟩
+  · rintro ⟨s, t, h1, h2, ne⟩
+    exact ⟨F.states s, F.states t, (F.leads_iff _ _ _).1 h1, (F.leads_iff _ _ _).1 h2, fun k => ne (F.states.injective k)⟩
+  · rintro ⟨s, t, h1, h2, ne⟩
     obtain ⟨s, rfl⟩ := F.states.surjective s
     obtain ⟨t, rfl⟩ := F.states.surjective t
-    rw [← e2] at E1 E2 h1 h2
-    exact ⟨(F.between_iff ans _ _ _).2 hy, (F.between_iff ans _ _ _).2 hz, (F.excursion_iff ans _ _ _).2 E1,
-      (F.excursion_iff ans _ _ _).2 E2, s, t, (F.leads_iff _ _ _).2 h1, (F.leads_iff _ _ _).2 h2, fun k => ne (by rw [k])⟩
+    exact ⟨s, t, (F.leads_iff _ _ _).2 h1, (F.leads_iff _ _ _).2 h2, fun k => ne (by rw [k])⟩
 
 /-- That two sequences can be exchanged is the same with and without numbers. -/
 theorem same_iff (x : R.State) (K L : List A) :
@@ -187,11 +171,16 @@ theorem same_iff (x : R.State) (K L : List A) :
 /-- **`Exchanges` is the same with and without numbers.** -/
 theorem exchange_iff (a b x y z : R.State) : Exchanges ans a b x y z ↔
     World.TripExchanges (F.ask ans) (F.states a) (F.states b) (F.states x) (F.states y) (F.states z) := by
-  have e2 : noes ans [y, z] b = World.noes (F.ask ans) [F.states y, F.states z] (F.states b) := F.noes_eq ans [y, z] b
-  unfold World.TripExchanges
-  rw [← e2]
-  exact ⟨fun h L hL => (F.same_iff _ _ _).1 (h L ((F.excursion_iff ans _ _ _).2 hL)),
-    fun h L hL => (F.same_iff _ _ _).2 (h L ((F.excursion_iff ans _ _ _).1 hL))⟩
+  constructor
+  · intro h u v T
+    obtain ⟨u, rfl⟩ := F.states.surjective u
+    obtain ⟨v, rfl⟩ := F.states.surjective v
+    rw [← F.trip_eq ans, ← F.trip_eq ans]
+    exact (F.same_iff _ _ _).1 (h u v ((F.roundTrip_iff ans _ _ _ _).2 T))
+  · intro h u v T
+    have k := h _ _ ((F.roundTrip_iff ans _ _ _ _).1 T)
+    rw [← F.trip_eq ans, ← F.trip_eq ans] at k
+    exact (F.same_iff _ _ _).2 k
 
 /-- **Premise (1) with numbers**, if ties have equal numbers -/
 theorem one_of (tie : ∀ w v, R.ge w v → R.ge v w → W.P w = W.P v) (H : R.Premise1 ans) : W.Premise1 (F.ask ans) where

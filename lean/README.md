@@ -15,7 +15,7 @@ The theorem holds in both directions: what comes out also gives back what went i
 ```lean
 theorem boundary :
     Reconstruction.space.{u} ∧ Reconstruction.born.{u} ∧ Reconstruction.states.{u} ∧ Reconstruction.unique.{u} ∧
-      Reconstruction.occurs.{u} ∧ Reconstruction.minimal ∧ Reconstruction.return_needed
+      Reconstruction.occurs.{u} ∧ Reconstruction.minimal
 ```
 
 The page of the folder [`Reconstruction`](Reconstruction/README.md) says the same in words, and gives the proof in outline.
@@ -75,26 +75,24 @@ def Chain : Prop := ∀ (x : R.State) (Q : A), x.Certain Q →
   ∀ w, R.ge (w ++ [Q, ans x]) (w ++ [ans x]) ∧ R.ge (w ++ [ans x]) (w ++ [Q, ans x])
 ```
 
-**Premise (2): a round trip can remember which way it went, but not when.** The order of two noes in some round trip matters, the order of this round trip and any other does not. A round trip begins in a state `a`, which excludes a state `b`. It is a row of noes to states between `a` and `b`, with the no to `b` at its end, and it is possible in `a`. That it leads back to `a` is a result (`round_trips`). The premise is made for some two states `a` and `b`, for one round trip, `y`′ `z`′ `b`′, and for one state `x`. If the noes to `y` and `z` change places, the round trip leads `x` to a different state. But whether it is made before or after another round trip, `x` is led to the same state.
+**Premise (2): a round trip can remember which way it went, but not when.** The order of two noes in some round trip matters, the order of this round trip and any other does not. A round trip is a row of three noes, to two states between `a` and `b` and then to `b`, that leads `a` back to `a`. The premise is made for some two states `a` and `b`, for one round trip, `y`′ `z`′ `b`′, and for one state `x`. If the noes to `y` and `z` change places, the round trip leads `x` to a different state. But whether it is made before or after another round trip, `x` is led to the same state.
 
 ```lean
 def Excludes (x y : R.State) : Prop := ¬ x.Possible [ans y]
 
 def Between (a b y : R.State) : Prop := ∀ z, Excludes ans z a → Excludes ans z b → Excludes ans y z
 
-def noes (ys : List R.State) (b : R.State) : List A := ys.map (fun y => R.no (ans y)) ++ [R.no (ans b)]
+def trip (y z b : R.State) : List A := [R.no (ans y), R.no (ans z), R.no (ans b)]
 
-def Excursion (a b : R.State) (L : List A) : Prop :=
-  ∃ ys : List R.State, (∀ y ∈ ys, Between ans a b y) ∧ L = noes ans ys b ∧ a.Possible L
+def RoundTrip (a b y z : R.State) : Prop := Between ans a b y ∧ Between ans a b z ∧ Leads a (trip ans y z b) a
 
-def OrderMatters (a b x y z : R.State) : Prop :=
-  Between ans a b y ∧ Between ans a b z ∧ Excursion ans a b (noes ans [y, z] b) ∧ Excursion ans a b (noes ans [z, y] b) ∧
-    ∃ s t : R.State, Leads x (noes ans [y, z] b) s ∧ Leads x (noes ans [z, y] b) t ∧ s ≠ t
+def OrderMatters (a b x y z : R.State) : Prop := RoundTrip ans a b y z ∧ RoundTrip ans a b z y ∧
+  ∃ s t : R.State, Leads x (trip ans y z b) s ∧ Leads x (trip ans z y b) t ∧ s ≠ t
 
-def Exchanges (a b x y z : R.State) : Prop :=
-  ∀ L, Excursion ans a b L → ∃ s : R.State, Leads x (noes ans [y, z] b ++ L) s ∧ Leads x (L ++ noes ans [y, z] b) s
+def Exchanges (a b x y z : R.State) : Prop := ∀ u v, RoundTrip ans a b u v →
+  ∃ s : R.State, Leads x (trip ans y z b ++ trip ans u v b) s ∧ Leads x (trip ans u v b ++ trip ans y z b) s
 
-def Premise2 : Prop := ∃ a b x y z : R.State, Excludes ans a b ∧ OrderMatters ans a b x y z ∧ Exchanges ans a b x y z
+def Premise2 : Prop := ∃ a b x y z : R.State, OrderMatters ans a b x y z ∧ Exchanges ans a b x y z
 ```
 
 That is all. [`Premises.lean`](Reconstruction/Premises.lean) imports lists, and nothing else. There is no real number in it, no vector, and no probability.
@@ -154,9 +152,9 @@ For every clause there is a ranking in which the other nine hold, with three sta
 | (2) The order of the two noes matters | Real instead of complex numbers |
 | (2) The round trip can be exchanged with every other | Quaternions instead of complex numbers |
 
-That `a` excludes `b` has to be said, too. There is a ranking in which all ten clauses hold for states of which `a` does not exclude `b`, and in which something impossible becomes possible again (`return_needed`).
+The round trips of Premise (2) have to lead back to `a`. If they only had to be possible in `a`, there would be a ranking with all the rest in which something impossible becomes possible again (`return_needed`).
 
-Some things need not be said, because they follow. What is impossible stays impossible, and a further answer never makes a sequence more plausible. What follows two sequences that lead to the same state makes no difference to their comparison. Some three states exclude one another. And any two round trips can be exchanged, in every state, although Premise (2) asks this of one round trip and one state only. These results are in [`Further.lean`](Reconstruction/Further.lean).
+Some things need not be said, because they follow. What is impossible stays impossible, and a further answer never makes a sequence more plausible. What follows two sequences that lead to the same state makes no difference to their comparison. Some three states exclude one another. And any two round trips can be exchanged, of any length and in every state, although Premise (2) asks this of one round trip of three noes and one state only. These results are in [`Further.lean`](Reconstruction/Further.lean).
 
 ## Three systems
 
@@ -199,7 +197,7 @@ Lean prints on what each result rests, and at the end on what the theorem rests:
 
 These are the three axioms of Lean's own logic, and all of Mathlib uses them. Nothing else may stand there: a gap in a proof would show as `sorryAx`, and an axiom of our own would show by its name. Whatever else a result needs stands in its statement, for you to read.
 
-**How long is it?** The theorem with all its definitions takes about 95 lines of Lean, in the three files of the table at the top. These are for you to read, because Lean cannot know whether they say what you mean. The proof uses about 22,000 lines, and the whole folder has about 80,000. These Lean has checked. Comments, blank lines and Mathlib are not counted.
+**How long is it?** The theorem with all its definitions takes about 90 lines of Lean, in the three files of the table at the top. These are for you to read, because Lean cannot know whether they say what you mean. The proof uses about 20,500 lines, and the whole folder has about 80,000. These Lean has checked. Comments, blank lines and Mathlib are not counted.
 
 ## What is outside
 

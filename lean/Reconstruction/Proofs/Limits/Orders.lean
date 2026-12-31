@@ -37,7 +37,7 @@ theorem facts_of {A : Type} {R : Plausibility A} {next : W.State → A → Optio
   have e : F.Nay ans' = (Base.frame one).Nay ans := by funext x y; exact h2 x y
   have e' : F.Yes ans' = (Base.frame one).Yes ans := by
     funext x y; show (∃ s, next x (ans' y) = some s) = (∃ s, M.next x (ans y) = some s); rw [h1]
-  refine ⟨ex (by decide), ex (by decide), ex (by decide), F.order_of ans' ?_, F.exchange_of ans' ?_⟩
+  refine ⟨ex (by decide), ex (by decide), ex (by decide), (F.order_iff ans' _ _ _ _ _).2 ?_, (F.exchange_iff ans' _ _ _ _ _).2 ?_⟩
   · rw [e, e']; exact Base.order one two.1
   · rw [e, e']; exact Base.exchange one two.2
 

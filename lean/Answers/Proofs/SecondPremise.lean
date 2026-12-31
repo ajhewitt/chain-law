@@ -1,3 +1,4 @@
+import Answers.Proofs.ImaginaryUnit
 import Answers.Proofs.Plane
 
 /-!
@@ -151,7 +152,8 @@ theorem two_at {a b c : W.State} (ab : Excludes R.ans a b) (ac : Excludes R.ans 
   have orth : ∀ {x y : W.State}, Excludes R.ans x y → ⟪R.vec x, R.vec y⟫_ℂ = 0 := fun {x y} h => by
     rw [← inner_conj_symm, (R.excludes x y).1 h, map_zero]
   obtain ⟨x, y, z, hx, xc, hy, hz, E1, E2, om⟩ := R.order_matters (orth ab) (orth ac) (orth bc)
-  refine ⟨x, y, z, hx, ⟨⟨hy, hz, E1, E2, om⟩, fun L hL => R.exchange (orth ab) (orth ac) (orth bc) _ L E1 hL x hx⟩,
+  refine ⟨x, y, z, hx, ⟨⟨R.one.returns ab hy hz E1, R.one.returns ab hz hy E2, om⟩, fun u v ⟨hu, hv, l⟩ =>
+      R.exchange (orth ab) (orth ac) (orth bc) _ _ E1 ⟨[u, v], by simp [hu, hv], rfl, l.1⟩ x hx⟩,
     fun r hr => R.exchange_in (orth ab) (orth ac) (orth bc) (by simp [hy, hz]) (by simp [hy, hr]) hx xc⟩
 
 /-- In a complex space the order of two noes can matter, and any two round trips can be exchanged, for all states
@@ -161,13 +163,13 @@ theorem two_all {a b c : W.State} (ab : Excludes R.ans a b) (ac : Excludes R.ans
     OrderCanMatter R.ans a b c ∧ RoundTripsExchange R.ans a b c := by
   have orth : ∀ {x y : W.State}, Excludes R.ans x y → ⟪R.vec x, R.vec y⟫_ℂ = 0 := fun {x y} h => by
     rw [← inner_conj_symm, (R.excludes x y).1 h, map_zero]
-  obtain ⟨x, y, z, hx, ⟨⟨hy, hz, -, -, om⟩, -⟩, -⟩ := R.two_at ab ac bc
+  obtain ⟨x, y, z, hx, ⟨⟨⟨hy, hz, -⟩, -, om⟩, -⟩, -⟩ := R.two_at ab ac bc
   exact ⟨⟨x, y, z, hx, hy, hz, om⟩, R.exchange (orth ab) (orth ac) (orth bc)⟩
 
 /-- **(2) holds** in a complex space of at least three dimensions. -/
 theorem two (hr : 3 ≤ Module.rank ℂ H) : W.Premise2 R.ans := by
   obtain ⟨a, b, c, ab, ac, bc⟩ := R.three hr
-  obtain ⟨x, y, z, hx, ⟨⟨hy, hz, -, -, om⟩, -⟩, ex⟩ := R.two_at ab ac bc
+  obtain ⟨x, y, z, hx, ⟨⟨⟨hy, hz, -⟩, -, om⟩, -⟩, ex⟩ := R.two_at ab ac bc
   exact ⟨a, b, c, x, y, z, ⟨ab, ac, bc⟩, hx, hy, hz, om, ex⟩
 
 end ChainLaw.World.Rep

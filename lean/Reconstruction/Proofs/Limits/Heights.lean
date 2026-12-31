@@ -447,10 +447,6 @@ theorem between (reach : ∀ r, h.n r o ≠ o) {a b y : (h.table.rank o).State} 
     exact excludes.1 (B z (excludes.2 ha) (excludes.2 hb))
   · intro B z ha hb; exact excludes.2 (B _ (excludes.1 ha) (excludes.1 hb))
 
-theorem noes_eq (ys : List (h.table.rank o).State) (b : (h.table.rank o).State) :
-    noes Table.ask ys b = noList (ys.map Table.key ++ [Table.key b]) := by
-  unfold noes noList; rw [List.map_append, List.map_map]; rfl
-
 theorem leads {x s : (h.table.rank o).State} {l : List X} (f : h.Free (Table.key x) l) (e : h.go (Table.key x) l = Table.key s) :
     Leads x (noList l) s := by
   obtain ⟨k, hk, w⟩ := h.walk l _ f
@@ -477,8 +473,9 @@ theorem free_append (l l' : List X) : ∀ r, h.Free r l → h.Free (h.go r l) l'
   | nil => intro r _ f; exact f
   | cons t l ih => rintro r ⟨a, f⟩ f'; exact ⟨a, ih _ f f'⟩
 
-/-- **`OrderMatters` and `Exchanges` hold** -/
-theorem one_trip (reach : ∀ r, h.n r o ≠ o) {a b x y z : X} (A : h.Arm a b x y z) : OneTrip (Table.ask (T := h.table) (s := o)) := by
+/-- **Premise (2) without the return holds.** -/
+theorem open_trips (reach : ∀ r, h.n r o ≠ o) {a b x y z : X} (A : h.Arm a b x y z) :
+    Reconstruction.OpenTrips (Table.ask (T := h.table) (s := o)) := by
   obtain ⟨a, rfl⟩ := ex_state reach a
   obtain ⟨b, rfl⟩ := ex_state reach b
   obtain ⟨x, rfl⟩ := ex_state reach x
@@ -499,46 +496,32 @@ theorem one_trip (reach : ∀ r, h.n r o ≠ o) {a b x y z : X} (A : h.Arm a b x
     obtain ⟨k, hk, w⟩ := h.walk l _ f
     have := w []; rw [List.append_nil, Table.val_nil, mul_one] at this
     exact val_pos.2 (by rwa [this])
-  refine ⟨a, b, x, y, z, ⟨by_, bz, ⟨[y, z], by simp [by_, bz], rfl, ?_⟩, ⟨[z, y], by simp [by_, bz], rfl, ?_⟩, e, t, ?_, ?_, ?_⟩, ?_⟩
-  · rw [noes_eq]; exact poss _ A.free
-  · rw [noes_eq]; exact poss _ A.free'
-  · rw [noes_eq]; exact leads (in_S A _ _ A.x_mem m).1 ((A.to_e _ A.x_mem).trans he.symm)
-  · rw [noes_eq]; exact leads (in_S A _ _ A.x_mem m').1 ht.symm
+  refine ⟨a, b, x, y, z, ⟨⟨by_, bz, poss _ A.free⟩, ⟨bz, by_, poss _ A.free'⟩, e, t, ?_, ?_, ?_⟩, ?_⟩
+  · exact leads (in_S A _ _ A.x_mem m).1 ((A.to_e _ A.x_mem).trans he.symm)
+  · exact leads (in_S A _ _ A.x_mem m').1 ht.symm
   · rintro rfl; exact A.other (ht.symm.trans he)
-  · rintro L ⟨ys, hy, rfl, _⟩
-    have ml : ∀ u ∈ ys.map Table.key ++ [Table.key b], h.Bt (Table.key a) (Table.key b) u ∨ u = Table.key b := by
-      intro u hu
-      rcases List.mem_append.1 hu with hu | hu
-      · obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hu; exact .inl ((between reach).1 (hy w hw))
-      · exact .inr (by simpa using hu)
+  · rintro u v ⟨hu, hv, -⟩
+    have ml : ∀ w ∈ [Table.key u, Table.key v, Table.key b], h.Bt (Table.key a) (Table.key b) w ∨ w = Table.key b := by
+      intro w hw
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+      rcases hw with rfl | rfl | rfl
+      exacts [.inl ((between reach).1 hu), .inl ((between reach).1 hv), .inr rfl]
     have sp : ∀ l l' : List X, noList l ++ noList l' = noList (l ++ l') := fun l l' => by simp [noList]
     refine ⟨e, ?_, ?_⟩
-    · rw [noes_eq, noes_eq, sp]
-      refine leads (free_append _ _ _ (in_S A _ _ A.x_mem m).1 (in_S A _ _ (in_S A _ _ A.x_mem m).2 ml).1) ?_
-      rw [go_append]; show h.go (h.go _ [_, _, _]) _ = _
-      rw [A.to_e _ A.x_mem, stays_e A _ ml, he]
-    · rw [noes_eq, noes_eq, sp]
-      refine leads (free_append _ _ _ (in_S A _ _ A.x_mem ml).1 (in_S A _ _ (in_S A _ _ A.x_mem ml).2 m).1) ?_
+    · refine leads (l := [Table.key y, Table.key z, Table.key b] ++ [Table.key u, Table.key v, Table.key b])
+        (free_append _ _ _ (in_S A _ _ A.x_mem m).1 (in_S A _ _ (in_S A _ _ A.x_mem m).2 ml).1) ?_
+      rw [go_append, A.to_e _ A.x_mem, stays_e A _ ml, he]
+    · refine leads (l := [Table.key u, Table.key v, Table.key b] ++ [Table.key y, Table.key z, Table.key b])
+        (free_append _ _ _ (in_S A _ _ A.x_mem ml).1 (in_S A _ _ (in_S A _ _ A.x_mem ml).2 m).1) ?_
       rw [go_append]; exact (A.to_e _ (in_S A _ _ A.x_mem ml).2).trans he.symm
 
 end Moves
 
-/-- **Rows and moves of this kind give all ten clauses**, and a sequence that a further answer makes more plausible. -/
+/-- **Rows and moves of this kind give the premises without the return**, and a sequence that a further answer makes more plausible. -/
 theorem of_moves (h : Moves X) {o a b x y z : X} (reach : ∀ r, h.n r o ≠ o) (A : h.Arm a b x y z) : ∃ R : Plausibility (X × Bool),
-    (∃ (ans : R.State → X × Bool) (a b x y z : R.State), ∀ j : Reconstruction.Clause, j.Holds R ans a b x y z) ∧ ∃ w Q, ¬ R.ge w (w ++ [Q]) := by
-  obtain ⟨a, b, x, y, z, om, ex⟩ := Moves.one_trip reach A
-  refine ⟨h.table.rank o, ⟨Table.ask, a, b, x, y, z, fun j => ?_⟩, [(o, true), (o, false)], (o, false), fun k => ?_⟩
-  · cases j with
-    | total => exact fun w v => le_total _ _
-    | transitive => exact fun w v u a b => le_trans b a
-    | start => exact Table.poss.2 (by simp)
-    | again => exact Table.pair
-    | reverse => exact Table.reverse
-    | addsUp => exact Table.addsUp
-    | asks => exact Table.asks
-    | chain => exact Table.chain
-    | orderMatters => exact om
-    | exchanges => exact ex
+    R.Ranks ∧ R.AddsUp ∧ (∃ ans, R.Premise1 ans ∧ Reconstruction.OpenTrips ans) ∧ ∃ w Q, ¬ R.ge w (w ++ [Q]) := by
+  refine ⟨h.table.rank o, ⟨fun w v => le_total _ _, fun w v u a b => le_trans b a, Table.poss.2 (by simp), Table.pair, Table.reverse⟩,
+    Table.addsUp, ⟨Table.ask, ⟨Table.asks, Table.chain⟩, Moves.open_trips reach A⟩, [(o, true), (o, false)], (o, false), fun k => ?_⟩
   · -- the no of the start to itself is impossible, and put twice it is not
     change h.table.val o _ ≤ h.table.val o _ at k
     have e : h.table.val o ([(o, true), (o, false)] ++ [(o, false)]) = Real.exp (-(h.H o - h.H (h.n o o))) := by
