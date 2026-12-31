@@ -10,7 +10,7 @@ This is not among the premises.  The point is that what is impossible stays impo
 is impossible, and nothing of what comes after the two.  There are two ways to this.
 
 * `Rules.stays_of_after`: if `Again` did say so, "whatever follows", Premise (1) would be enough.
-* `Rules.stays_of_trip`: as it is, one needs round trips.  If `a` excludes `b`, and the order of two noes between them matters, then
+* `Rules.stays_of_trip`: as it is, one needs round trips.  If the order of two noes in a round trip from `a` over `b` matters, then
   exclusion is mutual around `a` or `b` (`Reconstruction/Proofs/AfterNo.lean`), and no sequence with an impossible beginning leads into
   this set of states or out of it.  So the start is in it, and there the impossible stays impossible.
 
@@ -478,12 +478,14 @@ theorem into_arm {m q : R.State} (hm : Off ans a b m) (hq : ¬ Off ans a b q) (m
 include ab ba n1 N in
 open Classical in
 /-- without a third direction a trip leads every state to `a`, except those that exclude all states of the trip -/
-theorem trip_end (ys : List R.State) (hy : ∀ q ∈ ys, ¬ Off ans a b q) : ∀ {p s} (h : R.Possible p), Leads (stateOf p h) (noes ans ys b) s →
+theorem trip_end (ys : List R.State) (hy : ∀ q ∈ ys, ¬ Off ans a b q) : ∀ {p s} (h : R.Possible p),
+    Leads (stateOf p h) (ys.map (fun y => R.no (ans y)) ++ [R.no (ans b)]) s →
     s = if Off ans a b (stateOf p h) ∧ ∀ q ∈ ys, Excludes ans (stateOf p h) q then stateOf p h else a := by
   -- from a state of the arm
-  have on : ∀ {ys p s} (h : R.Possible p), ¬ Off ans a b (stateOf p h) → Leads (stateOf p h) (noes ans ys b) s → s = a := by
+  have on : ∀ {ys : List R.State} {p s} (h : R.Possible p), ¬ Off ans a b (stateOf p h) →
+      Leads (stateOf p h) (ys.map (fun y => R.no (ans y)) ++ [R.no (ans b)]) s → s = a := by
     intro ys p s h hp l
-    obtain ⟨k, rfl⟩ := leads_to l (q := p ++ ys.map (fun y => R.no (ans y)) ++ [R.no (ans b)]) (by simp [noes])
+    obtain ⟨k, rfl⟩ := leads_to l (q := p ++ ys.map (fun y => R.no (ans y)) ++ [R.no (ans b)]) (by simp)
     have e := H.excl_cert.2 (H.cert_after k)
     refine (n1 _ e).resolve_right fun e' => ?_
     exact H.stays_on ab ba N (fun n hn => (H.excl h _).1 (N _ _ hp hn)) (ys.map (fun y => R.no (ans y)) ++ [R.no (ans b)]) _ ⟨e', e⟩
@@ -492,7 +494,7 @@ theorem trip_end (ys : List R.State) (hy : ∀ q ∈ ys, ¬ Off ans a b q) : ∀
   | nil =>
     intro p s h l
     by_cases hp : Off ans a b (stateOf p h)
-    · obtain ⟨k, rfl⟩ := leads_to l (q := p ++ [R.no (ans b)]) (by simp [noes])
+    · obtain ⟨k, rfl⟩ := leads_to l (q := p ++ [R.no (ans b)]) (by simp)
       obtain ⟨_, e⟩ := H.stay h (cert.1 (H.excl_cert.1 hp.2))
       simpa [hp] using e
     · simpa [hp] using on h hp l
@@ -502,7 +504,7 @@ theorem trip_end (ys : List R.State) (hy : ∀ q ∈ ys, ¬ Off ans a b q) : ∀
     · have hq := hy q (by simp)
       have ne : stateOf p h ≠ q := fun e => hq (e ▸ hp)
       have h1 := H.no_possible h ne
-      have l1 := H.leads_from (L := [R.no (ans q)]) (M := noes ans ys b) (by simpa [noes] using l) h1
+      have l1 := H.leads_from (L := [R.no (ans q)]) (M := ys.map (fun y => R.no (ans y)) ++ [R.no (ans b)]) (by simpa using l) h1
       by_cases c : Excludes ans (stateOf p h) q
       · obtain ⟨_, e⟩ := H.stay h (cert.1 (H.excl_cert.1 c))
         have := ih (fun r hr => hy r (by simp [hr])) h1 l1
@@ -516,11 +518,11 @@ theorem trip_end (ys : List R.State) (hy : ∀ q ∈ ys, ¬ Off ans a b q) : ∀
 end Trips
 
 /-- if `a` excludes `b`, then the noes to `a` and `b` lead to the same state in both orders -/
-theorem same_end {a b x s t : R.State} (ab : Excludes ans a b) (ls : Leads x (noes ans [a, b] b) s)
-    (lt : Leads x (noes ans [b, a] b) t) : s = t := by
+theorem same_end {a b x s t : R.State} (ab : Excludes ans a b) (ls : Leads x (trip ans a b b) s)
+    (lt : Leads x (trip ans b a b) t) : s = t := by
   obtain ⟨p, h, rfl⟩ := exists_stateOf x
-  obtain ⟨k, rfl⟩ := leads_to ls (q := p ++ [R.no (ans a)] ++ [R.no (ans b)] ++ [R.no (ans b)]) (by simp [noes])
-  obtain ⟨l, rfl⟩ := leads_to lt (q := p ++ [R.no (ans b)] ++ [R.no (ans a)] ++ [R.no (ans b)]) (by simp [noes])
+  obtain ⟨k, rfl⟩ := leads_to ls (q := p ++ [R.no (ans a)] ++ [R.no (ans b)] ++ [R.no (ans b)]) (by simp [trip])
+  obtain ⟨l, rfl⟩ := leads_to lt (q := p ++ [R.no (ans b)] ++ [R.no (ans a)] ++ [R.no (ans b)]) (by simp [trip])
   have ca := H.excl_cert.1 ab
   have sb := H.cert_after k
   have tb := H.cert_after l
@@ -531,9 +533,18 @@ theorem same_end {a b x s t : R.State} (ab : Excludes ans a b) (ls : Leads x (no
   refine H.tr (H.put sb _) (H.tr (H.put sa _) (H.tr (H.put sb _) ?_))
   exact H.tr (H.leave sa _) (H.tr (H.leave sb _) (H.tr (H.leave sb _) (H.self k)))
 
-/-- **Room for a third direction**: if `a` excludes `b`, and the order of two noes between them matters, then `a` or `b` is wide. -/
-theorem exists_wide {a b x y z : R.State} (ab : Excludes ans a b) (O : OrderMatters ans a b x y z) : ∃ c, H.afterNo.Wide c := by
-  obtain ⟨By, Bz, -, -, s, t, ls, lt, ne⟩ := O
+/-- if there is a round trip from `a` with the no to `b` at its end, then `a` excludes `b` -/
+theorem excludes_of_trip {a b y z : R.State} (T : RoundTrip ans a b y z) : Excludes ans a b := by
+  obtain ⟨p, h, e⟩ := exists_stateOf a
+  obtain ⟨-, -, l⟩ := T
+  rw [← e] at l
+  obtain ⟨k, e'⟩ := leads_to l (q := p ++ [R.no (ans y)] ++ [R.no (ans z)] ++ [R.no (ans b)]) (by simp [trip])
+  rw [← e, ← e']; exact H.excl_cert.2 (H.cert_after k)
+
+/-- **Room for a third direction**: if the order of two noes in a round trip from `a` over `b` matters, then `a` or `b` is wide. -/
+theorem exists_wide {a b x y z : R.State} (O : OrderMatters ans a b x y z) : ∃ c, H.afterNo.Wide c := by
+  have ab := H.excludes_of_trip O.1
+  obtain ⟨⟨By, Bz, -⟩, -, s, t, ls, lt, ne⟩ := O
   -- one of the two is neither `a` nor `b`
   obtain ⟨c, Bc, ca, cb⟩ : ∃ c, Between ans a b c ∧ c ≠ a ∧ c ≠ b := by
     by_contra n
@@ -574,9 +585,9 @@ theorem exists_wide {a b x y z : R.State} (ab : Excludes ans a b) (O : OrderMatt
   classical exact ne (if_congr (and_congr_right fun _ => c) rfl rfl)
 
 /-- **With round trips the impossible stays impossible.** -/
-theorem stays_of_trip {a b x y z : R.State} (ab : Excludes ans a b) (O : OrderMatters ans a b x y z) (l u : List A)
+theorem stays_of_trip {a b x y z : R.State} (O : OrderMatters ans a b x y z) (l u : List A)
     (h : R.Possible (l ++ u)) : R.Possible l := by
-  obtain ⟨c, W⟩ := H.exists_wide ab O
+  obtain ⟨c, W⟩ := H.exists_wide O
   exact H.stays_around W l u h
 
 /-- if the impossible stays impossible, then a further answer makes no sequence more plausible -/
@@ -589,7 +600,7 @@ end Rules
 
 /-- **A further answer makes no sequence more plausible.** -/
 theorem Premise1.cost (K : R.Ranks) (H : R.Premise1 ans) (T : R.Premise2 ans) (w : List A) (Q : A) : R.ge w (w ++ [Q]) := by
-  obtain ⟨a, b, x, y, z, ab, O, -⟩ := T
-  exact (Rules.mk K H).cost_of ((Rules.mk K H).stays_of_trip ab O) w Q
+  obtain ⟨a, b, x, y, z, O, -⟩ := T
+  exact (Rules.mk K H).cost_of ((Rules.mk K H).stays_of_trip O) w Q
 
 end ChainLaw.Plausibility

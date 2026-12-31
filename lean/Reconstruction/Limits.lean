@@ -23,9 +23,9 @@ Each is the ranking by the Born probabilities of all projections of a complex sp
 | `orderMatters` | real instead of complex numbers |
 | `exchanges` | quaternions instead of complex numbers |
 
-Premise (2) also says that `a` excludes `b`.
+The round trips of Premise (2) lead a state `a` back to `a`.
 
-* `return_needed`: this has to be said, too.  Without it all ten clauses can hold, and something impossible becomes possible again.
+* `return_needed`: this has to be said.  If they only have to be possible in `a`, something impossible can become possible again.
 
 This file holds the statements: `Reconstruction/Proofs.lean` has the proofs.
 -/
@@ -53,16 +53,16 @@ def Clause.Holds {A : Type*} (R : Plausibility A) (ans : R.State → A) (a b x y
   | .orderMatters => OrderMatters ans a b x y z
   | .exchanges => Exchanges ans a b x y z
 
-/-- the premises are that all ten clauses hold, and that `a` excludes `b` -/
+/-- the premises are that all ten clauses hold -/
 theorem all_iff {A : Type*} (R : Plausibility A) :
-    (∃ (ans : R.State → A) (a b x y z : R.State), Excludes ans a b ∧ ∀ k : Clause, k.Holds R ans a b x y z) ↔
+    (∃ (ans : R.State → A) (a b x y z : R.State), ∀ k : Clause, k.Holds R ans a b x y z) ↔
     R.Ranks ∧ R.AddsUp ∧ ∃ ans, R.Premise1 ans ∧ R.Premise2 ans := by
   constructor
-  · rintro ⟨ans, a, b, x, y, z, ab, h⟩
+  · rintro ⟨ans, a, b, x, y, z, h⟩
     exact ⟨⟨h .total, h .transitive, h .start, h .again, h .reverse⟩, h .addsUp, ans, ⟨h .asks, h .chain⟩, a, b, x, y, z,
-      ab, h .orderMatters, h .exchanges⟩
-  · rintro ⟨K, ad, ans, H1, a, b, x, y, z, ab, h1, h2⟩
-    refine ⟨ans, a, b, x, y, z, ab, fun k => ?_⟩
+      h .orderMatters, h .exchanges⟩
+  · rintro ⟨K, ad, ans, H1, a, b, x, y, z, h1, h2⟩
+    refine ⟨ans, a, b, x, y, z, fun k => ?_⟩
     cases k with
     | total => exact K.total
     | transitive => exact K.transitive
@@ -81,10 +81,18 @@ def minimal : Prop := ∀ k : Clause, ∃ (A : Type) (R : Plausibility A),
     ∀ j : Clause, j ≠ k → j.Holds R ans a b x y z) ∧
   ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z
 
-/-- **It has to be said that `a` excludes `b`.**  There is a ranking, with answers and states, for which all ten clauses hold, and in which
-    a further answer makes a sequence more plausible.  So it has not all the premises (`Reconstruction.further_answers`): in this ranking
-    `a` does not exclude `b`, and the excursions are not round trips. -/
-def return_needed : Prop := ∃ (A : Type) (R : Plausibility A),
-  (∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z) ∧ ∃ w Q, ¬ R.ge w (w ++ [Q])
+/-- **Premise (2) without the return.**  It says of noes `y' z' b'`, to two states between `a` and `b` and then to `b`, only that they are
+    possible in `a`, and not that they lead back to `a`. -/
+def OpenTrips {A : Type*} {R : Plausibility A} (ans : R.State → A) : Prop :=
+  let Trip := fun a b y z : R.State => Between ans a b y ∧ Between ans a b z ∧ a.Possible (trip ans y z b)
+  ∃ a b x y z : R.State, (Trip a b y z ∧ Trip a b z y ∧
+      ∃ s t : R.State, Leads x (trip ans y z b) s ∧ Leads x (trip ans z y b) t ∧ s ≠ t) ∧
+    ∀ u v, Trip a b u v →
+      ∃ s : R.State, Leads x (trip ans y z b ++ trip ans u v b) s ∧ Leads x (trip ans u v b ++ trip ans y z b) s
+
+/-- **The trips have to lead back.**  Without the return the premises can hold for a ranking in which a further answer makes a
+    sequence more plausible.  So this is not a ranking of quantum kinematics (`Reconstruction.further_answers`). -/
+def return_needed : Prop := ∃ (A : Type) (R : Plausibility A), R.Ranks ∧ R.AddsUp ∧ (∃ ans, R.Premise1 ans ∧ OpenTrips ans) ∧
+  ∃ w Q, ¬ R.ge w (w ++ [Q])
 
 end Reconstruction

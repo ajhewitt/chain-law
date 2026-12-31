@@ -50,10 +50,10 @@ theorem limit {a b c x y z : W.State} (ab : World.Excludes ans a b) (ac : World.
     | orderMatters =>
       rcases hk with ⟨rfl, -⟩ | ⟨rfl, h⟩
       · exact absurd rfl hj
-      · exact F.order_of ans (order H h)
+      · exact (F.order_iff ans _ _ _ _ _).2 (order H h)
     | exchanges =>
       rcases hk with ⟨rfl, h⟩ | ⟨rfl, -⟩
-      · exact F.exchange_of ans (exchange H h)
+      · exact (F.exchange_iff ans _ _ _ _ _).2 (exchange H h)
       · exact absurd rfl hj
   · intro h
     obtain ⟨ans', a, b, x, y, z, h⟩ := h
@@ -63,7 +63,7 @@ theorem limit {a b c x y z : W.State} (ab : World.Excludes ans a b) (ac : World.
       have h1' : W.machine.val (World.own W) v ≤ W.machine.val (World.own W) w := h1
       have h2' : W.machine.val (World.own W) w ≤ W.machine.val (World.own W) v := h2
       rw [val, val] at h1' h2'; exact le_antisymm h2' h1'
-    exact no ((fit H).complex_of H1 ⟨a, b, x, y, z, h .orderMatters, h .exchanges⟩ ((fit H).one_of ans' tie H1))
+    exact no ((fit H).complex_of H1 (H1.openTrips ⟨a, b, x, y, z, h .orderMatters, h .exchanges⟩) ((fit H).one_of ans' tie H1))
 
 end ChainLaw.Plausibility.Base
 
@@ -89,7 +89,7 @@ theorem minimalReal : ∃ (A : Type) (R : Plausibility A),
     · have n : a ≠ b := fun k => by rw [k, r.one.table.self] at ba; exact one_ne_zero ba
       exact (r.one.leads_noes.2 ⟨n, by rw [r.one.table.lv_of_perp ba]; exact n, by simp only [r.one.table.lv_of_perp ba]; exact n, rfl⟩).1
   exact Base.limit r.one (r.real_not_complex ⟨a, b, c, ab, ac, bc⟩) ab ac bc (x := a) _
-    (Or.inl ⟨rfl, fun L hL => (r.real_row ab ac bc).2 _ L E hL a fun t h _ => r.one.table.symm0 h⟩)
+    (Or.inl ⟨rfl, fun u v ⟨hu, hv, l⟩ => (r.real_row ab ac bc).2 _ _ E ⟨[u, v], by simp [hu, hv], rfl, l.1⟩ a fun t h _ => r.one.table.symm0 h⟩)
 
 theorem minimalQuat : ∃ (A : Type) (R : Plausibility A),
     (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
@@ -98,6 +98,6 @@ theorem minimalQuat : ∃ (A : Type) (R : Plausibility A),
   obtain ⟨A, W, ans, H, ⟨a, b, c, ab, ac, bc⟩, h, -, no⟩ := Quat.quat_world
   obtain ⟨x, y, z, hx, hy, hz, om⟩ := h a b c ab ac bc
   obtain ⟨E1, E2⟩ := H.round_trips ab ac bc hx hy hz om
-  exact Base.limit H no ab ac bc _ (Or.inr ⟨rfl, hy, hz, E1, E2, om⟩)
+  exact Base.limit H no ab ac bc _ (Or.inr ⟨rfl, H.returns ab hy hz E1, H.returns ab hz hy E2, om⟩)
 
 end ChainLaw.Plausibility

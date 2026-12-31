@@ -1,4 +1,5 @@
 import Answers.Proofs.HilbertSpace
+import Reconstruction.Further
 import Reconstruction.Proofs.Exclusive
 import Reconstruction.Proofs.SameStates
 import Reconstruction.Proofs.Ties
@@ -66,33 +67,51 @@ theorem Table.exists_third {X : Type*} {T : Table X} (sym : ∀ x y, T.p x y = T
 
 namespace Plausibility
 
+open Reconstruction (OpenTrips)
+
 variable {A : Type u} {R : Plausibility A} {ans : R.State → A}
 
 /-- **From Premise (2) to the imaginary unit**, once there are numbers. -/
-theorem Fit.unit_of {W : World A} (F : Fit R W) [R.Ranked] (H : R.Premise1 ans) (H2 : OneTrip ans)
+theorem Fit.unit_of {W : World A} (F : Fit R W) [R.Ranked] (H : R.Premise1 ans) (H2 : OpenTrips ans)
     (H1 : W.Premise1 (F.ask ans)) : ∃ (h : H1.table.Three) (c : W.State) (I : Module.End ℝ (h.Ch c)), I * I = -1 ∧
       (∀ x y, ⟪I x, I y⟫_ℝ = ⟪x, y⟫_ℝ) ∧ (∀ v, H1.table.p v c = 0 → I * (h.sys c).pr v = (h.sys c).pr v * I) ∧
       ∀ v, H1.table.p v c = 0 → ∀ ω ω', (h.sys c).pr v ω = ω → ω ≠ 0 → (h.sys c).pr v ω' = ω' → ω' ∈ Submodule.span ℝ {ω, I ω} := by
   obtain ⟨a, b, c, x, y, z, ⟨ab, ac, bc⟩, hx, hy, hz, ⟨s, t, h1, h2, ne⟩, ex⟩ := H.exclusive H2
-  have e2 : ∀ y z b : R.State, noes ans [y, z] b = World.noes (F.ask ans) [F.states y, F.states z] (F.states b) :=
-    fun y z b => F.noes_eq ans [y, z] b
+  have e2 := F.trip_eq ans
   refine H1.exists_unit_of ((F.excludes_iff ans _ _).1 ab) ((F.excludes_iff ans _ _).1 ac) ((F.excludes_iff ans _ _).1 bc)
     ((F.between_iff ans _ _ _).1 hx) ((F.between_iff ans _ _ _).1 hy) ((F.between_iff ans _ _ _).1 hz)
     ⟨F.states s, F.states t, by rw [← e2]; exact (F.leads_iff _ _ _).1 h1, by rw [← e2]; exact (F.leads_iff _ _ _).1 h2,
       fun k => ne (F.states.injective k)⟩ fun r hr E => ?_
   obtain ⟨r, rfl⟩ := F.states.surjective r
-  rw [← e2] at E
+  obtain ⟨-, -, -, p⟩ := E
+  rw [← e2] at p
   rw [← e2, ← e2]
-  exact (F.same_iff _ _ _).1 (ex r ((F.between_iff ans _ _ _).2 hr) ((F.excursion_iff ans _ _ _).2 E))
+  exact (F.same_iff _ _ _).1 (ex r ((F.between_iff ans _ _ _).2 hr) ((F.possible _ _).2 p))
+
+/-- A round trip of any length is empty, or it ends with the no to `b`. -/
+theorem Fit.long_trip {W : World A} (F : Fit R W) [R.Ranked] (H : R.Premise1 ans) {a b : R.State} (ab : Excludes ans a b) {L : List A}
+    (T : Reconstruction.LongTrip ans a b L) : L = [] ∨ World.Excursion (F.ask ans) (F.states a) (F.states b) L := by
+  obtain ⟨⟨ys, hy, rfl⟩, l⟩ := T
+  rcases List.eq_nil_or_concat ys with rfl | ⟨zs, t, rfl⟩
+  · exact .inl rfl
+  · refine .inr ⟨zs.map F.states, fun s hs => ?_, ?_, (F.possible _ _).1 l.1⟩
+    · obtain ⟨z, hz, rfl⟩ := List.mem_map.1 hs
+      exact (F.between_iff ans _ _ _).1 (hy z (by simp [hz]))
+    · have at_ : Excludes ans a t := H.certain_no_iff.1 (H.no_certain (v := zs.map fun y => R.no (ans y)) (by simpa using l))
+      have tb : t = b := Excl.line_unique H.ex (H.between_iff.1 (hy t (by simp))) (H.excl.right_mem a b) (H.excl.left_mem a b)
+        (H.symm at_) (H.symm ab)
+      subst tb
+      unfold World.noes
+      simp [List.map_map, Function.comp_def, F.ask_states, F.no]
 
 /-- **From Premise (2) to the complex space**, once there are numbers. -/
-theorem Fit.complex_of {W : World A} (F : Fit R W) [R.Ranked] (H : R.Premise1 ans) (H2 : OneTrip ans)
+theorem Fit.complex_of {W : World A} (F : Fit R W) [R.Ranked] (H : R.Premise1 ans) (H2 : OpenTrips ans)
     (H1 : W.Premise1 (F.ask ans)) : W.IsComplex := by
   obtain ⟨h3, c, I, I1, I2, I3, I4⟩ := F.unit_of H H2 H1
   exact World.rep_of_unit H1 { I := I, sq := I1, iso := I2, comm := I3, line := I4 : h3.Unit c }
 
 /-- **The numbers come out.** -/
-theorem Premise1.exists_numbers [R.Ranked] (H : R.Premise1 ans) (H2 : OneTrip ans) (ad : R.AddsUp) :
+theorem Premise1.exists_numbers [R.Ranked] (H : R.Premise1 ans) (H2 : OpenTrips ans) (ad : R.AddsUp) :
     ∃ (W : World A) (F : Fit R W), (∀ w v, R.ge w v ↔ W.P v ≤ W.P w) ∧ W.Premise1 (F.ask ans) ∧ W.IsComplex := by
   have three : ∃ a b c : R.State, Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c := by
     obtain ⟨a, b, c, -, -, -, h, -⟩ := H.exclusive H2; exact ⟨a, b, c, h⟩

@@ -1,12 +1,12 @@
+import Reconstruction.Limits
 import Reconstruction.Proofs.Ranking
 
 /-!
 # Three states that exclude one another
 
-In Premise (2) the state `a` excludes `b`.  A third state comes out, so that three exclude one another: `Premise1.exclusive`.  If one
-round trip whose order matters in a state can be exchanged there with every other, then this state excludes `b`.  Once a further answer
-makes no sequence more plausible (`Premise1.cost`), it is no longer needed that `a` excludes `b`.  So here only the rest of Premise (2) is
-assumed: `OneTrip`.
+They come out of Premise (2): `Premise1.exclusive`.  If one round trip whose order matters in a state can be exchanged there with every
+other, then this state excludes `b`.  Once a further answer makes no sequence more plausible (`Premise1.cost`), it is no longer needed
+that the trips lead back to `a`.  So here only the rest of Premise (2) is assumed: `OpenTrips`.
 -/
 
 set_option autoImplicit false
@@ -81,13 +81,9 @@ end Excl
 
 namespace Plausibility
 
+open Reconstruction (OpenTrips)
+
 variable {A : Type*} {R : Plausibility A} [R.Ranked] {ans : R.State → A}
-
-/-- Premise (2) without the words that `a` excludes `b` -/
-def OneTrip (ans : R.State → A) : Prop := ∃ a b x y z : R.State, OrderMatters ans a b x y z ∧ Exchanges ans a b x y z
-
-omit [R.Ranked] in
-theorem Premise2.trip (h : R.Premise2 ans) : OneTrip ans := by obtain ⟨a, b, x, y, z, -, k⟩ := h; exact ⟨a, b, x, y, z, k⟩
 
 namespace Premise1
 
@@ -132,17 +128,31 @@ theorem no_certain {x s b : R.State} {v : List A} (l : Leads x (v ++ [R.no (ans 
 theorem no_again {x s b : R.State} {v : List A} (l : Leads x (v ++ [R.no (ans b)]) s) : Leads s [R.no (ans b)] s :=
   H.leads_of_certain (H.no_certain l)
 
-/-- **Excursions are round trips**, if `a` excludes `b`. -/
-theorem returns {a b : R.State} (ab : Excludes ans a b) {L : List A} (E : Excursion ans a b L) : Leads a L a := by
-  obtain ⟨ys, hy, rfl, p⟩ := E
-  obtain ⟨s, l⟩ : ∃ s, Leads a (noes ans ys b) s := ⟨_, a.leads_after _ p⟩
+/-- a no put twice in a row counts once -/
+theorem skip {x s b : R.State} (v u : List A) (l : Leads x (v ++ ([R.no (ans b), R.no (ans b)] ++ u)) s) :
+    Leads x (v ++ ([R.no (ans b)] ++ u)) s := by
+  have l' : Leads x ((v ++ [R.no (ans b)]) ++ ([R.no (ans b)] ++ u)) s := by simpa using l
+  have m := x.leads_after _ (State.Possible.left l'.1)
+  simpa using m.app (H.cancel (v := [R.no (ans b)]) (H.cancel l' m) (H.no_again (v := v) m))
+
+/-- **Noes to states between `a` and `b`, and then to `b`, lead back to `a`** if they are possible there and `a` excludes `b`. -/
+theorem returns {a b : R.State} (ab : Excludes ans a b) {ys : List R.State} (hy : ∀ y ∈ ys, Between ans a b y)
+    (p : a.Possible (ys.map (fun y => R.no (ans y)) ++ [R.no (ans b)])) : Leads a (ys.map (fun y => R.no (ans y)) ++ [R.no (ans b)]) a := by
+  obtain ⟨s, l⟩ : ∃ s, Leads a (ys.map (fun y => R.no (ans y)) ++ [R.no (ans b)]) s := ⟨_, a.leads_after _ p⟩
   have lm := H.excl.left_mem a b
   have rm := H.excl.right_mem a b
   have on := H.stays_on_line (ys ++ [b]) (fun y h => by
     rcases List.mem_append.1 h with h | h
     · exact H.between_iff.1 (hy y h)
-    · rw [List.mem_singleton.1 h]; exact rm) lm (by simpa [noes] using l)
+    · rw [List.mem_singleton.1 h]; exact rm) lm (by simpa using l)
   rwa [Excl.line_unique H.ex on lm rm (H.certain_no_iff.1 (H.no_certain (v := ys.map fun y => R.no (ans y)) l)) ab] at l
+
+/-- Premise (2) without the return follows from Premise (2). -/
+theorem openTrips (two : R.Premise2 ans) : OpenTrips ans := by
+  obtain ⟨a, b, x, y, z, ⟨⟨hy, hz, l1⟩, ⟨-, -, l2⟩, m⟩, ex⟩ := two
+  have ab : Excludes ans a b := H.certain_no_iff.1 (H.no_certain (v := [R.no (ans y), R.no (ans z)]) l1)
+  exact ⟨a, b, x, y, z, ⟨⟨hy, hz, l1.1⟩, ⟨hz, hy, l2.1⟩, m⟩, fun u v ⟨hu, hv, p⟩ =>
+    ex u v ⟨hu, hv, H.returns ab (ys := [u, v]) (by simp [hu, hv]) p⟩⟩
 
 /-- Noes to states of a line that are possible in a state `p` of it lead two states outside the line, with `p` between them, to
     different states. -/
@@ -166,11 +176,12 @@ theorem apart {a b : R.State} (L : List R.State) (hL : ∀ y ∈ L, y ∈ H.excl
     obtain ⟨h2, h3, h4⟩ := Excl.apart H.ex hp hy p'V px xV x₁V (Ne.symm np) hu hu₁ hp'.1
     exact ih (fun z hz => hL z (List.mem_cons_of_mem _ hz)) p'V h4 h2 h3 k k' k₁
 
-/-- if one round trip can be exchanged with every other in a state that is not between `a` and `b`, then this state excludes `b` -/
+/-- If one trip can be exchanged with every other in a state that is not between `a` and `b`, then this state excludes `b`.  Two of the
+    others are enough: `z' b' b'` if `y` is `b`, and else `b' b' b'`. -/
 theorem excludes_of_one {a b y z x : R.State} (hy : y ∈ H.excl.Line a b) (hz : z ∈ H.excl.Line a b)
-    (xV : x ∉ H.excl.Line a b) (ab : a ≠ b) (E1 : a.Possible (noes ans [y, z] b)) (E2 : a.Possible (noes ans [z, y] b))
-    (ne : ¬ (y = b ∧ z = b)) (h : ∀ L, Excursion ans a b L →
-      ∃ s, Leads x (noes ans [y, z] b ++ L) s ∧ Leads x (L ++ noes ans [y, z] b) s) : Excludes ans x b := by
+    (xV : x ∉ H.excl.Line a b) (ab : a ≠ b) (E1 : a.Possible (trip ans y z b)) (E2 : a.Possible (trip ans z y b))
+    (ne : ¬ (y = b ∧ z = b)) (h : ∀ u v, u ∈ H.excl.Line a b → v ∈ H.excl.Line a b → a.Possible (trip ans u v b) →
+      ∃ s, Leads x (trip ans y z b ++ trip ans u v b) s ∧ Leads x (trip ans u v b ++ trip ans y z b) s) : Excludes ans x b := by
   by_contra xb
   have lm := H.excl.left_mem a b
   have rm := H.excl.right_mem a b
@@ -188,14 +199,11 @@ theorem excludes_of_one {a b y z x : R.State} (hy : y ∈ H.excl.Line a b) (hz :
   by_cases yb : y = b
   · obtain rfl : b = y := yb.symm
     have zb : z ≠ b := fun k => ne ⟨rfl, k⟩
-    have E3 : Excursion ans a b (noes ans [z] b) :=
-      ⟨[z], by simpa using H.between_iff.2 hz, rfl, State.Possible.left (u := [R.no (ans b)]) E2⟩
-    obtain ⟨s, s1, s2⟩ := h _ E3
-    have t1 : Leads x₁ ([z, b, z, b].map fun y => R.no (ans y)) s := H.cancel (v := [R.no (ans b)]) s1 l₁
-    have t2 : Leads x ([z, b, z, b].map fun y => R.no (ans y)) s := by
-      have m := x.leads_after _ (State.Possible.left (u := noes ans [b, z] b) s2.1)
-      have m2 := H.no_again (v := [R.no (ans z)]) m
-      exact m.app (H.cancel (v := [R.no (ans b)]) (H.cancel s2 m) m2)
+    obtain ⟨s, s1, s2⟩ := h z b hz rm E2
+    have t1 : Leads x₁ ([z, b, z, b].map fun y => R.no (ans y)) s :=
+      H.skip [R.no (ans z), R.no (ans b), R.no (ans z)] [] (H.cancel (v := [R.no (ans b)]) s1 l₁)
+    have t2 : Leads x ([z, b, z, b].map fun y => R.no (ans y)) s :=
+      H.skip [R.no (ans z)] [R.no (ans z), R.no (ans b)] (H.skip [R.no (ans z)] [R.no (ans b), R.no (ans z), R.no (ans b)] s2)
     obtain ⟨a₁, -, ha₁, k1⟩ := H.no_step e
     obtain ⟨r, -, hr, k2⟩ := H.no_step k1
     obtain ⟨a₂, nb, ha₂, -⟩ := H.no_step k2
@@ -207,29 +215,29 @@ theorem excludes_of_one {a b y z x : R.State} (hy : y ∈ H.excl.Line a b) (hz :
     have m1 : Leads b [R.no (ans z)] r := by rw [← e2]; exact H.leads_of_leaves (Ne.symm zb) hr'
     have m2 : Leads r [R.no (ans b)] a₁ := by rw [← e1]; exact H.leads_of_leaves nb ha₂
     exact key [z, b, z, b] (by simp [hz, rm]) ((m1.app m2).app k1) t2 t1
-  · obtain ⟨s, s1, s2⟩ := h _ ⟨[], by simp, rfl, H.no_possible ab⟩
-    have t1 : Leads x₁ ([y, z, b].map fun y => R.no (ans y)) s := H.cancel (v := [R.no (ans b)]) s2 l₁
-    have t2 : Leads x ([y, z, b].map fun y => R.no (ans y)) s := by
-      have m := x.leads_after _ (State.Possible.left (u := noes ans [] b) s1.1)
-      have m2 := H.no_again (v := [R.no (ans y), R.no (ans z)]) m
-      have := (m.app m2).eq s1
-      rwa [this] at m
+  · have d := a.leads_after _ (H.no_possible ab)
+    have d2 := H.no_again (v := []) d
+    obtain ⟨s, s1, s2⟩ := h b b rm rm ((d.app d2).app d2).1
+    have t1 : Leads x₁ ([y, z, b].map fun y => R.no (ans y)) s := H.cancel (v := [R.no (ans b)])
+      (H.skip [] [R.no (ans y), R.no (ans z), R.no (ans b)] (H.skip [] [R.no (ans b), R.no (ans y), R.no (ans z), R.no (ans b)] s2)) l₁
+    have t2 : Leads x ([y, z, b].map fun y => R.no (ans y)) s :=
+      H.skip [R.no (ans y), R.no (ans z)] [] (H.skip [R.no (ans y), R.no (ans z)] [R.no (ans b)]
+        (H.skip [R.no (ans y), R.no (ans z)] [R.no (ans b), R.no (ans b)] s1))
     obtain ⟨q, -, hq, k1⟩ := H.no_step e
     obtain ⟨q', hq'⟩ := H.ex (Ne.symm yb)
     have e2 : q' = q := Excl.line_unique H.ex (Excl.line_sub rm hy hq'.mem) (Excl.line_sub lm hy hq.mem) hy hq'.1 hq.1
     have m1 : Leads b [R.no (ans y)] q := by rw [← e2]; exact H.leads_of_leaves (Ne.symm yb) hq'
     exact key [y, z, b] (by simp [hy, hz, rm]) (m1.app k1) t2 t1
 
-/-- **Three states that exclude one another come out of Premise (2).**  Let `y' z' b'` and `x` be as there, round trips from `a`
-    over `b`.  Then `b` excludes `x`.  Let `d` be what the no to `b` leaves of `a`, and `c` what the no to `d` leaves of `x`.  Then
-    `d`, `b` and `c` exclude one another, `x` is between `d` and `c`, and `y' z' b'` can be exchanged in `x` with every round trip
-    from `d` over `b` that begins with the same no. -/
-theorem exclusive (two : OneTrip ans) : ∃ a b c x y z : R.State, (Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c) ∧
+/-- **Three states that exclude one another come out of Premise (2).**  Let `y' z' b'` and `x` be as there.  Then `b`
+    excludes `x`.  Let `d` be what the no to `b` leaves of `a`, and `c` what the no to `d` leaves of `x`.  Then `d`, `b` and `c` exclude
+    one another, `x` is between `d` and `c`, and `y' z' b'` can be exchanged in `x` with every trip `y' r' b'` that is possible in `d`. -/
+theorem exclusive (two : OpenTrips ans) : ∃ a b c x y z : R.State, (Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c) ∧
     Between ans a c x ∧ Between ans a b y ∧ Between ans a b z ∧
-    (∃ s t : R.State, Leads x (noes ans [y, z] b) s ∧ Leads x (noes ans [z, y] b) t ∧ s ≠ t) ∧
-    ∀ r, Between ans a b r → Excursion ans a b (noes ans [y, r] b) →
-      ∃ s : R.State, Leads x (noes ans [y, z] b ++ noes ans [y, r] b) s ∧ Leads x (noes ans [y, r] b ++ noes ans [y, z] b) s := by
-  obtain ⟨a, b, x, y, z, ⟨hy, hz, ⟨-, -, -, p1⟩, ⟨-, -, -, p2⟩, s, t, ls, lt, st⟩, rt⟩ := two
+    (∃ s t : R.State, Leads x (trip ans y z b) s ∧ Leads x (trip ans z y b) t ∧ s ≠ t) ∧
+    ∀ r, Between ans a b r → a.Possible (trip ans y r b) →
+      ∃ s : R.State, Leads x (trip ans y z b ++ trip ans y r b) s ∧ Leads x (trip ans y r b ++ trip ans y z b) s := by
+  obtain ⟨a, b, x, y, z, ⟨⟨hy, hz, p1⟩, ⟨-, -, p2⟩, s, t, ls, lt, st⟩, rt⟩ := two
   have hy' := H.between_iff.1 hy
   have hz' := H.between_iff.1 hz
   have lm := H.excl.left_mem a b
@@ -238,37 +246,32 @@ theorem exclusive (two : OneTrip ans) : ∃ a b c x y z : R.State, (Excludes ans
     rintro rfl
     have := Excl.line_self H.ex hy'
     subst this
-    exact H.no_of_certain (H.self y) (State.Possible.left (u := noes ans [z] y) p1)
+    exact H.no_of_certain (H.self y) (State.Possible.left (u := [R.no (ans z), R.no (ans y)]) p1)
   -- a state between `a` and `b` is led to the same state by both
   have xV : x ∉ H.excl.Line a b := by
     intro hx
-    have k1 : ∀ {u v w : R.State}, u ∈ H.excl.Line a b → v ∈ H.excl.Line a b → Leads x (noes ans [u, v] b) w →
+    have k1 : ∀ {u v w : R.State}, u ∈ H.excl.Line a b → v ∈ H.excl.Line a b → Leads x (trip ans u v b) w →
         w ∈ H.excl.Line a b ∧ H.excl.perp w b := fun {u v w} hu hv l =>
       ⟨H.stays_on_line [u, v, b] (by simp [hu, hv, rm]) hx l,
         H.certain_no_iff.1 (H.no_certain (v := [R.no (ans u), R.no (ans v)]) l)⟩
     obtain ⟨h1, h2⟩ := k1 hy' hz' ls
     obtain ⟨h3, h4⟩ := k1 hz' hy' lt
     exact st (Excl.line_unique H.ex h1 h3 rm h2 h4)
-  have xb : H.excl.perp x b := H.excludes_of_one hy' hz' xV ab p1 p2 (by rintro ⟨rfl, rfl⟩; exact st (ls.eq lt)) rt
+  have xb : H.excl.perp x b := H.excludes_of_one hy' hz' xV ab p1 p2 (by rintro ⟨rfl, rfl⟩; exact st (ls.eq lt))
+    fun u v hu hv p => rt u v ⟨H.between_iff.2 hu, H.between_iff.2 hv, p⟩
   obtain ⟨d, hd⟩ := H.ex ab
   have dV := hd.mem
   have db : d ≠ b := fun e => H.excl.irrefl b (by have := hd.1; rwa [e] at this)
   obtain ⟨c, hc⟩ := H.ex (show x ≠ d from fun e => xV (by rw [e]; exact dV))
   have on : ∀ {w}, w ∈ H.excl.Line a b → Between ans d b w := fun hw => H.between_iff.2 (Excl.sub_line H.ex dV rm db hw)
   refine ⟨d, b, c, x, y, z, ⟨hd.1, H.symm hc.1, H.symm ((hc.2.2 b (H.symm hd.1)).2 xb)⟩, H.between_iff.2 hc.start_mem, on hy', on hz',
-    ⟨s, t, ls, lt, st⟩, fun r hr E => rt _ ⟨[y, r], ?_, rfl, ?_⟩⟩
-  · have hr' := Excl.line_sub dV rm (H.between_iff.1 hr)
-    intro w hw
-    rcases List.mem_cons.1 hw with rfl | hw
-    · exact hy
-    · rw [List.mem_singleton.1 hw]; exact H.between_iff.2 hr'
-  · -- after the no to `y` the round trips from `a` and from `d` are the same
-    obtain ⟨-, -, -, p3⟩ := E
-    obtain ⟨q, -, hq, k⟩ := H.no_step (d.leads_after _ p3)
-    obtain ⟨q', ay, hq', -⟩ := H.no_step (a.leads_after _ p1)
-    have e : q' = q := Excl.line_unique H.ex (Excl.line_sub lm hy' hq'.mem) (Excl.line_sub dV hy' hq.mem) hy' hq'.1 hq.1
-    have l : Leads a [R.no (ans y)] q := by rw [← e]; exact H.leads_of_leaves ay hq'
-    exact (l.app k).1
+    ⟨s, t, ls, lt, st⟩, fun r hr p3 => rt y r ⟨hy, H.between_iff.2 (Excl.line_sub dV rm (H.between_iff.1 hr)), ?_⟩⟩
+  -- after the no to `y` the trips from `a` and from `d` are the same
+  obtain ⟨q, -, hq, k⟩ := H.no_step (d.leads_after _ p3)
+  obtain ⟨q', ay, hq', -⟩ := H.no_step (a.leads_after _ p1)
+  have e : q' = q := Excl.line_unique H.ex (Excl.line_sub lm hy' hq'.mem) (Excl.line_sub dV hy' hq.mem) hy' hq'.1 hq.1
+  have l : Leads a [R.no (ans y)] q := by rw [← e]; exact H.leads_of_leaves ay hq'
+  exact (l.app k).1
 
 end Premise1
 

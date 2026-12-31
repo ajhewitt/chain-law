@@ -112,17 +112,18 @@ def Excursion (a b : W.State) (L : List A) : Prop :=
 def RoundTripsExchange (a b c : W.State) : Prop :=
   ∀ L₁ L₂, Excursion ans a b L₁ → Excursion ans a b L₂ → ∀ x, Between ans a c x → Exchange x L₁ L₂
 
-/-- The former half of (2), as it is said of a ranking in `Reconstruction/Premises.lean`: `y' z' b'` and `z' y' b'` are round
-    trips and lead `x` to different states. -/
-def TripMatters (a b x y z : W.State) : Prop :=
-  Between ans a b y ∧ Between ans a b z ∧ Excursion ans a b (noes ans [y, z] b) ∧ Excursion ans a b (noes ans [z, y] b) ∧
-    OrderMatters ans b x y z
+/-- `y' z' b'` is a round trip from `a`, as it is said of a ranking in `Reconstruction/Premises.lean`: noes to two states between `a`
+    and `b`, and then to `b`, that lead `a` back to `a`. -/
+def RoundTrip (a b y z : W.State) : Prop := Between ans a b y ∧ Between ans a b z ∧ Leads a (noes ans [y, z] b) a
 
-/-- The latter half: `y' z' b'` can be exchanged in `x` with every round trip. -/
+/-- The former half of (2), as it is said of a ranking: `y' z' b'` and `z' y' b'` are round trips and lead `x` to different states. -/
+def TripMatters (a b x y z : W.State) : Prop := RoundTrip ans a b y z ∧ RoundTrip ans a b z y ∧ OrderMatters ans b x y z
+
+/-- The latter half: `y' z' b'` can be exchanged in `x` with every round trip `u' v' b'`. -/
 def TripExchanges (a b x y z : W.State) : Prop :=
-  ∀ L, Excursion ans a b L → Exchange x (noes ans [y, z] b) L
+  ∀ u v, RoundTrip ans a b u v → Exchange x (noes ans [y, z] b) (noes ans [u, v] b)
 
-/-- (2) as it is said of a ranking.  Here `x` is any state, and it is not said that some states exclude one another. -/
+/-- (2) as it is said of a ranking.  Here `x` is any state, and it is not said that three states exclude one another. -/
 def OneRoundTrip (a b x y z : W.State) : Prop := TripMatters ans a b x y z ∧ TripExchanges ans a b x y z
 
 end

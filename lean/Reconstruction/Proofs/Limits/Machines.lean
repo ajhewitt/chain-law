@@ -347,17 +347,18 @@ theorem bt_ne {y : W.State} (h : Bt ((Base.frame one).Yes ans) (s 0) (s 1) y) : 
     rw [(M.none_iff _ _).2 (excl ij)] at hy; cases hy
   exact h (s 2) (no (by decide)) (no (by decide)) (o_yes 2)
 
-theorem exc_left (ys : List W.State) :
-    Exc (frameLeft.Yes ansL) (frameLeft.Nay ansL) (s 0) (s 1) ys ↔ Exc ((Base.frame one).Yes ans) ((Base.frame one).Nay ans) (s 0) (s 1) ys := by
-  have key : (∀ y ∈ ys, Bt ((Base.frame one).Yes ans) (s 0) (s 1) y) →
-      Run (frameLeft.Nay ansL) (s 0) (ys ++ [s 1]) = Run ((Base.frame one).Nay ans) (s 0) (ys ++ [s 1]) := fun h =>
-    run_nay (fun y hy => (List.mem_append.1 hy).elim (fun k => bt_ne (h y k)) fun k => by rw [List.mem_singleton.1 k]; exact o_ne 1) _
-  constructor
-  · rintro ⟨h1, h2⟩
-    have h1' := fun y hy => (bt_left y).1 (h1 y hy)
-    exact ⟨h1', by rw [← key h1']; exact h2⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨fun y hy => (bt_left y).2 (h1 y hy), by rw [key h1]; exact h2⟩
+/-- none of the three states of a trip is the one at the start -/
+theorem trip_ne {y z : W.State} (hy : Bt ((Base.frame one).Yes ans) (s 0) (s 1) y) (hz : Bt ((Base.frame one).Yes ans) (s 0) (s 1) z) :
+    ∀ t ∈ [y, z, s 1], t ≠ M.start := by
+  simp only [List.mem_cons, List.not_mem_nil, or_false]
+  rintro t (rfl | rfl | rfl)
+  exacts [bt_ne hy, bt_ne hz, o_ne 1]
+
+theorem rt_left (y z : W.State) :
+    Rt (frameLeft.Yes ansL) (frameLeft.Nay ansL) (s 0) (s 1) y z ↔ Rt ((Base.frame one).Yes ans) ((Base.frame one).Nay ans) (s 0) (s 1) y z := by
+  unfold Rt
+  rw [bt_left, bt_left]
+  exact and_congr_right fun hy => and_congr_right fun hz => by rw [run_nay (trip_ne hy hz)]
 
 theorem minimalLeft : ∃ (A : Type) (R : Plausibility A),
     (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
@@ -399,28 +400,19 @@ theorem minimalLeft : ∃ (A : Type) (R : Plausibility A),
           show [Q, ansL x].map Left.val = [Q.1, ans x] from congrArg (fun S => [Q.1, S]) (ansL_ne hx)]
         exact ⟨e.ge, e.le⟩
     | orderMatters =>
-      refine frameLeft.order_of ansL ?_
-      obtain ⟨hy, hz, E1, E2, t, t', r1, r2, ne⟩ := Base.order one two.1
-      have n : ∀ {y z : W.State}, Bt ((Base.frame one).Yes ans) (s 0) (s 1) y → Bt ((Base.frame one).Yes ans) (s 0) (s 1) z →
-          ∀ t ∈ [y, z, s 1], t ≠ M.start := fun {y z} hy hz t ht => by
-        rcases List.mem_cons.1 ht with rfl | ht
-        · exact bt_ne hy
-        rcases List.mem_cons.1 ht with rfl | ht
-        · exact bt_ne hz
-        rw [List.mem_singleton.1 ht]; exact o_ne 1
-      exact ⟨(bt_left _).2 hy, (bt_left _).2 hz, (exc_left _).2 E1, (exc_left _).2 E2, t, t',
-        by rw [run_nay (n hy hz)]; exact r1, by rw [run_nay (n hz hy)]; exact r2, ne⟩
+      obtain ⟨T1, T2, t, t', r1, r2, ne⟩ := Base.order one two.1
+      exact (frameLeft.order_iff ansL _ _ _ _ _).2 ⟨(rt_left _ _).2 T1, (rt_left _ _).2 T2, t, t',
+        by rw [run_nay (trip_ne T1.1 T1.2.1)]; exact r1, by rw [run_nay (trip_ne T2.1 T2.2.1)]; exact r2, ne⟩
     | exchanges =>
-      refine frameLeft.exchange_of ansL fun zs E2 => ?_
-      have E1' := (Base.order one two.1).2.2.1
-      have E2' := (exc_left _).1 E2
-      obtain ⟨t, r1, r2⟩ := Base.exchange one two.2 zs E2'
-      have n : ∀ {ys : List W.State}, Exc ((Base.frame one).Yes ans) ((Base.frame one).Nay ans) (s 0) (s 1) ys →
-          ∀ t ∈ ys ++ [s 1], t ≠ M.start := fun {ys} h t ht =>
-        (List.mem_append.1 ht).elim (fun k => bt_ne (h.1 t k)) fun k => by rw [List.mem_singleton.1 k]; exact o_ne 1
-      refine ⟨t, ?_, ?_⟩
-      · rw [run_nay fun t ht => (List.mem_append.1 ht).elim (n E1' t) (n E2' t)]; exact r1
-      · rw [run_nay fun t ht => (List.mem_append.1 ht).elim (n E2' t) (n E1' t)]; exact r2
+      refine (frameLeft.exchange_iff ansL _ _ _ _ _).2 fun u v T => ?_
+      have T1 := (Base.order one two.1).1
+      have T2 := (rt_left _ _).1 T
+      obtain ⟨t, r1, r2⟩ := Base.exchange one two.2 u v T2
+      have n : ∀ {y z u v : W.State}, Rt ((Base.frame one).Yes ans) ((Base.frame one).Nay ans) (s 0) (s 1) y z →
+          Rt ((Base.frame one).Yes ans) ((Base.frame one).Nay ans) (s 0) (s 1) u v → ∀ t ∈ [y, z, s 1, u, v, s 1], t ≠ M.start :=
+        fun {y z u v} T T' t ht => (List.mem_append.1 (show t ∈ [y, z, s 1] ++ [u, v, s 1] from ht)).elim
+          (trip_ne T.1 T.2.1 t) (trip_ne T'.1 T'.2.1 t)
+      exact ⟨t, by rw [run_nay (n T1 T2)]; exact r1, by rw [run_nay (n T2 T1)]; exact r2⟩
   · rintro ⟨ans', _, _, _, _, _, h⟩
     have k := h .asks (frameLeft.states M.start)
     refine (ans' (frameLeft.states M.start)).2.1 fun y => ?_

@@ -82,12 +82,12 @@ theorem Kinematics.premises (K : R.Kinematics e Qh) : R.Ranks ∧ R.AddsUp ∧ �
   obtain ⟨x, rfl⟩ := F.states.surjective x
   obtain ⟨y, rfl⟩ := F.states.surjective y
   obtain ⟨z, rfl⟩ := F.states.surjective z
-  exact ⟨a, b, x, y, z, (F.excludes_iff _ _ _).2 (by rw [this]; exact ab), (F.order_iff _ _ _ _ _ _).2 (by rw [this]; exact h1),
+  exact ⟨a, b, x, y, z, (F.order_iff _ _ _ _ _ _).2 (by rw [this]; exact h1),
     (F.exchange_iff _ _ _ _ _ _).2 (by rw [this]; exact h2)⟩
 
 omit [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] in
 /-- the space comes out -/
-theorem Premise1.kinematics [R.Ranked] {ans : R.State → A} (H1 : R.Premise1 ans) (H2 : OneTrip ans) (ad : R.AddsUp) :
+theorem Premise1.kinematics [R.Ranked] {ans : R.State → A} (H1 : R.Premise1 ans) (H2 : Reconstruction.OpenTrips ans) (ad : R.AddsUp) :
     ∃ (H : Type u) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H) (_ : CompleteSpace H) (e : H) (Qh : A → H →L[ℂ] H),
       R.Kinematics e Qh := by
   obtain ⟨W, F, ord, -, H, _, _, _, e, Qh, r, hr⟩ := H1.exists_numbers H2 ad
@@ -121,7 +121,7 @@ theorem space_proved : space.{u} := by
   constructor
   · rintro ⟨K, ad, ans, H1, H2⟩
     have := H1.ranked K H2
-    exact H1.kinematics H2.trip ad
+    exact H1.kinematics (H1.openTrips H2) ad
   · rintro ⟨H, _, _, _, e, Qh, K⟩
     exact K.premises
 
@@ -176,29 +176,37 @@ theorem exclusion_mutual_proved : exclusion_mutual.{u} := fun _ _ _ K H H2 _ _ h
   have := H.ranked K H2
   exact H.symm h
 
-theorem round_trips_proved : round_trips.{u} := fun _ _ _ K H H2 _ _ ab _ hL => by
+theorem round_trips_proved : round_trips.{u} := fun _ _ _ K H H2 _ _ y z ab hy hz p => by
   have := H.ranked K H2
-  exact H.returns ab hL
+  exact ⟨hy, hz, H.returns ab (ys := [y, z]) (by simp [hy, hz]) p⟩
 
 theorem what_follows_proved : what_follows.{u} := by
   intro A R ans K ad H H2 x y u v w hu hv hw
   have := H.ranked K H2
-  obtain ⟨a, b, c, -, -, -, h, -⟩ := H.exclusive H2.trip
+  obtain ⟨a, b, c, -, -, -, h, -⟩ := H.exclusive (H.openTrips H2)
   exact H.continues ad hv hu (y.leads_after w hw) (H.costly (H.two_of_three ⟨a, b, c, h⟩))
 
 theorem three_states_proved : three_states.{u} := by
   intro A R ans K H H2
   have := H.ranked K H2
-  obtain ⟨a, b, c, -, -, -, h, -⟩ := H.exclusive H2.trip
+  obtain ⟨a, b, c, -, -, -, h, -⟩ := H.exclusive (H.openTrips H2)
   exact ⟨a, b, c, h⟩
 
 theorem all_round_trips_proved : all_round_trips.{u} := by
-  intro A R ans K ad H H2 a b c ab ac bc L₁ L₂ E1 E2 x hx
+  intro A R ans K ad H H2 a b c ab ac bc L₁ L₂ T1 T2 x hx
   have := H.ranked K H2
-  obtain ⟨W, F, -, H1, C⟩ := H.exists_numbers H2.trip ad
-  exact (F.same_iff _ _ _).2 ((H1.complex_row C ((F.excludes_iff ans _ _).1 ab) ((F.excludes_iff ans _ _).1 ac)
-    ((F.excludes_iff ans _ _).1 bc)).2 _ _ ((F.excursion_iff ans _ _ _).1 E1) ((F.excursion_iff ans _ _ _).1 E2) _
-    ((F.between_iff ans _ _ _).1 hx))
+  obtain ⟨W, F, -, H1, C⟩ := H.exists_numbers (H.openTrips H2) ad
+  have row := (H1.complex_row C ((F.excludes_iff ans _ _).1 ab) ((F.excludes_iff ans _ _).1 ac) ((F.excludes_iff ans _ _).1 bc)).2
+  have ex : ∀ {L₁ L₂}, World.Excursion (F.ask ans) (F.states a) (F.states b) L₁ → World.Excursion (F.ask ans) (F.states a) (F.states b) L₂ →
+      ∃ s, Leads x (L₁ ++ L₂) s ∧ Leads x (L₂ ++ L₁) s := fun E1 E2 =>
+    (F.same_iff _ _ _).2 (row _ _ E1 E2 _ ((F.between_iff ans _ _ _).1 hx))
+  rcases F.long_trip H ab T1 with rfl | E1 <;> rcases F.long_trip H ab T2 with rfl | E2
+  · exact ⟨x, .nil x, .nil x⟩
+  · obtain ⟨s, h, -⟩ := ex E2 E2
+    exact ⟨_, x.leads_after _ (State.Possible.left h.1), by simpa using x.leads_after _ (State.Possible.left h.1)⟩
+  · obtain ⟨s, h, -⟩ := ex E1 E1
+    exact ⟨_, by simpa using x.leads_after _ (State.Possible.left h.1), x.leads_after _ (State.Possible.left h.1)⟩
+  · exact ex E1 E2
 
 theorem whatever_follows_proved : whatever_follows.{u} := by
   intro A R
@@ -209,15 +217,16 @@ theorem whatever_follows_proved : whatever_follows.{u} := by
     exact k.premises
   · rintro ⟨K, ad, ans, H1, H2⟩
     have := H1.ranked K H2
-    exact ⟨K, fun v w Q u => again_after v w Q u, ad, ans, H1, H2.trip⟩
+    exact ⟨K, fun v w Q u => again_after v w Q u, ad, ans, H1, H1.openTrips H2⟩
 
 theorem one_round_trip_in_a_world_proved : one_round_trip_in_a_world.{u} := by
   rintro A W ans H ⟨a, b, x, y, z, h1, h2⟩
   have F := Base.frame H
   have H1 : W.machine.ranking.Premise1 (F.ask ans) := ⟨F.asks ans (Base.good H).rel_iff, W.machine.ranking_chain (Base.good H) F⟩
   have := (Base.fit H).ranked
-  have two : OneTrip (F.ask ans) :=
-    ⟨F.states a, F.states b, F.states x, F.states y, F.states z, F.order_of ans (Base.order H h1), F.exchange_of ans (Base.exchange H h2)⟩
+  have two : OpenTrips (F.ask ans) := H1.openTrips
+    ⟨F.states a, F.states b, F.states x, F.states y, F.states z, (F.order_iff ans _ _ _ _ _).2 (Base.order H h1),
+      (F.exchange_iff ans _ _ _ _ _).2 (Base.exchange H h2)⟩
   obtain ⟨_, _, _, _, _, _, r, hr⟩ := (Base.fit H).complex_of H1 two (by rw [Base.ask_eq H]; exact H)
   exact World.Premise2.choice r.one H (r.two hr)
 

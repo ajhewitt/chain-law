@@ -128,12 +128,12 @@ theorem ask_eq : (fit H).ask ((frame H).ask ans) = ans := by
 /-- premise (2) of a world, said of its machine -/
 theorem order {a b x y z : W.State} (h : World.TripMatters ans a b x y z) :
     OrderM ((frame H).Yes ans) ((frame H).Nay ans) a b x y z := by
-  refine (frame H).order_iff ans (((fit H).order_iff _ _ _ _ _ _).2 ?_)
+  refine ((frame H).order_iff ans _ _ _ _ _).1 (((fit H).order_iff _ _ _ _ _ _).2 ?_)
   simp only [ask_eq H, states_eq H]; exact h
 
 theorem exchange {a b x y z : W.State} (h : World.TripExchanges ans a b x y z) :
     ExchangeM ((frame H).Yes ans) ((frame H).Nay ans) a b x y z := by
-  refine (frame H).exchange_iff ans (((fit H).exchange_iff _ _ _ _ _ _).2 ?_)
+  refine ((frame H).exchange_iff ans _ _ _ _ _).1 (((fit H).exchange_iff _ _ _ _ _ _).2 ?_)
   simp only [ask_eq H, states_eq H]; exact h
 
 theorem run_self {x y : W.State} (h : 0 < x.prob [ans y]) : W.machine.next x (ans y) = some y := by

@@ -381,7 +381,7 @@ theorem exists_two : ∃ ans : (world F e he).State → Proj ℂ H,
   have bc := orth hb hc h2 h3 F.o23
   have flp : ∀ {x y}, ⟪R.vec x, R.vec y⟫_ℂ = 0 → Excludes R.ans x y := by
     intro x y h; rw [R.excludes, ← inner_conj_symm, h, map_zero]
-  obtain ⟨x, y, z, hx, ⟨⟨hy, hz, -, -, s, t, hs, ht, hne⟩, -⟩, rt⟩ := R.two_at (flp ab) (flp ac) (flp bc)
+  obtain ⟨x, y, z, hx, ⟨⟨⟨hy, hz, -⟩, -, s, t, hs, ht, hne⟩, -⟩, rt⟩ := R.two_at (flp ab) (flp ac) (flp bc)
   -- noes to states that `f₃` excludes are as usual
   have good : ∀ y, ⟪R.vec c, R.vec y⟫_ℂ = 0 → op f₂ f₃ ((allProj (𝕜 := ℂ) e he).no (R.ans y)) =
       ((allProj (𝕜 := ℂ) e he).no (R.ans y)).1 := by

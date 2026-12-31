@@ -4,7 +4,7 @@ import Mathlib.Order.CountableDenseLinearOrder
 import Reconstruction.Proofs.Limits.Heights
 
 /-!
-# Exclusion in one direction only: why it has to be said that `a` excludes `b`
+# Exclusion in one direction only: why the round trips have to lead back
 
 Rows and moves (`Reconstruction/Proofs/Limits/Heights.lean`) in which no two rows exclude each other, although many exclude others.
 There are eight rows to begin with.  `h` and `k` exclude `a` and `b`; `z` excludes `h` and `k`; `y` excludes `h`, `k` and `z`; the start `o`
@@ -18,7 +18,7 @@ excludes nothing; and `x` excludes `b`.  The no to a row that is not excluded le
 So every row has a question of its own, and what comes after its no to this question is a new row, too.  The states between `a` and `b`
 are `y`, `z` and what the noes to `a` and `b` leave of them.  Except for the noes to `y` and `z` themselves, none of the noes to these
 states changes `x`, nor does the no to `b`.  And the noes to `y` and `z` leave only five rows around `x`.  With them one sees that the
-order of `y'` and `z'` matters, and that `y' z' b'` can be exchanged with every other excursion: whatever comes before or after, one ends
+order of `y'` and `z'` matters, and that `y' z' b'` can be exchanged with every other trip: whatever comes before or after, one ends
 in the same row.
 -/
 
@@ -869,9 +869,9 @@ end ChainLaw.Plausibility.OneWay
 
 namespace ChainLaw.Plausibility
 
-/-- **All ten clauses do not give the premises**, as long as `a` need not exclude `b`. -/
+/-- **Without the return the premises are not enough.** -/
 theorem one_way : ∃ (A : Type) (R : Plausibility A),
-    (∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Reconstruction.Clause, j.Holds R ans a b x y z) ∧ ∃ w Q, ¬ R.ge w (w ++ [Q]) :=
+    R.Ranks ∧ R.AddsUp ∧ (∃ ans, R.Premise1 ans ∧ Reconstruction.OpenTrips ans) ∧ ∃ w Q, ¬ R.ge w (w ++ [Q]) :=
   ⟨_, OneWay.of_moves OneWay.Row.moves (o := OneWay.Row.R0 .o) (fun _ e => OneWay.Row.fix_o _ (OneWay.Row.mfix.1 e)) OneWay.Row.arm⟩
 
 end ChainLaw.Plausibility
