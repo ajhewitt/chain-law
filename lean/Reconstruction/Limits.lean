@@ -23,7 +23,11 @@ Each is the ranking by the Born probabilities of all projections of a complex sp
 | `orderMatters` | real instead of complex numbers |
 | `exchanges` | quaternions instead of complex numbers |
 
-This file holds the statement: `Reconstruction/Proofs.lean` has the proof.
+Premise (2) also says that `a` excludes `b`.
+
+* `return_needed`: this has to be said, too.  Without it all ten clauses can hold, and something impossible becomes possible again.
+
+This file holds the statements: `Reconstruction/Proofs.lean` has the proofs.
 -/
 
 set_option autoImplicit false
@@ -49,16 +53,16 @@ def Clause.Holds {A : Type*} (R : Plausibility A) (ans : R.State → A) (a b x y
   | .orderMatters => OrderMatters ans a b x y z
   | .exchanges => Exchanges ans a b x y z
 
-/-- the premises are that all ten clauses hold -/
+/-- the premises are that all ten clauses hold, and that `a` excludes `b` -/
 theorem all_iff {A : Type*} (R : Plausibility A) :
-    (∃ (ans : R.State → A) (a b x y z : R.State), ∀ k : Clause, k.Holds R ans a b x y z) ↔
+    (∃ (ans : R.State → A) (a b x y z : R.State), Excludes ans a b ∧ ∀ k : Clause, k.Holds R ans a b x y z) ↔
     R.Ranks ∧ R.AddsUp ∧ ∃ ans, R.Premise1 ans ∧ R.Premise2 ans := by
   constructor
-  · rintro ⟨ans, a, b, x, y, z, h⟩
+  · rintro ⟨ans, a, b, x, y, z, ab, h⟩
     exact ⟨⟨h .total, h .transitive, h .start, h .again, h .reverse⟩, h .addsUp, ans, ⟨h .asks, h .chain⟩, a, b, x, y, z,
-      h .orderMatters, h .exchanges⟩
-  · rintro ⟨K, ad, ans, H1, a, b, x, y, z, h1, h2⟩
-    refine ⟨ans, a, b, x, y, z, fun k => ?_⟩
+      ab, h .orderMatters, h .exchanges⟩
+  · rintro ⟨K, ad, ans, H1, a, b, x, y, z, ab, h1, h2⟩
+    refine ⟨ans, a, b, x, y, z, ab, fun k => ?_⟩
     cases k with
     | total => exact K.total
     | transitive => exact K.transitive
@@ -76,5 +80,11 @@ def minimal : Prop := ∀ k : Clause, ∃ (A : Type) (R : Plausibility A),
   (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
     ∀ j : Clause, j ≠ k → j.Holds R ans a b x y z) ∧
   ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z
+
+/-- **It has to be said that `a` excludes `b`.**  There is a ranking, with answers and states, for which all ten clauses hold, and in which
+    a further answer makes a sequence more plausible.  So it has not all the premises (`Reconstruction.further_answers`): in this ranking
+    `a` does not exclude `b`, and the excursions are not round trips. -/
+def return_needed : Prop := ∃ (A : Type) (R : Plausibility A),
+  (∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z) ∧ ∃ w Q, ¬ R.ge w (w ++ [Q])
 
 end Reconstruction

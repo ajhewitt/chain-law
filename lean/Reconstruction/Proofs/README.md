@@ -4,7 +4,8 @@ The way from the premises to the results. Each file uses, of this folder, only f
 
 | File | What it holds |
 |---|---|
-| [`Cost`](Cost.lean) | A further answer makes no sequence more plausible |
+| [`AfterNo`](AfterNo.lean) | What a no leaves, as long as exclusion need not be mutual |
+| [`Cost`](Cost.lean) | What is impossible stays impossible, and a further answer makes no sequence more plausible |
 | [`States`](States.lean) | States of a ranking |
 | [`RoundTrips`](RoundTrips.lean) | What follows makes no difference to a comparison |
 | [`Ranking`](Ranking.lean) | From a ranking of answers to a table of numbers |
@@ -18,4 +19,4 @@ The way from the premises to the results. Each file uses, of this folder, only f
 
 | Folder | What it holds | Files |
 |---|---|---|
-| [`Limits`](Limits) | The rankings that show that no clause can be left out | 8 |
+| [`Limits`](Limits) | The rankings that show that no clause can be left out | 10 |

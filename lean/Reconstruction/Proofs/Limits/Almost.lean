@@ -49,6 +49,7 @@ theorem minimalPower : ∃ (A : Type) (R : Plausibility A),
       ∀ j : Clause, j ≠ .addsUp → j.Holds R ans a b x y z) ∧
     ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z := by
   have F := Base.frame one
+  have := (Base.fit one).ranked
   have K : M.ranking.Ranks := M.ranks again (ans M.start)
   have H : M.ranking.Premise1 (F.ask ans) := ⟨F.asks ans good.rel_iff, M.ranking_chain good F⟩
   obtain ⟨ab, ac, bc, om, rt⟩ := facts F rfl

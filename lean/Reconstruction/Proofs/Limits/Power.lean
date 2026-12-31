@@ -48,7 +48,7 @@ theorem ev_all {X : Type*} (l : List X) {p : X → ℕ → Prop} (h : ∀ x ∈ 
     · exact h1
     · exact h2 x hx
 
-variable {R : Plausibility A} {ans : R.State → A} (K : R.Ranks) (H : R.Premise1 ans)
+variable {R : Plausibility A} [R.Ranked] {ans : R.State → A} (K : R.Ranks) (H : R.Premise1 ans)
 include K H
 
 theorem ranks : (power R).Ranks where
@@ -60,8 +60,7 @@ theorem ranks : (power R).Ranks where
     obtain ⟨n, hn⟩ := h.exists
     have : at' (v.map fun Q (_ : ℕ) => Q) n = v := by unfold at'; rw [List.map_map]; exact List.map_id v
     rw [this] at hn; exact hv hn
-  again v w Q u := Eventually.of_forall fun n => by
-    rw [at_append, at_append]; exact K.again _ _ (Q n) _
+  again v w Q := Eventually.of_forall fun n => by rw [at_append]; exact K.again _ _ (Q n)
   reverse w Q S h := by
     have h' : ∀ᶠ n in U, R.ge (at' w n ++ [Q n]) (at' w n ++ [S n]) := by
       filter_upwards [show ∀ᶠ n in U, R.ge (at' (w ++ [Q]) n) (at' (w ++ [S]) n) from h] with n hn
@@ -103,7 +102,6 @@ theorem rep_rel (s : (power R).State) : Rel s (rep s) := Classical.choose_spec (
 
 /-- a sequence is possible in a state if a contradiction is less plausible -/
 theorem poss_iff (x : R.State) (v : List A) (Q : A) : x.Possible v ↔ ¬ x.1 [Q, R.no Q] v := by
-  have := H.ranked K
   constructor
   · rintro ⟨u, hu⟩ k; exact hu (x.trans (x.again u [] Q) k)
   · intro h; exact ⟨_, h⟩
@@ -319,7 +317,7 @@ theorem not_addsUp (x : R.State) (y : ℕ → R.State) (t : List A) (ht : x.Poss
   obtain ⟨s, hs⟩ := exists_state K H two fun _ => x
   have l : Leads s [fun n => ans (y n), fun _ => ans x] s := (leads_iff K H two hs hs _).2 (Eventually.of_forall fun n => (h1 n).1)
   have l0 : Leads s [] s := (leads_iff K H two hs hs _).2 (Eventually.of_forall fun n => ⟨by
-    have := H.ranked K; exact x.possible_nil, fun _ _ => Iff.rfl⟩)
+    exact x.possible_nil, fun _ _ => Iff.rfl⟩)
   have c : ∀ (v : List A) (n : ℕ), at' (v.map fun Q (_ : ℕ) => Q) n = v := fun v n => by
     unfold at'; rw [List.map_map]; exact List.map_id v
   obtain ⟨N, hN⟩ := ad s [] _ (t.map fun Q _ => Q) l0 l (by

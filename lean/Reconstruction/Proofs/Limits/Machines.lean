@@ -137,7 +137,7 @@ theorem minimalCoin : ∃ (A : Type) (R : Plausibility A),
     | exchanges => exact rt
   · rintro ⟨_, _, _, _, _, _, h⟩
     -- tails after heads
-    have k : coin.val coin.start [.inr true, .inr false] ≤ coin.val coin.start u := h .again u [] (.inr true) []
+    have k : coin.val coin.start [.inr true, .inr false] ≤ coin.val coin.start u := h .again u [] (.inr true)
     have e : coin.val coin.start [.inr true, .inr false] = 1 / 2 * (1 / 2 * 1) := rfl
     rw [hu, e] at k; norm_num at k
 
