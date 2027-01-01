@@ -6,11 +6,13 @@ Put questions to a system, one after another, that are answered yes or no. Nobod
 
 This theorem ties the [six papers](README.md#six-papers) together and is in none of them. A computer has checked every step of its proof.
 
+The usual axioms of mathematics, known as [ZFC](https://en.wikipedia.org/wiki/Zermelo%E2%80%93Fraenkel_set_theory), say nothing about *nature*, so every theory has to assume something. This one assumes the ten properties of the ranking, and they are all listed below. The theorem works in both directions, so no more comes out than goes in.
+
 ## What goes in
 
-The names in brackets are those of the clauses in [`Premises.lean`](lean/Reconstruction/Premises.lean).
+Answers and a comparison are given. Ten properties of this comparison are assumed: six in general, (a) to (f), and two for each of the assumptions (1) and (2), (g) to (j). Nothing else is assumed. The names in brackets are those in [Lean](lean/Reconstruction/Premises.lean).
 
-**Answers.** Every answer *Q* has its no, *Q*′, and the no of *Q*′ is *Q* again. A *sequence* is a finite row of answers in the order in which they came. The empty sequence is ∅, and *wv* is *w* followed by *v*. We write *w* ≽ *v* if *w* is at least as plausible as *v*, and *w* ∼ *v* if also *v* ≽ *w*.
+**What is given.** Every answer *Q* has its no, *Q*′, and the no of *Q*′ is *Q* again. A *sequence* is a finite row of answers in the order in which they came. The empty sequence is ∅, and *wv* is *w* followed by *v*. We write *w* ≽ *v* if *w* is at least as plausible as *v*, and *w* ∼ *v* if also *v* ≽ *w*.
 
 **A ranking.**
 
@@ -88,6 +90,12 @@ Here it is in outline. The folder [`Proofs`](lean/Reconstruction/Proofs/README.m
 **8. No other probabilities.** From three dimensions on, a sequence can be followed by an answer whose probability is as near as you like to any given number between 0 and 1. So every sequence can be cut into nearly equal parts, and counting these parts compares any two sequences. Numbers with the same order and the same sums have to agree with *P*.
 
 The converse is a calculation. The powers of a number below 1 tend to 0, which gives (f). Complex numbers can be exchanged, which gives (j), and they need not be real, which gives (i).
+
+## What is outside
+
+- **Time.** Nothing here says how a state changes while no question is put.
+- **What the questions are about.** There is no position, energy or spin here, and no constant of nature. How many dimensions the space has is not said either, only that there are at least three.
+- **Nature.** The theorem says what follows from the ten properties. Whether nature has them is for experiments to say.
 
 ## What stays open
 

@@ -1,6 +1,6 @@
 # The proof in Lean
 
-This folder says exactly what the project assumes and what it proves. It is written in [Lean](https://lean-lang.org), a language for mathematics in which a computer checks every step of every proof. It is a statement of its own. [The reconstruction](../reconstruction.md) says the same in words and outlines the proof, and the [papers](../README.md#six-papers) explain what leads to it. Here you find what goes in, what comes out, and where it ends.
+This folder says exactly what the project assumes and what it proves. It is written in [Lean](https://lean-lang.org), a language for mathematics in which a computer checks every step of every proof. It is a statement of its own. [The reconstruction](../reconstruction.md) says the same in words and outlines the proof, and the [papers](../README.md#six-papers) explain what leads to it. Here you find what goes in, what comes out, and how to check it.
 
 The boundary is one theorem. Questions are put one after the other, and of two sequences of answers one is the more plausible.
 
@@ -20,7 +20,9 @@ theorem boundary :
 
 ## What goes in
 
-**Answers.** Every answer has its no, and there is a relation between the finite sequences of answers: `ge w v` says that `w` is at least as plausible as `v`.
+Exactly ten of the definitions below are assumptions: the properties (a) to (j) of [the reconstruction](../reconstruction.md#what-goes-in). `Plausibility` says what is given, and all the others only give names.
+
+**What is given.** Every answer has its no, and there is a relation between the finite sequences of answers: `ge w v` says that `w` is at least as plausible as `v`.
 
 ```lean
 structure Plausibility (A : Type*) where
@@ -29,7 +31,7 @@ structure Plausibility (A : Type*) where
   ge : List A → List A → Prop
 ```
 
-**A ranking.** A sequence is *possible* if it is more plausible than some other one. Any two sequences can be compared. To have asked nothing is possible. A question put again at once gets the same answer. And if one answer is the more plausible, its no is the less plausible. (`w ++ v` is the sequence `w` followed by `v`.)
+**A ranking.** A sequence is *possible* if it is more plausible than some other one. **(a)** Any two sequences can be compared. **(b)** The comparison is transitive. **(c)** To have asked nothing is possible. **(d)** A question put again at once gets the same answer. **(e)** If one answer is the more plausible, its no is the less plausible. (`w ++ v` is the sequence `w` followed by `v`.)
 
 ```lean
 def Possible (w : List A) : Prop := ∃ v, ¬ R.ge v w
@@ -57,14 +59,14 @@ def State.Certain (x : R.State) (Q : A) : Prop := x.1 [Q] []
 def Leads (x : R.State) (v : List A) (y : R.State) : Prop := x.Possible v ∧ ∀ u u', y.1 u u' ↔ x.1 (v ++ u) (v ++ u')
 ```
 
-**An advantage adds up.** Let two sequences lead a state back to itself, and let one be the more plausible. Repeated often enough, its advantage makes up for anything that is possible. (`times n u` is the sequence `u`, `n` times.)
+**(f) An advantage adds up.** Let two sequences lead a state back to itself, and let one be the more plausible. Repeated often enough, its advantage makes up for anything that is possible. (`times n u` is the sequence `u`, `n` times.)
 
 ```lean
 def AddsUp : Prop := ∀ (x : R.State) u v t, Leads x u x → Leads x v x → ¬ x.1 v u → x.Possible t →
   ∃ n, x.1 (times n u ++ t) (times n v)
 ```
 
-**Premise (1): a state cannot remember being asked what it knows.** Every state `x` has an answer `ans x` that asks for it: it is certain in `x` and in no other state. And if the answer `Q` is certain in `x`, then asking `Q` beforehand makes no difference to finding `x`. This is the [**chain law**](../README.md#when-asking-makes-no-difference).
+**Premise (1): a state cannot remember being asked what it knows.** **(g)** Every state `x` has an answer `ans x` that asks for it: it is certain in `x` and in no other state. **(h)** If the answer `Q` is certain in `x`, then asking `Q` beforehand makes no difference to finding `x`. This is the [**chain law**](../README.md#when-asking-makes-no-difference).
 
 ```lean
 def Asks : Prop := ∀ x y : R.State, y.Certain (ans x) ↔ y = x
@@ -73,7 +75,7 @@ def Chain : Prop := ∀ (x : R.State) (Q : A), x.Certain Q →
   ∀ w, R.ge (w ++ [Q, ans x]) (w ++ [ans x]) ∧ R.ge (w ++ [ans x]) (w ++ [Q, ans x])
 ```
 
-**Premise (2): a round trip can remember which way it went, but not when.** The order of two noes in some round trip matters, the order of this round trip and any other does not. A round trip is a row of three noes, to two states between `a` and `b` and then to `b`, that leads `a` back to `a`. The premise is made for some two states `a` and `b`, for one round trip, `y`′ `z`′ `b`′, and for one state `x`. If the noes to `y` and `z` change places, the round trip leads `x` to a different state. But whether it is made before or after another round trip, `x` is led to the same state.
+**Premise (2): a round trip can remember which way it went, but not when.** The order of two noes in some round trip matters, the order of this round trip and any other does not. A round trip is a row of three noes, to two states between `a` and `b` and then to `b`, that leads `a` back to `a`. The premise is made for some two states `a` and `b`, for one round trip, `y`′ `z`′ `b`′, and for one state `x`. **(i)** If the noes to `y` and `z` change places, the round trip leads `x` to a different state. **(j)** But whether it is made before or after another round trip, `x` is led to the same state.
 
 ```lean
 def Excludes (x y : R.State) : Prop := ¬ x.Possible [ans y]
@@ -183,12 +185,6 @@ Lean prints on what each result rests, and at the end on what the theorem rests:
 These are the three axioms of Lean's own logic, and all of Mathlib uses them. Nothing else may stand there: a gap in a proof would show as `sorryAx`, and an axiom of our own would show by its name. Whatever else a result needs stands in its statement, for you to read.
 
 **How long is it?** The theorem with all its definitions takes about 90 lines of Lean, in the three files of the table at the top. These are for you to read, because Lean cannot know whether they say what you mean. The proof uses about 20,500 lines, and the whole folder has about 80,000. These Lean has checked. Comments, blank lines and Mathlib are not counted.
-
-## What is outside
-
-- **Time.** Nothing here says how a state changes while no question is put.
-- **What the questions are about.** There is no position, energy or spin here, and no constant of nature.
-- **Nature.** Lean checks that the results follow from the premises. Whether nature keeps to the premises is for experiments to say.
 
 ## Where to read more
 

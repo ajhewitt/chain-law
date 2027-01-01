@@ -7,7 +7,7 @@
 - The round trips have to lead back. If they only had to be possible, there would be a ranking with all the rest in which something impossible becomes possible again: `return_needed`. With the longer condition on repeated questions this cannot happen: `whatever_follows`.
 - The two assumptions have the same words everywhere: a state cannot remember being asked what it knows; a round trip can remember which way it went, but not when.
 - The main page has a new opening.
-- The theorem in words, with the ten examples and the outline of its proof, has a page of its own, `reconstruction.md`. It comes after the main page, and the pages of the folder `lean` come after it. The applications have a page that lists them. The menu follows this order.
+- The theorem in words, with the ten examples and the outline of its proof, has a page of its own, `reconstruction.md`. It says what is given, what is assumed and what is outside. It comes after the main page, and the pages of the folder `lean` come after it. The applications have a page that lists them. The menu follows this order.
 
 ## Version 1.1 (29 December 2026)
 
