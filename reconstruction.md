@@ -6,7 +6,7 @@ Put questions to a system, one after another, that are answered yes or no. Nobod
 
 This theorem ties the [six papers](README.md#six-papers) together and is in none of them. A computer has checked every step of its proof.
 
-About nature, mathematics can only say “if … then”, even with all of [ZFC](https://en.wikipedia.org/wiki/Zermelo%E2%80%93Fraenkel_set_theory), its usual foundation. The physics is in the “if”. Here it consists of ten assumptions about yes-or-no answers, and all of them are on this page. As the converse holds, too, no more comes out than goes in.
+The usual axioms of mathematics, known as [ZFC](https://en.wikipedia.org/wiki/Zermelo%E2%80%93Fraenkel_set_theory), say nothing about *nature*, so every theory has to assume something. This one assumes the ten properties of the ranking, and they are all listed below. The theorem works in both directions, so no more comes out than goes in.
 
 ## What goes in
 
