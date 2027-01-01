@@ -12,11 +12,28 @@
         <nav class="site" aria-label="These pages">
           {% unless page.url == '/' %}<a class="home" href="{{ '/' | relative_url }}">The chain law</a>{% endunless %}
           <a href="{{ '/' | relative_url }}#what-it-takes-in-the-end">Result</a>
-          <a href="{{ '/' | relative_url }}#six-papers">Papers</a>
-          <a href="{{ '/' | relative_url }}#reading-on">Applications</a>
-          <a href="{{ '/lean/' | relative_url }}">Lean proof</a>
-          <a href="{{ site.github.repository_url }}">GitHub</a>
+          <a href="{{ '/reconstruction.html' | relative_url }}">Theory</a>
+          <a href="{{ '/lean/' | relative_url }}">Proof</a>
+          <span class="rest">
+            <button type="button" aria-expanded="false" aria-controls="rest">More</button>
+            <span id="rest">
+              <a href="{{ '/applications/' | relative_url }}">Applications</a>
+              <a href="{{ '/examples/' | relative_url }}">Examples</a>
+              <a href="{{ site.github.repository_url }}">GitHub</a>
+            </span>
+          </span>
         </nav>
+        <script>
+          // On a phone the button holds the rest of the menu. Without this script all of it is shown.
+          (function () {
+            var rest = document.querySelector('.rest'), button = rest.querySelector('button');
+            function open(yes) { button.setAttribute('aria-expanded', yes); }
+            rest.classList.add('pill');
+            button.addEventListener('click', function () { open(button.getAttribute('aria-expanded') !== 'true'); });
+            document.addEventListener('click', function (e) { if (!rest.contains(e.target) || e.target.closest('a')) open(false); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
+          })();
+        </script>
         <h1>{{ page.title | default: site.title }}</h1>
       </div>
       <!-- The light of the opening picture. Behind each polarizer half of it is left. -->
