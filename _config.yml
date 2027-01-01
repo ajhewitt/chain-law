@@ -17,6 +17,10 @@ defaults:
     values:
       description: "Six papers and their result: the complex Hilbert space, the Born rule and the change of a state by an answer, from comparisons alone: which of two sequences of answers is the more plausible? With a proof checked in Lean 4."
   - scope:
+      path: "reconstruction.md"
+    values:
+      description: "Ten conditions on a ranking of sequences of yes-or-no answers make the answers projections of a complex Hilbert space, ranked by the Born rule. The theorem in words, why no condition can be left out, and how the proof goes."
+  - scope:
       path: "lean"
     values:
       description: "What goes in, what comes out, and the proofs in Lean 4: ten conditions on a ranking of sequences of answers give the complex Hilbert space and the Born rule."
@@ -28,6 +32,10 @@ defaults:
       path: "examples"
     values:
       description: "Worked examples of the chain law in quantum theory, with all numbers."
+  - scope:
+      path: "applications/README.md"
+    values:
+      description: "What the chain law says about the Urgleichung of QBism and about hidden states behind the quantum state."
   - scope:
       path: "applications/urgleichung.md"
     values:

@@ -78,6 +78,15 @@ main {
   text-decoration-color: var(--light);
 }
 
+.rest,
+#rest {
+  display: contents;
+}
+
+.rest button {
+  display: none;
+}
+
 h1 {
   margin: 0;
   padding: 34px 0 26px;
@@ -278,20 +287,93 @@ pre code {
   }
 }
 
+/* The menu on a phone: three pages, and a button for the rest. */
+@media (max-width: 700px) {
+  .site {
+    align-items: center;
+    gap: 0 18px;
+    font-size: 14px;
+  }
+  .pill {
+    position: relative;
+    display: block;
+  }
+  .pill button {
+    display: block;
+    padding: 4px 12px;
+    border: 1px solid #8fb0cf;
+    border-radius: 999px;
+    background: none;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
+  .pill button::after {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin: 0 1px 3px 8px;
+    border: solid;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  .pill button[aria-expanded="true"] {
+    border-color: #fff;
+    background: #fff;
+    color: var(--rim);
+  }
+  .pill button[aria-expanded="true"]::after {
+    margin-bottom: -1px;
+    transform: rotate(-135deg);
+  }
+  .pill #rest {
+    display: none;
+  }
+  .pill button[aria-expanded="true"] + #rest {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 2;
+    display: block;
+    min-width: 170px;
+    padding: 6px 0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 6px 24px rgba(16, 42, 67, 0.35);
+  }
+  .pill #rest a {
+    display: block;
+    padding: 11px 18px;
+    color: var(--rim);
+    font-size: 16px;
+  }
+}
+
 @media (max-width: 600px) {
   body {
     font-size: 17px;
     line-height: 1.58;
   }
   .site {
+    padding-top: 10px;
+  }
+}
+
+@media (max-width: 440px) {
+  .site {
     justify-content: space-between;
     gap: 0 10px;
-    padding-top: 10px;
-    font-size: 14px;
   }
+}
+
+@media (max-width: 374px) {
   .home {
     flex-basis: 100%;
   }
+}
+
+@media (max-width: 600px) {
   h1 {
     padding: 22px 0 20px;
     font-size: 31px;

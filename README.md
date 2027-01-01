@@ -6,7 +6,7 @@ Suppose all you know of a system is which of any two sequences of yes-or-no answ
 
 At the heart of the result is a simple principle, the [chain law](https://en.wikipedia.org/wiki/Chain_rule_%28probability%29). A state cannot remember being asked what it knows.
 
-This page presents [the result](#what-it-takes-in-the-end) and the [six papers](#six-papers) that lead to it.
+This page presents [the result](#what-it-takes-in-the-end) and the [six papers](#six-papers) that lead to it. [The reconstruction](reconstruction.md) states the result exactly and says how the proof goes, and [Lean](lean/README.md) has every step.
 
 ## What question does a polarizer ask of a photon?
 
@@ -101,7 +101,7 @@ Each paper takes something away. How far can this go? In the end there are only 
 
 > **The result.** Every such ranking comes from quantum theory. Out come a complex Hilbert space of three or more dimensions, the states as directions in it, the questions as projections, the change that an answer makes, and the Born rule. Nothing else fits, and none of the conditions can be left out: without any one of them something else is possible as well.
 
-So four of the six sentences of [the textbook](#what-the-textbook-takes-for-granted) are results, and not even a probability has to be given for them. Answers need not lead to every direction in this space, but they come as close to each as you like. The converse holds, too: on every such space the Born rule gives a ranking of this kind. A computer has checked every step of the proof, and there is a signed [certificate](lean/certificate/certificate.txt) for this. [The boundary of the project](lean/README.md) has the exact words, and for each condition an example that has all the others.
+So four of the six sentences of [the textbook](#what-the-textbook-takes-for-granted) are results, and not even a probability has to be given for them. Answers need not lead to every direction in this space, but they come as close to each as you like. The converse holds, too: on every such space the Born rule gives a ranking of this kind. [The reconstruction](reconstruction.md) has the exact words, for each condition an example that has all the others, and the proof in outline. A computer has checked every step of [the proof](lean/README.md), and there is a signed [certificate](lean/certificate/certificate.txt) for this.
 
 What is a round trip? Send vertically polarized light into the two arms of an interferometer. In one arm, let it pass a polarizer for diagonal light, then one for circular light, and then one for vertical light. It has made a round trip: its polarization is what it was. But it is weaker, and its phase against the other arm has shifted by 45 degrees. Exchange the diagonal and the circular polarizer, and the phase shifts by 45 degrees the other way. So the order of two questions in a round trip matters. Two whole round trips can be exchanged, since each of them only changes the strength and the phase. For the result it is enough to know this of a single round trip, and for light in a single state. A [worked example](examples/round-trip.md) has the numbers.
 
@@ -128,8 +128,9 @@ Paper 5 makes these two assumptions about probabilities, the second one for any 
 - *You think of states as the points of a convex set:* begin with Paper 0.
 - *You come from QBism:* read [what *q* counts, and when it is 2](applications/urgleichung.md); closes [\[9\]](questions.md#q9) [\[10\]](questions.md#q10).
 - *You ask whether the state is real or only knowledge:* read [whether something is hidden behind it](applications/hidden-states.md); closes [\[11\]](questions.md#q11) [\[12\]](questions.md#q12).
-- *You want to know exactly what goes in and what comes out:* [the boundary of the project](lean/README.md) states the result in the language of the proof checker Lean, which has checked its proof, and [this page](lean/Reconstruction/README.md) says how the proof goes. The folder has the main results of the papers, too, of Paper 0 those in finite dimension. The proofs on the pages of applications are not in it.
+- *You want to know exactly what goes in and what comes out:* read [the reconstruction](reconstruction.md).
 - *You want to know what is settled here:* the page of [closed questions](questions.md) says who asked them, and where the answers are. The numbers behind the word “closes” lead there.
+- *You want to check the proof:* [the proof in Lean](lean/README.md) has every step, and a computer has checked it. The folder has the main results of the papers, too, of Paper 0 those in finite dimension. The proofs on the pages of applications are not in it.
 - *You want to check a formula or an example:* every repository has a folder `anc` with scripts for this.
 
 ## Citing and licence

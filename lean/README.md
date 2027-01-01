@@ -1,6 +1,6 @@
-# The boundary of the project
+# The proof in Lean
 
-This folder says exactly what the project assumes and what it proves. It is written in [Lean](https://lean-lang.org), a language for mathematics in which a computer checks every step of every proof. It is a statement of its own. The [papers](../README.md#six-papers) explain the results in words; here you find what goes in, what comes out, and where it ends.
+This folder says exactly what the project assumes and what it proves. It is written in [Lean](https://lean-lang.org), a language for mathematics in which a computer checks every step of every proof. It is a statement of its own. [The reconstruction](../reconstruction.md) says the same in words and outlines the proof, and the [papers](../README.md#six-papers) explain what leads to it. Here you find what goes in, what comes out, and where it ends.
 
 The boundary is one theorem. Questions are put one after the other, and of two sequences of answers one is the more plausible.
 
@@ -17,8 +17,6 @@ theorem boundary :
     Reconstruction.space.{u} ∧ Reconstruction.born.{u} ∧ Reconstruction.states.{u} ∧ Reconstruction.unique.{u} ∧
       Reconstruction.occurs.{u} ∧ Reconstruction.minimal
 ```
-
-The page of the folder [`Reconstruction`](Reconstruction/README.md) says the same in words, and gives the proof in outline.
 
 ## What goes in
 
@@ -137,20 +135,7 @@ The states are rays, and answers change them by the rule of Lüders (`states`). 
 
 ## Nothing can be left out
 
-For every clause there is a ranking in which the other nine hold, with three states that exclude one another, and in which all ten cannot hold (`minimal`). Each is the Born ranking of all projections in three dimensions, with one thing changed:
-
-| Clause | What is changed |
-|---|---|
-| Any two sequences can be compared | Sequences tie only if they lead to the same state |
-| The comparison is transitive | Possible sequences tie if their lengths differ by two or more |
-| To have asked nothing is possible | The empty sequence comes after all others |
-| A question put again at once gets the same answer | A coin can be tossed at any time |
-| The more plausible the yes, the less plausible the no | Among ties, the sequences that lead to one chosen state come before the others |
-| An advantage adds up | The answers depend on a number *n*, and one sequence comes before another if it does so for almost all *n* |
-| (1) Every state has a question of its own | The answer that asks for the state at the start is taken away |
-| (1) The chain law | There is a question that is always answered yes and after which all starts anew |
-| (2) The order of the two noes matters | Real instead of complex numbers |
-| (2) The round trip can be exchanged with every other | Quaternions instead of complex numbers |
+For every clause there is a ranking in which the other nine hold, with three states that exclude one another, and in which all ten cannot hold (`minimal`). Each is the Born ranking of all projections in three dimensions, with one thing changed. [The reconstruction](../reconstruction.md#nothing-can-be-left-out) says for each clause what it is.
 
 The round trips of Premise (2) have to lead back to `a`. If they only had to be possible in `a`, there would be a ranking with all the rest in which something impossible becomes possible again (`return_needed`).
 
@@ -207,7 +192,7 @@ These are the three axioms of Lean's own logic, and all of Mathlib uses them. No
 
 ## Where to read more
 
-The theorem ties the papers together and is in none of them; its page is that of the folder [`Reconstruction`](Reconstruction/README.md). The papers have the mathematics of the three systems in words, and say what it means. *Quantum kinematics from sequences of answers* is about **Answers**, and *The Born rule without probabilities* about **Rankings**. Four papers are about **Geometry**: *Filters leave pure states pure*, *Transition probabilities with the chain law fix the scalars of a Hermitian space*, *Transition probabilities on orthocomplemented projective planes* and *A trichotomy for the chain law on orthocomplemented projective planes*. They overlap, and here they are one system. What *Filters leave pure states pure* says on infinite dimension is not in this folder.
+The theorem ties the papers together and is in none of them; its page is [the reconstruction](../reconstruction.md). The papers have the mathematics of the three systems in words, and say what it means. *Quantum kinematics from sequences of answers* is about **Answers**, and *The Born rule without probabilities* about **Rankings**. Four papers are about **Geometry**: *Filters leave pure states pure*, *Transition probabilities with the chain law fix the scalars of a Hermitian space*, *Transition probabilities on orthocomplemented projective planes* and *A trichotomy for the chain law on orthocomplemented projective planes*. They overlap, and here they are one system. What *Filters leave pure states pure* says on infinite dimension is not in this folder.
 
 ## The folders
 
