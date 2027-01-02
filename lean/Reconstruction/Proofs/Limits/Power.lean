@@ -1,7 +1,7 @@
 import Mathlib.Order.Filter.Ultrafilter.Basic
 import Mathlib.Order.Filter.Ultrafilter.Defs
 import Reconstruction.Limits
-import Reconstruction.Proofs.States
+import Reconstruction.Proofs.RoundTrips
 
 /-!
 # A ranking with infinitely small differences: `addsUp`
@@ -39,20 +39,11 @@ theorem not_ev {p : ℕ → Prop} : (¬ ∀ᶠ n in U, p n) ↔ ∀ᶠ n in U, �
 
 theorem ev_iff {p q : ℕ → Prop} (h : ∀ᶠ n in U, (p n ↔ q n)) : (∀ᶠ n in U, p n) ↔ ∀ᶠ n in U, q n := eventually_congr h
 
-theorem ev_all {X : Type*} (l : List X) {p : X → ℕ → Prop} (h : ∀ x ∈ l, ∀ᶠ n in U, p x n) : ∀ᶠ n in U, ∀ x ∈ l, p x n := by
-  induction l with
-  | nil => exact Eventually.of_forall fun n x hx => by cases hx
-  | cons a l ih =>
-    filter_upwards [h a List.mem_cons_self, ih fun x hx => h x (List.mem_cons_of_mem _ hx)] with n h1 h2 x hx
-    rcases List.mem_cons.1 hx with rfl | hx
-    · exact h1
-    · exact h2 x hx
-
-variable {R : Plausibility A} [R.Ranked] {ans : R.State → A} (K : R.Ranks) (H : R.Premise1 ans)
+variable {R : Plausibility A} [R.Ranked] {ans : R.State → A} (K : R.Ranks) (H : R.Own ans)
 include K H
 
 theorem ranks : (power R).Ranks where
-  total w v := Ultrafilter.eventually_or.1 (Eventually.of_forall fun n => K.total _ _)
+  same_end w v Q := Ultrafilter.eventually_or.1 (Eventually.of_forall fun n => by rw [at_append, at_append]; exact K.same_end _ _ _)
   transitive w v u h k := by filter_upwards [h, k] with n h k using K.transitive _ _ _ h k
   start := by
     obtain ⟨v, hv⟩ := K.start
@@ -182,7 +173,7 @@ theorem asksP : Asks (ansP ans) := by
   exact ev_iff (Eventually.of_forall fun n => H.certain _ _)
 
 omit two K in
-theorem chainP : Chain (ansP ans) := by
+theorem chainP : Plausibility.Premise1 (ansP ans) := by
   intro s Q hQ w
   have h : ∀ᶠ n in U, (rep s n).Certain (Q n) := (rep_rel s _ _).1 hQ
   constructor
@@ -198,18 +189,19 @@ theorem excludes_iff (s t : (power R).State) : Excludes (ansP ans) s t ↔ ∀�
   unfold Excludes
   rw [possible_iff K H (rep_rel s), not_ev]; exact Iff.rfl
 
-theorem between_iff (a b s : (power R).State) :
-    Between (ansP ans) a b s ↔ ∀ᶠ n in U, Between ans (rep a n) (rep b n) (rep s n) := by
+theorem within_iff (a b s : (power R).State) :
+    (∀ z, Excludes (ansP ans) z a → Excludes (ansP ans) z b → Excludes (ansP ans) s z) ↔
+      ∀ᶠ n in U, ∀ z, Excludes ans z (rep a n) → Excludes ans z (rep b n) → Excludes ans (rep s n) z := by
   constructor
   · intro h
     by_contra k
     rw [not_ev] at k
-    have : ∀ n, ∃ z, ¬ Between ans (rep a n) (rep b n) (rep s n) → Excludes ans z (rep a n) ∧ Excludes ans z (rep b n) ∧ ¬ Excludes ans (rep s n) z := by
+    have : ∀ n, ∃ z, ¬ (∀ z, Excludes ans z (rep a n) → Excludes ans z (rep b n) → Excludes ans (rep s n) z) →
+        Excludes ans z (rep a n) ∧ Excludes ans z (rep b n) ∧ ¬ Excludes ans (rep s n) z := by
       intro n
-      by_cases j : Between ans (rep a n) (rep b n) (rep s n)
+      by_cases j : ∀ z, Excludes ans z (rep a n) → Excludes ans z (rep b n) → Excludes ans (rep s n) z
       · exact ⟨rep a n, fun i => absurd j i⟩
-      · unfold Between at j
-        push Not at j
+      · push Not at j
         obtain ⟨z, h1, h2, h3⟩ := j
         exact ⟨z, fun _ => ⟨h1, h2, h3⟩⟩
     choose z hz using this
@@ -224,70 +216,47 @@ theorem between_iff (a b s : (power R).State) :
     rw [excludes_iff K H] at *
     filter_upwards [h, h1, h2] with n h h1 h2 using h _ h1 h2
 
-/-- a round trip is one for almost all `n` -/
-theorem roundTrip_iff (a b y z : (power R).State) :
-    RoundTrip (ansP ans) a b y z ↔ ∀ᶠ n in U, RoundTrip ans (rep a n) (rep b n) (rep y n) (rep z n) := by
-  unfold RoundTrip
-  rw [between_iff K H two, between_iff K H two, leads_iff K H two (rep_rel a) (rep_rel a), ← eventually_and, ← eventually_and]
-  exact Iff.rfl
+theorem between_iff (a b s : (power R).State) :
+    Between (ansP ans) a b s ↔ ∀ᶠ n in U, Between ans (rep a n) (rep b n) (rep s n) := by
+  have ne : ∀ s t : (power R).State, s ≠ t ↔ ∀ᶠ n in U, rep s n ≠ rep t n := fun s t => by
+    rw [Ne, eq_iff H (rep_rel s) (rep_rel t), not_ev]
+  unfold Between
+  rw [within_iff K H two, ne, ne, ← eventually_and, ← eventually_and]
 
 /-- a state that does not depend on `n` -/
 theorem const (x : R.State) : ∃ s : (power R).State, ∀ᶠ n in U, rep s n = x := by
   obtain ⟨s, hs⟩ := exists_state K H two fun _ => x
   exact ⟨s, (eq_iff H (rep_rel s) hs).1 rfl⟩
 
-variable {a b x y z : R.State} {a' b' x' y' z' : (power R).State} (ha : ∀ᶠ n in U, rep a' n = a) (hb : ∀ᶠ n in U, rep b' n = b)
-  (hx : ∀ᶠ n in U, rep x' n = x) (hy : ∀ᶠ n in U, rep y' n = y) (hz : ∀ᶠ n in U, rep z' n = z)
-
-omit two in
-include ha hb in
-theorem excludesP (h : Excludes ans a b) : Excludes (ansP ans) a' b' :=
-  (excludes_iff K H _ _).2 (by filter_upwards [ha, hb] with n h1 h2; rw [h1, h2]; exact h)
-
-include ha hb hx hy hz in
-theorem orderP (h : OrderMatters ans a b x y z) : OrderMatters (ansP ans) a' b' x' y' z' := by
-  obtain ⟨T1, T2, s, t, l1, l2, ne⟩ := h
+/-- **Premise (2)** -/
+theorem premise2P (h : R.Premise2 ans) : (power R).Premise2 (ansP ans) := by
+  obtain ⟨a, b, c, y, z, s, t, ⟨⟨ab, ac, bc⟩, ⟨hy, hz⟩, hs, ht⟩, agree⟩ := h
+  obtain ⟨a', ea⟩ := const K H two a
+  obtain ⟨b', eb⟩ := const K H two b
+  obtain ⟨c', ec⟩ := const K H two c
+  obtain ⟨y', ey⟩ := const K H two y
+  obtain ⟨z', ez⟩ := const K H two z
   obtain ⟨s', es⟩ := const K H two s
   obtain ⟨t', et⟩ := const K H two t
-  refine ⟨(roundTrip_iff K H two _ _ _ _).2 ?_, (roundTrip_iff K H two _ _ _ _).2 ?_, s', t',
-    (leads_iff K H two (rep_rel x') (rep_rel s') _).2 ?_, (leads_iff K H two (rep_rel x') (rep_rel t') _).2 ?_, fun e => ?_⟩
-  · filter_upwards [ha, hb, hy, hz] with n h1 h2 h3 h4; rw [h1, h2, h3, h4]; exact T1
-  · filter_upwards [ha, hb, hy, hz] with n h1 h2 h3 h4; rw [h1, h2, h3, h4]; exact T2
-  · filter_upwards [hx, hb, hy, hz, es] with n h1 h2 h3 h4 h5
-    show Leads (rep x' n) (trip ans (rep y' n) (rep z' n) (rep b' n)) _
-    rw [h1, h2, h3, h4, h5]; exact l1
-  · filter_upwards [hx, hb, hy, hz, et] with n h1 h2 h3 h4 h5
-    show Leads (rep x' n) (trip ans (rep z' n) (rep y' n) (rep b' n)) _
-    rw [h1, h2, h3, h4, h5]; exact l2
-  · obtain ⟨n, h1, h2, h3⟩ := (((eq_iff H (rep_rel s') (rep_rel t')).1 e).and (es.and et)).exists
-    exact ne (by rw [← h2, h1, h3])
-
-include ha hb hx hy hz in
-theorem exchangeP (h : Exchanges ans a b x y z) : Exchanges (ansP ans) a' b' x' y' z' := by
-  classical
-  intro u v T
-  -- where the two rows lead for `n`
-  let Same : ℕ → R.State → Prop := fun n s =>
-    Leads (rep x' n) (trip ans (rep y' n) (rep z' n) (rep b' n) ++ trip ans (rep u n) (rep v n) (rep b' n)) s ∧
-      Leads (rep x' n) (trip ans (rep u n) (rep v n) (rep b' n) ++ trip ans (rep y' n) (rep z' n) (rep b' n)) s
-  have ev : ∀ᶠ n in U, ∃ s, Same n s := by
-    filter_upwards [(roundTrip_iff K H two _ _ _ _).1 T, ha, hb, hx, hy, hz] with n T e1 e2 e3 e4 e5
-    rw [e1, e2] at T
-    show ∃ s, Leads _ _ _ ∧ Leads _ _ _
-    rw [e2, e3, e4, e5]
-    exact h _ _ T
-  obtain ⟨s', hs'⟩ := exists_state K H two fun n => if q : ∃ s, Same n s then q.choose else rep x' n
-  have at_ : ∀ᶠ n in U, Same n (if q : ∃ s, Same n s then q.choose else rep x' n) := by
-    filter_upwards [ev] with n q
-    rw [dif_pos q]; exact q.choose_spec
-  refine ⟨s', (leads_iff K H two (rep_rel x') hs' _).2 ?_, (leads_iff K H two (rep_rel x') hs' _).2 ?_⟩
-  · filter_upwards [at_] with n q using q.1
-  · filter_upwards [at_] with n q using q.2
+  have ex : ∀ {a b : R.State} {a' b' : (power R).State}, (∀ᶠ n in U, rep a' n = a) → (∀ᶠ n in U, rep b' n = b) → Excludes ans a b →
+      Excludes (ansP ans) a' b' := fun ea eb h => (excludes_iff K H _ _).2 (by filter_upwards [ea, eb] with n h1 h2; rw [h1, h2]; exact h)
+  have be : ∀ {a b y : R.State} {a' b' y' : (power R).State}, (∀ᶠ n in U, rep a' n = a) → (∀ᶠ n in U, rep b' n = b) →
+      (∀ᶠ n in U, rep y' n = y) → Between ans a b y → Between (ansP ans) a' b' y' := fun ea eb ey h =>
+    (between_iff K H two _ _ _).2 (by filter_upwards [ea, eb, ey] with n h1 h2 h3; rw [h1, h2, h3]; exact h)
+  refine ⟨a', b', c', y', z', s', t', ⟨⟨ex ea eb ab, ex ea ec ac, ex eb ec bc⟩, ⟨be ea eb ey hy, be ea eb ez hz⟩, be eb ec es hs, be eb ec et ht⟩,
+    fun x hx => ?_⟩
+  rw [rep_rel x, not_ev]
+  filter_upwards [(between_iff K H two _ _ _).1 hx, ea, eb, ec, ey, ez, es, et] with n h h1 h2 h3 h4 h5 h6 h7
+  show ¬ (rep x n).1 (row ans (rep z' n) (rep y' n) (rep b' n) (rep s' n) (rep t' n) (rep x n))
+    (row ans (rep y' n) (rep z' n) (rep b' n) (rep s' n) (rep t' n) (rep x n))
+  rw [h1, h3] at h
+  rw [h2, h4, h5, h6, h7]; exact agree _ h
 
 /-- **Advantages need not add up**: some states `y n` come nearer and nearer to the state `x`. -/
 theorem not_addsUp (x : R.State) (y : ℕ → R.State) (t : List A) (ht : x.Possible t)
     (h1 : ∀ n, Leads x [ans (y n), ans x] x ∧ ¬ x.1 [ans (y n), ans x] [])
-    (h2 : ∀ N, ∃ n₀, ∀ n, n₀ ≤ n → ¬ x.1 t (times N [ans (y n), ans x])) : ¬ (power R).AddsUp := by
+    (h2 : ∀ N, ∃ n₀, ∀ n, n₀ ≤ n → ¬ x.1 t (times N [ans (y n), ans x])) [(power R).Ranked] {ans' : (power R).State → ℕ → A}
+    (H' : (power R).Own ans') : ¬ (power R).AddsUp := by
   intro ad
   obtain ⟨s, hs⟩ := exists_state K H two fun _ => x
   have l : Leads s [fun n => ans (y n), fun _ => ans x] s := (leads_iff K H two hs hs _).2 (Eventually.of_forall fun n => (h1 n).1)
@@ -295,7 +264,7 @@ theorem not_addsUp (x : R.State) (y : ℕ → R.State) (t : List A) (ht : x.Poss
     exact x.possible_nil, fun _ _ => Iff.rfl⟩)
   have c : ∀ (v : List A) (n : ℕ), at' (v.map fun Q (_ : ℕ) => Q) n = v := fun v n => by
     unfold at'; rw [List.map_map]; exact List.map_id v
-  obtain ⟨N, hN⟩ := ad s [] _ (t.map fun Q _ => Q) l0 l (by
+  obtain ⟨N, hN⟩ := H'.makes_up ad (t := t.map fun Q _ => Q) l0 l (by
     rw [hs, not_ev]; exact Eventually.of_forall fun n => (h1 n).2) ((possible_iff K H hs _).2 (Eventually.of_forall fun n => by rw [c]; exact ht))
   rw [hs] at hN
   obtain ⟨n₀, h0⟩ := h2 N

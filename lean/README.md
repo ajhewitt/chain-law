@@ -6,9 +6,9 @@ The boundary is one theorem. Questions are put one after the other, and of two s
 
 | | | File |
 |---|---|---|
-| **What goes in** | Ten clauses on this ranking: six in general, and two premises of two parts each. No number is given to anything. | [`Premises`](Reconstruction/Premises.lean) |
+| **What goes in** | Nine clauses on this ranking: seven in general, and one for each of the two premises. No number is given to anything. | [`Premises`](Reconstruction/Premises.lean) |
 | **What comes out** | A complex Hilbert space of dimension at least three, and only one. The states are rays in it, as close as you like to every ray. Answers change them by the rule of Lüders, and the probabilities of the Born rule are the only ones that fit the ranking. | [`Results`](Reconstruction/Results.lean) |
-| **What can be left out** | Nothing. For each clause there is a ranking that has the other nine and does not come from a complex Hilbert space. | [`Limits`](Reconstruction/Limits.lean) |
+| **What can be left out** | Nothing. For each clause there is a ranking that has the other eight and does not come from a complex Hilbert space. | [`Limits`](Reconstruction/Limits.lean) |
 
 The theorem holds in both directions: what comes out also gives back what went in. The file [`Boundary.lean`](Boundary.lean) puts it together:
 
@@ -20,7 +20,7 @@ theorem boundary :
 
 ## What goes in
 
-Exactly ten of the definitions below are assumptions: the properties (a) to (j) of [the reconstruction](../reconstruction.md#what-goes-in). `Plausibility` says what is given, and all the others only give names.
+Exactly nine of the definitions below are assumptions: the properties (a) to (i) of [the reconstruction](../reconstruction.md#what-goes-in). `Plausibility` says what is given, and all the others only give names.
 
 **What is given.** Every answer has its no, and there is a relation between the finite sequences of answers: `ge w v` says that `w` is at least as plausible as `v`.
 
@@ -31,12 +31,12 @@ structure Plausibility (A : Type*) where
   ge : List A → List A → Prop
 ```
 
-**A ranking.** A sequence is *possible* if it is more plausible than some other one. **(a)** Any two sequences can be compared. **(b)** The comparison is transitive. **(c)** To have asked nothing is possible. **(d)** A question put again at once gets the same answer. **(e)** If one answer is the more plausible, its no is the less plausible. (`w ++ v` is the sequence `w` followed by `v`.)
+**A ranking.** A sequence is *possible* if it is not the least plausible of all. **(a)** Two sequences that end with the same answer can be compared. **(b)** The comparison is transitive. **(c)** To have asked nothing is possible. **(d)** A question put again at once gets the same answer. **(e)** Noes are ranked the other way round. (`w ++ v` is the sequence `w` followed by `v`.)
 
 ```lean
 def Possible (w : List A) : Prop := ∃ v, ¬ R.ge v w
 
-def Total : Prop := ∀ w v, R.ge w v ∨ R.ge v w
+def SameEnd : Prop := ∀ w v Q, R.ge (w ++ [Q]) (v ++ [Q]) ∨ R.ge (v ++ [Q]) (w ++ [Q])
 
 def Transitive : Prop := ∀ w v u, R.ge w v → R.ge v u → R.ge w u
 
@@ -59,40 +59,39 @@ def State.Certain (x : R.State) (Q : A) : Prop := x.1 [Q] []
 def Leads (x : R.State) (v : List A) (y : R.State) : Prop := x.Possible v ∧ ∀ u u', y.1 u u' ↔ x.1 (v ++ u) (v ++ u')
 ```
 
-**(f) An advantage adds up.** Let two sequences lead a state back to itself, and let one be the more plausible. Repeated often enough, its advantage makes up for anything that is possible. (`times n u` is the sequence `u`, `n` times.)
+**(f) An advantage adds up.** Let two sequences lead a state back to itself, and let one be the more plausible. Repeated often enough, its advantage pays for taking it once more. (`times n u` is the sequence `u`, `n` times.)
 
 ```lean
-def AddsUp : Prop := ∀ (x : R.State) u v t, Leads x u x → Leads x v x → ¬ x.1 v u → x.Possible t →
-  ∃ n, x.1 (times n u ++ t) (times n v)
+def AddsUp : Prop := ∀ (x : R.State) u v, Leads x u x → Leads x v x → x.1 u v → ¬ x.1 v u → ∃ n, x.1 (times (n + 1) u) (times n v)
 ```
 
-**Premise (1): a state cannot remember being asked what it knows.** **(g)** Every state `x` has an answer `ans x` that asks for it: it is certain in `x` and in no other state. **(h)** If the answer `Q` is certain in `x`, then asking `Q` beforehand makes no difference to finding `x`. This is the [**chain law**](../README.md#when-asking-makes-no-difference).
+**(g) Every state has a question of its own.** The answer `ans x` is certain in the state `x` and in no other state.
 
 ```lean
 def Asks : Prop := ∀ x y : R.State, y.Certain (ans x) ↔ y = x
+```
 
-def Chain : Prop := ∀ (x : R.State) (Q : A), x.Certain Q →
+**Premise (1): a state cannot remember being asked what it now knows.** **(h)** If the answer `Q` is certain in `x`, then asking `Q` beforehand makes no difference to finding `x`. This is the [**chain law**](../README.md#when-asking-makes-no-difference).
+
+```lean
+def Premise1 : Prop := ∀ (x : R.State) (Q : A), x.Certain Q →
   ∀ w, R.ge (w ++ [Q, ans x]) (w ++ [ans x]) ∧ R.ge (w ++ [ans x]) (w ++ [Q, ans x])
 ```
 
-**Premise (2): a round trip can remember which way it went, but not when.** The order of two noes in some round trip matters, the order of this round trip and any other does not. A round trip is a row of three noes, to two states between `a` and `b` and then to `b`, that leads `a` back to `a`. The premise is made for some two states `a` and `b`, for one round trip, `y`′ `z`′ `b`′, and for one state `x`. **(i)** If the noes to `y` and `z` change places, the round trip leads `x` to a different state. **(j)** But whether it is made before or after another round trip, `x` is led to the same state.
+**Premise (2): a round trip can remember which way it went.** A state excludes the state `y` if the yes to `y` is not possible in it. It is between `a` and `b` if it is neither of them and excludes every state that excludes both. **(i)** For some states `a`, `b` and `c` that exclude one another, `y` and `z` between `a` and `b`, and `s` and `t` between `b` and `c`, the sequence `y`′ `z`′ `b`′ `s`′ `t`′ `x` is more plausible than `z`′ `y`′ `b`′ `s`′ `t`′ `x` in every state `x` between `a` and `c`. So all these states agree which of the two orders is the better one for finding them again.
 
 ```lean
 def Excludes (x y : R.State) : Prop := ¬ x.Possible [ans y]
 
-def Between (a b y : R.State) : Prop := ∀ z, Excludes ans z a → Excludes ans z b → Excludes ans y z
+def Between (a b y : R.State) : Prop := y ≠ a ∧ y ≠ b ∧ ∀ z, Excludes ans z a → Excludes ans z b → Excludes ans y z
 
-def trip (y z b : R.State) : List A := [R.no (ans y), R.no (ans z), R.no (ans b)]
+def Seven (a b c y z s t : R.State) : Prop := (Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c) ∧
+  (Between ans a b y ∧ Between ans a b z) ∧ Between ans b c s ∧ Between ans b c t
 
-def RoundTrip (a b y z : R.State) : Prop := Between ans a b y ∧ Between ans a b z ∧ Leads a (trip ans y z b) a
+def row (y z b s t x : R.State) : List A := [R.no (ans y), R.no (ans z), R.no (ans b), R.no (ans s), R.no (ans t), ans x]
 
-def OrderMatters (a b x y z : R.State) : Prop := RoundTrip ans a b y z ∧ RoundTrip ans a b z y ∧
-  ∃ s t : R.State, Leads x (trip ans y z b) s ∧ Leads x (trip ans z y b) t ∧ s ≠ t
-
-def Exchanges (a b x y z : R.State) : Prop := ∀ u v, RoundTrip ans a b u v →
-  ∃ s : R.State, Leads x (trip ans y z b ++ trip ans u v b) s ∧ Leads x (trip ans u v b ++ trip ans y z b) s
-
-def Premise2 : Prop := ∃ a b x y z : R.State, OrderMatters ans a b x y z ∧ Exchanges ans a b x y z
+def Premise2 : Prop := ∃ a b c y z s t : R.State, Seven ans a b c y z s t ∧
+  ∀ x, Between ans a c x → ¬ x.1 (row ans z y b s t x) (row ans y z b s t x)
 ```
 
 That is all. [`Premises.lean`](Reconstruction/Premises.lean) imports lists, and nothing else. There is no real number in it, no vector, and no probability.
@@ -102,7 +101,7 @@ That is all. [`Premises.lean`](Reconstruction/Premises.lean) imports lists, and 
 **The premises hold if and only if the answers are projections of a complex Hilbert space of dimension at least three, among them the projection on every state, the states are dense among the rays, and the more plausible sequence is the one with the greater Born probability.**
 
 ```lean
-def space : Prop := ∀ (A : Type u) (R : Plausibility A), (R.Ranks ∧ R.AddsUp ∧ ∃ ans, R.Premise1 ans ∧ R.Premise2 ans) ↔
+def space : Prop := ∀ (A : Type u) (R : Plausibility A), (R.Ranks ∧ R.AddsUp ∧ ∃ ans, Asks ans ∧ R.Premise1 ans ∧ R.Premise2 ans) ↔
   ∃ (H : Type u) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H) (_ : CompleteSpace H) (e : H) (Qh : A → H →L[ℂ] H),
     R.Kinematics e Qh
 ```
@@ -137,11 +136,11 @@ The states are rays, and answers change them by the rule of Lüders (`states`). 
 
 ## Nothing can be left out
 
-For every clause there is a ranking in which the other nine hold, with three states that exclude one another, and in which all ten cannot hold (`minimal`). Each is the Born ranking of all projections in three dimensions, with one thing changed. [The reconstruction](../reconstruction.md#nothing-can-be-left-out) says for each clause what it is.
+For every clause there is a ranking in which the other eight hold, with three states that exclude one another, and in which all nine cannot hold (`minimal`). Each is the Born ranking of all projections in three dimensions, with one thing changed. [The reconstruction](../reconstruction.md#nothing-can-be-left-out) says for each clause what it is.
 
-The round trips of Premise (2) have to lead back to `a`. If they only had to be possible in `a`, there would be a ranking with all the rest in which something impossible becomes possible again (`return_needed`).
+Real numbers and quaternions both fail Premise (2), but not for the same reason (`other_numbers`). With real numbers no state can tell which way a trip went. With quaternions some states can, but whenever one of them favors the one order, another favors the other.
 
-Some things need not be said, because they follow. What is impossible stays impossible, and a further answer never makes a sequence more plausible. What follows two sequences that lead to the same state makes no difference to their comparison. Some three states exclude one another. And any two round trips can be exchanged, of any length and in every state, although Premise (2) asks this of one round trip of three noes and one state only. These results are in [`Further.lean`](Reconstruction/Further.lean).
+Some things need not be said, because they follow. What is impossible stays impossible, and a further answer never makes a sequence more plausible. Any two sequences can be compared, whatever their ends (`all_compared`). An advantage of one round trip over another, repeated often enough, makes up for anything that is possible (`makes_up`). What follows two sequences that lead to the same state makes no difference to their comparison. A round trip cannot remember when it was made: any two round trips from `a` can be exchanged, of any length and in every state between `a` and `c` (`all_round_trips`). And Premise (2) could ask for a little less: it is enough that some state between `a` and `c` can tell, and that none disagrees (`none_disagrees`). These results are in [`Further.lean`](Reconstruction/Further.lean).
 
 ## Three systems
 
@@ -149,9 +148,11 @@ The proof stands on the systems Answers and Rankings, and from Geometry it takes
 
 | System | What goes in | What comes out |
 |---|---|---|
-| **[Answers](Answers/README.md)** | Every sequence of answers has a probability. Two premises: a state cannot remember being asked what it knows; and a round trip can remember which way it went, but not when. | A complex Hilbert space of dimension at least three, the Born rule, and Lüders' change of state. |
+| **[Answers](Answers/README.md)** | Every sequence of answers has a probability. Two premises: a state cannot remember being asked what it now knows; and a round trip can remember which way it went, but not when. | A complex Hilbert space of dimension at least three, the Born rule, and Lüders' change of state. |
 | **[Rankings](Rankings/README.md)** | Some states exclude each other, and of two sequences of states one can be the more plausible. Six rules for this ranking and three conditions on the states. | The states are rays of a Hilbert space over the real numbers, the complex numbers or the quaternions, as close as you like to every ray, and the ranking is that of the Born rule. |
 | **[Geometry](Geometry/README.md)** | A plane or a space with right angles, and numbers on it that obey the chain law. Or, in their place, states that can be mixed: every pure state has a test, and the probabilities are symmetric. | With a rule for sums, only the classical planes and spaces, with the Born weight. Without it, three cases. From the states the chain law itself comes out, and with three exclusive states and no separate parts only the density matrices over `ℝ`, `ℂ` and `ℍ` and the states of `H₃(𝕆)` are left. |
+
+In Answers, the two premises are those of Paper 5. Its Premise (1) includes that every state has a question of its own. Given this, its Premise (2) says the same as the one above, put to probabilities (`Answers.all_agree`).
 
 One idea goes into all of them, the chain law: if the end of a sequence settles the answer to a question, it makes no difference whether this question is put before. In Geometry it can also be a result, if one begins with states.
 
@@ -184,7 +185,7 @@ Lean prints on what each result rests, and at the end on what the theorem rests:
 
 These are the three axioms of Lean's own logic, and all of Mathlib uses them. Nothing else may stand there: a gap in a proof would show as `sorryAx`, and an axiom of our own would show by its name. Whatever else a result needs stands in its statement, for you to read.
 
-**How long is it?** The theorem with all its definitions takes about 90 lines of Lean, in the three files of the table at the top. These are for you to read, because Lean cannot know whether they say what you mean. The proof uses about 20,500 lines, and the whole folder has about 80,000. These Lean has checked. Comments, blank lines and Mathlib are not counted.
+**How long is it?** The theorem with all its definitions takes about 90 lines of Lean, in the three files of the table at the top. These are for you to read, because Lean cannot know whether they say what you mean. The proof uses about 20,600 lines, and the whole folder has about 80,000. These Lean has checked. Comments, blank lines and Mathlib are not counted.
 
 ## Where to read more
 

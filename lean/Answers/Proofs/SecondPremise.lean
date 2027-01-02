@@ -33,6 +33,55 @@ theorem tri_smul (a u v : H) (k l : ℂ) :
     ring
   rw [this, Complex.im_ofReal_mul]
 
+omit R [CompleteSpace H] in
+/-- The other order changes the sign. -/
+theorem tri_flip (a u v : H) : tri a v u = -tri a u v := by
+  unfold tri
+  rw [← Complex.conj_im]
+  simp only [map_mul, inner_conj_symm]
+  ring_nf
+
+/-- Two states between `a` and `b` whose noes do not commute -/
+theorem exists_tri {a b : W.State} (hab : ⟪R.vec a, R.vec b⟫_ℂ = 0) :
+    ∃ y, Between R.ans a b y ∧ ∃ z, Between R.ans a b z ∧ tri (R.vec a) (R.vec y) (R.vec z) ≠ 0 := by
+  have hba : ⟪R.vec b, R.vec a⟫_ℂ = 0 := by rw [← inner_conj_symm, hab, map_zero]
+  have cont : Continuous fun q : H × H => tri (R.vec a) q.1 q.2 := by
+    unfold tri; fun_prop
+  have d1 := R.dense_plane hab 1 1
+  have d2 := R.dense_plane hab 1 Complex.I
+  have d := Set.mk_mem_prod d1 d2
+  rw [← closure_prod_eq] at d
+  have o : IsOpen {q : H × H | tri (R.vec a) q.1 q.2 ≠ 0} := isOpen_ne_fun cont continuous_const
+  have i : ((1 : ℂ) • R.vec a + (1 : ℂ) • R.vec b, (1 : ℂ) • R.vec a + Complex.I • R.vec b) ∈
+      {q : H × H | tri (R.vec a) q.1 q.2 ≠ 0} := by
+    show tri _ _ _ ≠ 0
+    unfold tri
+    simp only [inner_add_right, inner_add_left, inner_smul_left, inner_smul_right, R.vec_self,
+      hab, hba]
+    simp
+  obtain ⟨⟨u, v⟩, h1, ⟨y, hy, k, hk⟩, ⟨z, hz, l, hl⟩⟩ := mem_closure_iff.1 d _ o i
+  refine ⟨y, hy, z, hz, fun h0 => h1 ?_⟩
+  show tri (R.vec a) u v = 0
+  have hk' : u = k • R.vec y := hk
+  have hl' : v = l • R.vec z := hl
+  rw [hk', hl', tri_smul, h0, mul_zero]
+
+/-- A state between `a` and `c` that is neither -/
+theorem exists_mid {a c : W.State} (hac : ⟪R.vec a, R.vec c⟫_ℂ = 0) :
+    ∃ x, Between R.ans a c x ∧ ⟪R.vec a, R.vec x⟫_ℂ ≠ 0 ∧ ⟪R.vec c, R.vec x⟫_ℂ ≠ 0 := by
+  have hca : ⟪R.vec c, R.vec a⟫_ℂ = 0 := by rw [← inner_conj_symm, hac, map_zero]
+  have cont : Continuous fun q : H => ⟪R.vec a, q⟫_ℂ * ⟪R.vec c, q⟫_ℂ := by fun_prop
+  have o : IsOpen {q : H | ⟪R.vec a, q⟫_ℂ * ⟪R.vec c, q⟫_ℂ ≠ 0} :=
+    isOpen_ne_fun cont continuous_const
+  have i : (1 : ℂ) • R.vec a + (1 : ℂ) • R.vec c ∈
+      {q : H | ⟪R.vec a, q⟫_ℂ * ⟪R.vec c, q⟫_ℂ ≠ 0} := by
+    show _ * _ ≠ 0
+    simp only [inner_add_right, inner_smul_right, R.vec_self, hac, hca]; simp
+  obtain ⟨u, h1, x, hx, k, hk⟩ := mem_closure_iff.1 (R.dense_plane hac 1 1) _ o i
+  have h2 : ⟪R.vec a, u⟫_ℂ * ⟪R.vec c, u⟫_ℂ ≠ 0 := h1
+  rw [hk, inner_smul_right, inner_smul_right] at h2
+  exact ⟨x, hx, fun h => h2 (by rw [h]; ring), fun h => h2 (by rw [h]; ring)⟩
+
 /-- In a complex space the order of two noes in some round trip matters, for all `a`, `b`, `c` that exclude one
     another. -/
 theorem order_matters {a b c : W.State} (hab : ⟪R.vec a, R.vec b⟫_ℂ = 0)
@@ -40,45 +89,9 @@ theorem order_matters {a b c : W.State} (hab : ⟪R.vec a, R.vec b⟫_ℂ = 0)
     ∃ x y z, Between R.ans a c x ∧ ⟪R.vec c, R.vec x⟫_ℂ ≠ 0 ∧ Between R.ans a b y ∧ Between R.ans a b z ∧
       Excursion R.ans a b (noes R.ans [y, z] b) ∧ Excursion R.ans a b (noes R.ans [z, y] b) ∧
       OrderMatters R.ans b x y z := by
-  have hba : ⟪R.vec b, R.vec a⟫_ℂ = 0 := by rw [← inner_conj_symm, hab, map_zero]
   have hca : ⟪R.vec c, R.vec a⟫_ℂ = 0 := by rw [← inner_conj_symm, hac, map_zero]
-  -- two states between `a` and `b` whose noes do not commute
-  obtain ⟨y, hy, z, hz, hyz⟩ : ∃ y, Between R.ans a b y ∧ ∃ z, Between R.ans a b z ∧
-      tri (R.vec a) (R.vec y) (R.vec z) ≠ 0 := by
-    have cont : Continuous fun q : H × H => tri (R.vec a) q.1 q.2 := by
-      unfold tri; fun_prop
-    have d1 := R.dense_plane hab 1 1
-    have d2 := R.dense_plane hab 1 Complex.I
-    have d := Set.mk_mem_prod d1 d2
-    rw [← closure_prod_eq] at d
-    have o : IsOpen {q : H × H | tri (R.vec a) q.1 q.2 ≠ 0} := isOpen_ne_fun cont continuous_const
-    have i : ((1 : ℂ) • R.vec a + (1 : ℂ) • R.vec b, (1 : ℂ) • R.vec a + Complex.I • R.vec b) ∈
-        {q : H × H | tri (R.vec a) q.1 q.2 ≠ 0} := by
-      show tri _ _ _ ≠ 0
-      unfold tri
-      simp only [inner_add_right, inner_add_left, inner_smul_left, inner_smul_right, R.vec_self,
-        hab, hba]
-      simp
-    obtain ⟨⟨u, v⟩, h1, ⟨y, hy, k, hk⟩, ⟨z, hz, l, hl⟩⟩ := mem_closure_iff.1 d _ o i
-    refine ⟨y, hy, z, hz, fun h0 => h1 ?_⟩
-    show tri (R.vec a) u v = 0
-    have hk' : u = k • R.vec y := hk
-    have hl' : v = l • R.vec z := hl
-    rw [hk', hl', tri_smul, h0, mul_zero]
-  -- a state between `a` and `c` that is neither
-  obtain ⟨x, hx, xa, xc⟩ : ∃ x, Between R.ans a c x ∧ ⟪R.vec a, R.vec x⟫_ℂ ≠ 0 ∧
-      ⟪R.vec c, R.vec x⟫_ℂ ≠ 0 := by
-    have cont : Continuous fun q : H => ⟪R.vec a, q⟫_ℂ * ⟪R.vec c, q⟫_ℂ := by fun_prop
-    have o : IsOpen {q : H | ⟪R.vec a, q⟫_ℂ * ⟪R.vec c, q⟫_ℂ ≠ 0} :=
-      isOpen_ne_fun cont continuous_const
-    have i : (1 : ℂ) • R.vec a + (1 : ℂ) • R.vec c ∈
-        {q : H | ⟪R.vec a, q⟫_ℂ * ⟪R.vec c, q⟫_ℂ ≠ 0} := by
-      show _ * _ ≠ 0
-      simp only [inner_add_right, inner_smul_right, R.vec_self, hac, hca]; simp
-    obtain ⟨u, h1, x, hx, k, hk⟩ := mem_closure_iff.1 (R.dense_plane hac 1 1) _ o i
-    have h2 : ⟪R.vec a, u⟫_ℂ * ⟪R.vec c, u⟫_ℂ ≠ 0 := h1
-    rw [hk, inner_smul_right, inner_smul_right] at h2
-    exact ⟨x, hx, fun h => h2 (by rw [h]; ring), fun h => h2 (by rw [h]; ring)⟩
+  obtain ⟨y, hy, z, hz, hyz⟩ := R.exists_tri hab
+  obtain ⟨x, hx, xa, xc⟩ := R.exists_mid hac
   have ex := R.in_plane ((R.between_iff hac).1 hx)
   have run : ∀ y z, Between R.ans a b y → Between R.ans a b z →
       tri (R.vec a) (R.vec y) (R.vec z) ≠ 0 →
@@ -106,11 +119,7 @@ theorem order_matters {a b c : W.State} (hab : ⟪R.vec a, R.vec b⟫_ℂ = 0)
       have := norm_pos_iff.2 (smul_ne_zero l0 (R.vec_ne a)); positivity
     · conv_lhs => rw [ex]
       rw [apply_add, apply_smul, apply_smul, la, lc]; module
-  have flip : tri (R.vec a) (R.vec z) (R.vec y) = - tri (R.vec a) (R.vec y) (R.vec z) := by
-    unfold tri
-    rw [← Complex.conj_im]
-    simp only [map_mul, inner_conj_symm]
-    ring_nf
+  have flip := tri_flip (R.vec a) (R.vec y) (R.vec z)
   obtain ⟨E1, l, im1, h1⟩ := run y z hy hz hyz
   obtain ⟨E2, m, im2, h2⟩ := run z y hz hy (by rw [flip]; exact neg_ne_zero.2 hyz)
   have comp : ∀ l : ℂ, ⟪R.vec c, (l * ⟪R.vec a, R.vec x⟫_ℂ) • R.vec a +
@@ -147,14 +156,12 @@ theorem order_matters {a b c : W.State} (hab : ⟪R.vec a, R.vec b⟫_ℂ = 0)
 /-- **What a complex space has**, for all states `a`, `b`, `c` that exclude one another: a state between `a` and `c` and a round
     trip in which the order of the two noes matters, and that can be exchanged with every other. -/
 theorem two_at {a b c : W.State} (ab : Excludes R.ans a b) (ac : Excludes R.ans a c) (bc : Excludes R.ans b c) :
-    ∃ x y z, Between R.ans a c x ∧ OneRoundTrip R.ans a b x y z ∧
+    ∃ x y z, Between R.ans a c x ∧ (Between R.ans a b y ∧ Between R.ans a b z) ∧ OrderMatters R.ans b x y z ∧
       ∀ r, Between R.ans a b r → Exchange x (noes R.ans [y, z] b) (noes R.ans [y, r] b) := by
   have orth : ∀ {x y : W.State}, Excludes R.ans x y → ⟪R.vec x, R.vec y⟫_ℂ = 0 := fun {x y} h => by
     rw [← inner_conj_symm, (R.excludes x y).1 h, map_zero]
-  obtain ⟨x, y, z, hx, xc, hy, hz, E1, E2, om⟩ := R.order_matters (orth ab) (orth ac) (orth bc)
-  refine ⟨x, y, z, hx, ⟨⟨R.one.returns ab hy hz E1, R.one.returns ab hz hy E2, om⟩, fun u v ⟨hu, hv, l⟩ =>
-      R.exchange (orth ab) (orth ac) (orth bc) _ _ E1 ⟨[u, v], by simp [hu, hv], rfl, l.1⟩ x hx⟩,
-    fun r hr => R.exchange_in (orth ab) (orth ac) (orth bc) (by simp [hy, hz]) (by simp [hy, hr]) hx xc⟩
+  obtain ⟨x, y, z, hx, xc, hy, hz, -, -, om⟩ := R.order_matters (orth ab) (orth ac) (orth bc)
+  exact ⟨x, y, z, hx, ⟨hy, hz⟩, om, fun r hr => R.exchange_in (orth ab) (orth ac) (orth bc) (by simp [hy, hz]) (by simp [hy, hr]) hx xc⟩
 
 /-- In a complex space the order of two noes can matter, and any two round trips can be exchanged, for all states
     `a`, `b`, `c` that exclude one another. -/
@@ -163,13 +170,13 @@ theorem two_all {a b c : W.State} (ab : Excludes R.ans a b) (ac : Excludes R.ans
     OrderCanMatter R.ans a b c ∧ RoundTripsExchange R.ans a b c := by
   have orth : ∀ {x y : W.State}, Excludes R.ans x y → ⟪R.vec x, R.vec y⟫_ℂ = 0 := fun {x y} h => by
     rw [← inner_conj_symm, (R.excludes x y).1 h, map_zero]
-  obtain ⟨x, y, z, hx, ⟨⟨⟨hy, hz, -⟩, -, om⟩, -⟩, -⟩ := R.two_at ab ac bc
+  obtain ⟨x, y, z, hx, ⟨hy, hz⟩, om, -⟩ := R.two_at ab ac bc
   exact ⟨⟨x, y, z, hx, hy, hz, om⟩, R.exchange (orth ab) (orth ac) (orth bc)⟩
 
 /-- **(2) holds** in a complex space of at least three dimensions. -/
 theorem two (hr : 3 ≤ Module.rank ℂ H) : W.Premise2 R.ans := by
   obtain ⟨a, b, c, ab, ac, bc⟩ := R.three hr
-  obtain ⟨x, y, z, hx, ⟨⟨⟨hy, hz, -⟩, -, om⟩, -⟩, ex⟩ := R.two_at ab ac bc
+  obtain ⟨x, y, z, hx, ⟨hy, hz⟩, om, ex⟩ := R.two_at ab ac bc
   exact ⟨a, b, c, x, y, z, ⟨ab, ac, bc⟩, hx, hy, hz, om, ex⟩
 
 end ChainLaw.World.Rep

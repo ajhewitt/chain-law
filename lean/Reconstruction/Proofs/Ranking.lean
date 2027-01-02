@@ -60,9 +60,9 @@ namespace Plausibility
 
 variable {A : Type*} {R : Plausibility A} [R.Ranked] {ans : R.State → A}
 
-namespace Premise1
+namespace Own
 
-variable (H : R.Premise1 ans)
+variable (H : R.Own ans)
 
 /-- the states with the relation of exclusion -/
 def excl : Excl R.State where
@@ -177,7 +177,7 @@ theorem rank_R4 : (H.rank o).R4 := by
 
 include ad in
 theorem rank_adds : (H.rank o).Adds := fun U V g T => by
-  obtain ⟨n, hn⟩ := ad o _ _ _ (H.leads_word U) (H.leads_word V) g.2 (H.leads_word T).1
+  obtain ⟨n, hn⟩ := H.makes_up ad (H.leads_word U) (H.leads_word V) g.2 (H.leads_word T).1
   refine ⟨n, ?_⟩
   show o.1 (H.word ((U.pow n).app T)) (H.word (V.pow n))
   rw [H.word_app, H.word_pow, H.word_pow]; exact hn
@@ -299,7 +299,7 @@ theorem exists_table : ∃ T : Table R.State, (∀ x y, T.p x y = 0 ↔ Excludes
   obtain ⟨w, W, pos, ord'⟩ := Excl.Ranking.exists_costs_of (H.rank_R1 o ad two) (H.rank_R4 o ad two) rich.conn add ord ν0
   exact Excl.exists_table_of rich (H.rank_total o) (H.rank_R2 o) (H.rank_R4 o ad two) W pos ord' (H.readings o ad three W pos ord')
 
-end Premise1
+end Own
 
 end Plausibility
 

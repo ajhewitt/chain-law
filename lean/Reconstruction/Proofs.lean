@@ -11,8 +11,8 @@ import Reconstruction.Proofs.Forward
 import Reconstruction.Proofs.Limits.Almost
 import Reconstruction.Proofs.Limits.Fields
 import Reconstruction.Proofs.Limits.Machines
-import Reconstruction.Proofs.Limits.OneWay
 import Reconstruction.Proofs.Unique
+import Reconstruction.Proofs.WhichWay
 import Reconstruction.Results
 
 /-!
@@ -68,29 +68,27 @@ theorem Kinematics.fit (K : R.Kinematics e Qh) : Fit R K.world :=
   fit_of_order rfl K.order (K.rep (W := K.world) rfl K.world_P).one
 
 /-- the premises hold for projections -/
-theorem Kinematics.premises (K : R.Kinematics e Qh) : R.Ranks ∧ R.AddsUp ∧ ∃ ans, R.Premise1 ans ∧ R.Premise2 ans := by
+theorem Kinematics.premises (K : R.Kinematics e Qh) : R.Ranks ∧ R.AddsUp ∧ ∃ ans, Asks ans ∧ R.Premise1 ans ∧ R.Premise2 ans := by
   have r := K.rep (W := K.world) rfl K.world_P
   have F := K.fit
-  refine ⟨ranks_of_order rfl K.order (r.ans (World.own _)), addsUp_of_order F K.order, fun x => r.ans (F.states x),
-    F.of_one (fun w v h => (K.order w v).2 h.ge) r.one, ?_⟩
-  have : F.ask (fun x => r.ans (F.states x)) = r.ans := funext fun s => by
+  have e : F.ask (fun x => r.ans (F.states x)) = r.ans := funext fun s => by
     show r.ans (F.states (F.states.symm s)) = _; rw [Equiv.apply_symm_apply]
-  obtain ⟨a, b, c, ab, ac, bc⟩ := r.three K.three
-  obtain ⟨x, y, z, -, ⟨h1, h2⟩, -⟩ := r.two_at ab ac bc
-  obtain ⟨a, rfl⟩ := F.states.surjective a
-  obtain ⟨b, rfl⟩ := F.states.surjective b
-  obtain ⟨x, rfl⟩ := F.states.surjective x
-  obtain ⟨y, rfl⟩ := F.states.surjective y
-  obtain ⟨z, rfl⟩ := F.states.surjective z
-  exact ⟨a, b, x, y, z, (F.order_iff _ _ _ _ _ _).2 (by rw [this]; exact h1),
-    (F.exchange_iff _ _ _ _ _ _).2 (by rw [this]; exact h2)⟩
+  have one := F.of_one (fun w v h => (K.order w v).2 h.ge) r.one
+  refine ⟨ranks_of_order rfl K.order (r.ans (World.own _)), addsUp_of_order F K.order, fun x => r.ans (F.states x), one.certain, one.chain,
+    F.agree_of_two K.order ?_ ?_⟩
+  · rw [e]; exact r.one
+  · rw [e]; exact r.two K.three
 
 omit [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] in
 /-- the space comes out -/
-theorem Premise1.kinematics [R.Ranked] {ans : R.State → A} (H1 : R.Premise1 ans) (H2 : Reconstruction.OpenTrips ans) (ad : R.AddsUp) :
+theorem Own.kinematics [R.Ranked] {ans : R.State → A} (H1 : R.Own ans) (ad : R.AddsUp) {a b c y z s t : R.State}
+    (S : Seven ans a b c y z s t) (agree : (∃ x, Between ans a c x) →
+      (∃ x, Between ans a c x ∧ ¬ x.1 (row ans z y b s t x) (row ans y z b s t x)) ∧
+        ∀ x, Between ans a c x → x.1 (row ans y z b s t x) (row ans z y b s t x)) :
     ∃ (H : Type u) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H) (_ : CompleteSpace H) (e : H) (Qh : A → H →L[ℂ] H),
       R.Kinematics e Qh := by
-  obtain ⟨W, F, ord, -, H, _, _, _, e, Qh, r, hr⟩ := H1.exists_numbers H2 ad
+  obtain ⟨W, F, ord, one, two⟩ := H1.exists_numbers ad S agree
+  obtain ⟨H, _, _, _, e, Qh, r, hr⟩ := World.premises_iff.1 ⟨_, one, two⟩
   have no := F.no
   refine ⟨H, _, _, _, e, Qh, ⟨hr, r.unit, r.proj, fun Q => by rw [← no]; exact r.no Q, fun w v => ?_, ?_, fun w hw => ?_⟩⟩
   · rw [ord, r.born, r.born, apply_eq, apply_eq]
@@ -119,9 +117,11 @@ open ChainLaw ChainLaw.Plausibility
 theorem space_proved : space.{u} := by
   intro A R
   constructor
-  · rintro ⟨K, ad, ans, H1, H2⟩
-    have := H1.ranked K H2
-    exact H1.kinematics (H1.openTrips H2) ad
+  · rintro ⟨K, ad, ans, asks, H1, H2⟩
+    have H : R.Own ans := ⟨asks, H1⟩
+    have := H.ranked K H2
+    obtain ⟨a, b, c, y, z, s, t, S, h⟩ := H2
+    exact H.kinematics ad S (agree_of_all h)
   · rintro ⟨H, _, _, _, e, Qh, K⟩
     exact K.premises
 
@@ -157,49 +157,59 @@ theorem occurs_proved : occurs.{u} := by
 theorem minimal_proved : minimal := by
   intro k
   cases k with
-  | total => exact Three.minimalT
-  | transitive => exact Three.minimalL
-  | start => exact Three.minimalS
-  | again => exact Three.minimalCoin
-  | reverse => exact Three.minimalR
-  | addsUp => exact Three.minimalPower
-  | asks => exact Three.minimalLeft
-  | chain => exact Three.minimalAnew
-  | orderMatters => exact minimalReal
-  | exchanges => exact minimalQuat
+  | sameEnd => exact ⟨_, _, Three.minimalT⟩
+  | transitive => exact ⟨_, _, Three.minimalL⟩
+  | start => exact ⟨_, _, Three.minimalS⟩
+  | again => exact ⟨_, _, Three.minimalCoin⟩
+  | reverse => exact ⟨_, _, Three.minimalR⟩
+  | addsUp => exact ⟨_, _, Three.minimalPower⟩
+  | asks => exact ⟨_, _, Three.minimalLeft⟩
+  | premise1 => exact ⟨_, _, Three.minimalAnew⟩
+  | premise2 => exact minimalReal
 
-theorem return_needed_proved : return_needed := one_way
+theorem other_numbers_proved : other_numbers := ChainLaw.Plausibility.other_numbers_proved
 
-theorem further_answers_proved : further_answers.{u} := fun _ _ _ K H H2 => H.cost K H2
+theorem all_compared_proved : all_compared.{u} := fun _ _ _ K asks H1 H2 => by
+  have := (Own.mk asks H1).ranked K H2
+  exact Plausibility.total
 
-theorem exclusion_mutual_proved : exclusion_mutual.{u} := fun _ _ _ K H H2 _ _ h => by
+theorem further_answers_proved : further_answers.{u} := fun _ _ _ K asks H1 H2 w Q => by
+  have := (Own.mk asks H1).ranked K H2
+  exact Plausibility.cost w Q
+
+theorem exclusion_mutual_proved : exclusion_mutual.{u} := fun _ _ _ K asks H1 H2 _ _ h => by
+  have H := Own.mk asks H1
   have := H.ranked K H2
   exact H.symm h
 
-theorem round_trips_proved : round_trips.{u} := fun _ _ _ K H H2 _ _ y z ab hy hz p => by
+theorem round_trips_proved : round_trips.{u} := fun _ _ _ K asks H1 H2 _ _ y z ab hy hz p => by
+  have H := Own.mk asks H1
   have := H.ranked K H2
-  exact ⟨hy, hz, H.returns ab (ys := [y, z]) (by simp [hy, hz]) p⟩
+  exact H.returns ab (ys := [y, z]) (by simp [(H.between_iff.1 hy).2.2, (H.between_iff.1 hz).2.2]) p
+
+theorem makes_up_proved : makes_up.{u} := fun _ _ _ K ad asks H1 H2 _ _ _ _ hu hv k ht => by
+  have H := Own.mk asks H1
+  have := H.ranked K H2
+  exact H.makes_up ad hu hv k ht
 
 theorem what_follows_proved : what_follows.{u} := by
-  intro A R ans K ad H H2 x y u v w hu hv hw
+  intro A R ans K ad asks H1 H2 x y u v w hu hv hw
+  have H := Own.mk asks H1
   have := H.ranked K H2
-  obtain ⟨a, b, c, -, -, -, h, -⟩ := H.exclusive (H.openTrips H2)
-  exact H.continues ad hv hu (y.leads_after w hw) (H.costly (H.two_of_three ⟨a, b, c, h⟩))
-
-theorem three_states_proved : three_states.{u} := by
-  intro A R ans K H H2
-  have := H.ranked K H2
-  obtain ⟨a, b, c, -, -, -, h, -⟩ := H.exclusive (H.openTrips H2)
-  exact ⟨a, b, c, h⟩
+  obtain ⟨a, b, c, _, _, _, _, S, -⟩ := H2
+  exact H.continues ad hv hu (y.leads_after w hw) (H.costly (H.two_of_three ⟨a, b, c, S.1⟩))
 
 theorem all_round_trips_proved : all_round_trips.{u} := by
-  intro A R ans K ad H H2 a b c ab ac bc L₁ L₂ T1 T2 x hx
+  intro A R ans K ad asks H1 H2 a b c ab ac bc L₁ L₂ T1 T2 x hx
+  have H := Own.mk asks H1
   have := H.ranked K H2
-  obtain ⟨W, F, -, H1, C⟩ := H.exists_numbers (H.openTrips H2) ad
-  have row := (H1.complex_row C ((F.excludes_iff ans _ _).1 ab) ((F.excludes_iff ans _ _).1 ac) ((F.excludes_iff ans _ _).1 bc)).2
+  obtain ⟨a', b', c', y, z, s, t, S, h⟩ := H2
+  obtain ⟨W, F, -, one, two⟩ := H.exists_numbers ad S (agree_of_all h)
+  have row := (one.complex_row (World.premises_iff.1 ⟨_, one, two⟩) ((F.excludes_iff ans _ _).1 ab) ((F.excludes_iff ans _ _).1 ac)
+    ((F.excludes_iff ans _ _).1 bc)).2
   have ex : ∀ {L₁ L₂}, World.Excursion (F.ask ans) (F.states a) (F.states b) L₁ → World.Excursion (F.ask ans) (F.states a) (F.states b) L₂ →
       ∃ s, Leads x (L₁ ++ L₂) s ∧ Leads x (L₂ ++ L₁) s := fun E1 E2 =>
-    (F.same_iff _ _ _).2 (row _ _ E1 E2 _ ((F.between_iff ans _ _ _).1 hx))
+    (F.same_iff _ _ _).2 (row _ _ E1 E2 _ ((F.between_iff ans _ _ _).1 hx).1)
   rcases F.long_trip H ab T1 with rfl | E1 <;> rcases F.long_trip H ab T2 with rfl | E2
   · exact ⟨x, .nil x, .nil x⟩
   · obtain ⟨s, h, -⟩ := ex E2 E2
@@ -208,27 +218,19 @@ theorem all_round_trips_proved : all_round_trips.{u} := by
     exact ⟨_, by simpa using x.leads_after _ (State.Possible.left h.1), x.leads_after _ (State.Possible.left h.1)⟩
   · exact ex E1 E2
 
-theorem whatever_follows_proved : whatever_follows.{u} := by
-  intro A R
+theorem none_disagrees_proved : none_disagrees.{u} := by
+  intro A R ans K ad asks H1
+  have H := Own.mk asks H1
   constructor
-  · rintro ⟨K, ag, ad, ans, H1, H2⟩
-    have := H1.ranked_of_after K ag
-    obtain ⟨H, _, _, _, e, Qh, k⟩ := H1.kinematics H2 ad
-    exact k.premises
-  · rintro ⟨K, ad, ans, H1, H2⟩
-    have := H1.ranked K H2
-    exact ⟨K, fun v w Q u => again_after v w Q u, ad, ans, H1, H1.openTrips H2⟩
-
-theorem one_round_trip_in_a_world_proved : one_round_trip_in_a_world.{u} := by
-  rintro A W ans H ⟨a, b, x, y, z, h1, h2⟩
-  have F := Base.frame H
-  have H1 : W.machine.ranking.Premise1 (F.ask ans) := ⟨F.asks ans (Base.good H).rel_iff, W.machine.ranking_chain (Base.good H) F⟩
-  have := (Base.fit H).ranked
-  have two : OpenTrips (F.ask ans) := H1.openTrips
-    ⟨F.states a, F.states b, F.states x, F.states y, F.states z, (F.order_iff ans _ _ _ _ _).2 (Base.order H h1),
-      (F.exchange_iff ans _ _ _ _ _).2 (Base.exchange H h2)⟩
-  obtain ⟨_, _, _, _, _, _, r, hr⟩ := (Base.fit H).complex_of H1 two (by rw [Base.ask_eq H]; exact H)
-  exact World.Premise2.choice r.one H (r.two hr)
+  · intro H2
+    have := H.ranked K H2
+    obtain ⟨a, b, c, y, z, s, t, S, h⟩ := H2
+    obtain ⟨W, F, -, one, -⟩ := H.exists_numbers ad S (agree_of_all h)
+    exact ⟨a, b, c, y, z, s, t, S, agree_of_all h (F.exists_third one S)⟩
+  · rintro ⟨a, b, c, y, z, s, t, S, h⟩
+    have := H.ranked_of K S
+    obtain ⟨W, F, ord, one, two⟩ := H.exists_numbers ad S fun _ => h
+    exact F.agree_of_two ord one two
 
 end Reconstruction
 
@@ -238,12 +240,12 @@ end Reconstruction
 #print axioms Reconstruction.unique_proved
 #print axioms Reconstruction.occurs_proved
 #print axioms Reconstruction.minimal_proved
-#print axioms Reconstruction.return_needed_proved
+#print axioms Reconstruction.other_numbers_proved
+#print axioms Reconstruction.all_compared_proved
 #print axioms Reconstruction.further_answers_proved
 #print axioms Reconstruction.exclusion_mutual_proved
 #print axioms Reconstruction.round_trips_proved
+#print axioms Reconstruction.makes_up_proved
 #print axioms Reconstruction.what_follows_proved
-#print axioms Reconstruction.three_states_proved
 #print axioms Reconstruction.all_round_trips_proved
-#print axioms Reconstruction.whatever_follows_proved
-#print axioms Reconstruction.one_round_trip_in_a_world_proved
+#print axioms Reconstruction.none_disagrees_proved

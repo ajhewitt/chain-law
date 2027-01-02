@@ -2,7 +2,7 @@ import Reconstruction.Limits
 import Reconstruction.Proofs.Limits.Three
 
 /-!
-# Four other orders: `total`, `transitive`, `start` and `reverse`
+# Four other orders: `sameEnd`, `transitive`, `start` and `reverse`
 
 The answers, the states and the numbers are those of all projections in three dimensions.  Only the order of the sequences is changed.
 -/
@@ -21,33 +21,50 @@ theorem good : M.Good ans := Base.good one
 theorem again : M.Again := Base.again
 theorem reach (y : W.State) : ∃ w, Run M.next M.start w = some y := Base.reach y
 
-/-- what the premises say of three states holds whenever the answers lead to the same states -/
+/-- **Premise (2) holds** if exclusion and what is between two of the three states are as in three dimensions, and if in Premise (2) the
+    more likely sequence is the more plausible one. -/
+theorem premise2_of {A : Type} {R : Plausibility A} {next : W.State → A → Option W.State} {start : W.State}
+    {rel : W.State → List A → List A → Prop} (F : Frame R next start rel) (ans' : W.State → A)
+    (ex : ∀ {i j : Fin 3}, i ≠ j → Excludes (F.ask ans') (F.states (s i)) (F.states (s j)))
+    (be : ∀ {i j : Fin 3} {y}, i ≠ j →
+      (Between (F.ask ans') (F.states (s i)) (F.states (s j)) (F.states y) ↔ World.StrictlyBetween ans (s i) (s j) y))
+    (more : ∀ x, World.StrictlyBetween ans (s 0) (s 2) x →
+      ¬ rel x [R.no (ans' (q 1)), R.no (ans' (q 0)), R.no (ans' (s 1)), R.no (ans' (q 2)), R.no (ans' (q 3)), ans' x]
+        [R.no (ans' (q 0)), R.no (ans' (q 1)), R.no (ans' (s 1)), R.no (ans' (q 2)), R.no (ans' (q 3)), ans' x]) :
+    (∃ a b c, Excludes (F.ask ans') a b ∧ Excludes (F.ask ans') a c ∧ Excludes (F.ask ans') b c) ∧ R.Premise2 (F.ask ans') := by
+  have E : Excludes (F.ask ans') (F.states (s 0)) (F.states (s 1)) ∧ Excludes (F.ask ans') (F.states (s 0)) (F.states (s 2)) ∧
+      Excludes (F.ask ans') (F.states (s 1)) (F.states (s 2)) := ⟨ex (by decide), ex (by decide), ex (by decide)⟩
+  obtain ⟨-, ⟨hy, hz⟩, hs, ht⟩ := seven
+  refine ⟨⟨_, _, _, E⟩, _, _, _, F.states (q 0), F.states (q 1), F.states (q 2), F.states (q 3), ⟨E, ⟨(be (by decide)).2 hy, (be (by decide)).2 hz⟩,
+    (be (by decide)).2 hs, (be (by decide)).2 ht⟩, fun X hX => ?_⟩
+  obtain ⟨x, rfl⟩ := F.states.surjective X
+  rw [F.row_eq ans', F.row_eq ans']
+  exact more x ((be (by decide)).1 hX)
+
+/-- Premise (2) holds whenever the answers that ask for the states are possible in the same states. -/
 theorem facts_of {A : Type} {R : Plausibility A} {next : W.State → A → Option W.State} {start : W.State}
     {rel : W.State → List A → List A → Prop} (F : Frame R next start rel) (ans' : W.State → A)
-    (h1 : ∀ x y, next x (ans' y) = M.next x (ans y)) (h2 : ∀ x y, next x (R.no (ans' y)) = M.next x (W.no (ans y))) :
-    Excludes (F.ask ans') (F.states (s 0)) (F.states (s 1)) ∧ Excludes (F.ask ans') (F.states (s 0)) (F.states (s 2)) ∧
-      Excludes (F.ask ans') (F.states (s 1)) (F.states (s 2)) ∧
-      OrderMatters (F.ask ans') (F.states (s 0)) (F.states (s 1)) (F.states (q 0)) (F.states (q 1)) (F.states (q 2)) ∧
-      Exchanges (F.ask ans') (F.states (s 0)) (F.states (s 1)) (F.states (q 0)) (F.states (q 1)) (F.states (q 2)) := by
-  have ex : ∀ {i j : Fin 3}, i ≠ j → Excludes (F.ask ans') (F.states (s i)) (F.states (s j)) := fun {i j} h => by
-    refine (F.excludes_iff ans' _ _).2 ?_
-    rintro ⟨y, hy⟩
-    have : M.next (s i) (ans (s j)) = none := (M.none_iff _ _).2 (excl h)
-    rw [h1, this] at hy; cases hy
-  have e : F.Nay ans' = (Base.frame one).Nay ans := by funext x y; exact h2 x y
-  have e' : F.Yes ans' = (Base.frame one).Yes ans := by
-    funext x y; show (∃ s, next x (ans' y) = some s) = (∃ s, M.next x (ans y) = some s); rw [h1]
-  refine ⟨ex (by decide), ex (by decide), ex (by decide), (F.order_iff ans' _ _ _ _ _).2 ?_, (F.exchange_iff ans' _ _ _ _ _).2 ?_⟩
-  · rw [e, e']; exact Base.order one two.1
-  · rw [e, e']; exact Base.exchange one two.2
+    (h1 : ∀ x y, next x (ans' y) = M.next x (ans y))
+    (more : ∀ x y z b s t, M.val x [W.no (ans z), W.no (ans y), W.no (ans b), W.no (ans s), W.no (ans t), ans x] <
+      M.val x [W.no (ans y), W.no (ans z), W.no (ans b), W.no (ans s), W.no (ans t), ans x] →
+      ¬ rel x [R.no (ans' z), R.no (ans' y), R.no (ans' b), R.no (ans' s), R.no (ans' t), ans' x]
+        [R.no (ans' y), R.no (ans' z), R.no (ans' b), R.no (ans' s), R.no (ans' t), ans' x]) :
+    (∃ a b c, Excludes (F.ask ans') a b ∧ Excludes (F.ask ans') a c ∧ Excludes (F.ask ans') b c) ∧ R.Premise2 (F.ask ans') := by
+  have yes : ∀ {x y}, ¬ F.Yes ans' x y ↔ World.Excludes ans x y := fun {x y} => by
+    refine Iff.trans ?_ (M.none_iff x (ans y))
+    unfold Frame.Yes; rw [h1]
+    cases M.next x (ans y) <;> simp
+  refine premise2_of F ans' (fun h => (F.excludes_iff ans' _ _).2 (yes.2 (excl h))) (fun {i j y} _ => ?_) fun x hx => more _ _ _ _ _ _ ?_
+  · rw [F.between_iff ans']
+    simp only [yes]
+    exact ⟨fun ⟨h1, h2, h3⟩ => ⟨h3, h1, h2⟩, fun ⟨h3, h1, h2⟩ => ⟨h1, h2, h3⟩⟩
+  · rw [Base.val, Base.val]; exact agree x hx
 
+/-- the same for a ranking of the same sequences -/
 theorem facts {R : Plausibility (Proj ℂ V)} {rel : W.State → List (Proj ℂ V) → List (Proj ℂ V) → Prop} (F : Frame R M.next M.start rel)
-    (hno : R.no = W.no) :
-    Excludes (F.ask ans) (F.states (s 0)) (F.states (s 1)) ∧ Excludes (F.ask ans) (F.states (s 0)) (F.states (s 2)) ∧
-      Excludes (F.ask ans) (F.states (s 1)) (F.states (s 2)) ∧
-      OrderMatters (F.ask ans) (F.states (s 0)) (F.states (s 1)) (F.states (q 0)) (F.states (q 1)) (F.states (q 2)) ∧
-      Exchanges (F.ask ans) (F.states (s 0)) (F.states (s 1)) (F.states (q 0)) (F.states (q 1)) (F.states (q 2)) :=
-  facts_of F ans (fun _ _ => rfl) fun x y => by rw [hno]
+    (hno : R.no = W.no) (more : ∀ x (v v' : List (Proj ℂ V)), v.length = v'.length → M.val x v' < M.val x v → ¬ rel x v' v) :
+    (∃ a b c, Excludes (F.ask ans) a b ∧ Excludes (F.ask ans) a c ∧ Excludes (F.ask ans) b c) ∧ R.Premise2 (F.ask ans) :=
+  facts_of F ans (fun _ _ => rfl) fun x y z b s t h => by rw [hno]; exact more x _ _ rfl h
 
 theorem run_none_or (x : W.State) (v : List (Proj ℂ V)) : (Run M.next x v = none ∧ M.val x v = 0) ∨ ∃ y, Run M.next x v = some y ∧ 0 < M.val x v := by
   cases h : Run M.next x v with
@@ -101,7 +118,7 @@ theorem no_same {x : W.State} {Q S : Proj ℂ V} (h : M.next x Q = M.next x S) :
     | some y => rw [both key' y k'] at k; cases k
   | some y => exact both key'.symm y k
 
-/-! ### `total`: ties only between sequences that lead to the same state -/
+/-! ### `sameEnd`: ties only between sequences that lead to the same state -/
 
 /-- the greater number, or the same number and the same state -/
 def relT (x : W.State) (v v' : List (Proj ℂ V)) : Prop :=
@@ -141,14 +158,14 @@ theorem frameT : Frame rankT M.next M.start relT := by
   · intro x y h
     exact ((relT_ans x y).1 ((h _ _).1 ((relT_ans x x).2 rfl))).symm
 
-theorem minimalT : ∃ (A : Type) (R : Plausibility A),
-    (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-      ∀ j : Clause, j ≠ .total → j.Holds R ans a b x y z) ∧
-    ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z := by
-  obtain ⟨ab, ac, bc, om, rt⟩ := facts frameT rfl
-  refine ⟨_, rankT, ⟨frameT.ask ans, _, _, _, frameT.states (q 0), frameT.states (q 1), frameT.states (q 2), ab, ac, bc, fun j hj => ?_⟩, ?_⟩
+theorem minimalT : Clause.Alone .sameEnd rankT := by
+  obtain ⟨three, two⟩ := facts frameT rfl fun x v v' len h => by
+    rintro (k | ⟨k, -⟩)
+    · exact lt_asymm h k
+    · exact h.ne k.symm
+  refine ⟨⟨frameT.ask ans, three, fun j hj => ?_⟩, ?_⟩
   · cases j with
-    | total => exact absurd rfl hj
+    | sameEnd => exact absurd rfl hj
     | transitive =>
       rintro w v u (h | ⟨h1, h2⟩) (k | ⟨k1, k2⟩)
       · exact Or.inl (k.trans h)
@@ -186,20 +203,20 @@ theorem minimalT : ∃ (A : Type) (R : Plausibility A),
       refine frameT.addsUp (fun x v v' h => Or.inl h) fun x u v hu hv h => ?_
       exact h.lt_or_eq.elim Or.inl fun k => Or.inr ⟨k, hu.trans hv.symm⟩
     | asks => exact frameT.asks ans relT_ans
-    | chain =>
+    | premise1 =>
       refine frameT.chain ans fun x Q hQ w => ?_
       have h : M.p x Q = 1 := le_antisymm (M.p_le_one _ _) (by
         rw [← M.val_one]; exact hQ.elim (fun k => k.le) fun k => k.1.le)
       obtain ⟨e1, e2⟩ := good.chain_all h M.start w
       exact ⟨Or.inr ⟨e1.symm, e2.symm⟩, Or.inr ⟨e1, e2⟩⟩
-    | orderMatters => exact om
-    | exchanges => exact rt
-  · rintro ⟨_, _, _, _, _, _, h⟩
+    | premise2 => exact two
+  · rintro ⟨_, h⟩
+    have := (Own.mk (h .asks) (h .premise1)).ranked ⟨h .sameEnd, h .transitive, h .start, h .again, h .reverse⟩ (h .premise2)
     have ne : ∀ {i j : Fin 3}, i ≠ j → ¬ relT M.start [ans (s i)] [ans (s j)] := fun {i j} ij => by
       rintro (k | ⟨-, k⟩)
       · rw [val_third, val_third] at k; exact lt_irrefl _ k
       · rw [next_s, next_s] at k; exact ne_s ij (Option.some.inj k).symm
-    exact (h .total [ans (s 0)] [ans (s 1)]).elim (ne (by decide)) (ne (by decide))
+    exact (Plausibility.total (R := rankT) [ans (s 0)] [ans (s 1)]).elim (ne (by decide)) (ne (by decide))
 
 /-! ### `transitive`: ties between sequences of very different lengths -/
 
@@ -237,14 +254,14 @@ theorem frameL : Frame rankL M.next M.start relL := by
   · intro x y h
     exact ((relL_ans x y).1 ((h _ _).1 ((relL_ans x x).2 rfl))).symm
 
-theorem minimalL : ∃ (A : Type) (R : Plausibility A),
-    (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-      ∀ j : Clause, j ≠ .transitive → j.Holds R ans a b x y z) ∧
-    ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z := by
-  obtain ⟨ab, ac, bc, om, rt⟩ := facts frameL rfl
-  refine ⟨_, rankL, ⟨frameL.ask ans, _, _, _, frameL.states (q 0), frameL.states (q 1), frameL.states (q 2), ab, ac, bc, fun j hj => ?_⟩, ?_⟩
+theorem minimalL : Clause.Alone .transitive rankL := by
+  obtain ⟨three, two⟩ := facts frameL rfl fun x v v' len h => by
+    rintro (k | ⟨-, k⟩)
+    · exact not_le.2 h k
+    · omega
+  refine ⟨⟨frameL.ask ans, three, fun j hj => ?_⟩, ?_⟩
   · cases j with
-    | total => exact fun w v => (le_total _ _).elim (fun h => Or.inl (Or.inl h)) fun h => Or.inr (Or.inl h)
+    | sameEnd => exact fun w v Q => (le_total _ _).elim (fun h => Or.inl (Or.inl h)) fun h => Or.inr (Or.inl h)
     | transitive => exact absurd rfl hj
     | start =>
       obtain ⟨u, hu⟩ := good.zero again M.start
@@ -266,7 +283,7 @@ theorem minimalL : ∃ (A : Type) (R : Plausibility A),
       · simp at h
     | addsUp => exact frameL.addsUp (fun x v v' h => Or.inl h.le) fun x u v _ _ h => Or.inl h
     | asks => exact frameL.asks ans relL_ans
-    | chain =>
+    | premise1 =>
       refine frameL.chain ans fun x Q hQ w => ?_
       have h : M.p x Q = 1 := le_antisymm (M.p_le_one _ _) (by
         rw [← M.val_one]
@@ -275,9 +292,8 @@ theorem minimalL : ∃ (A : Type) (R : Plausibility A),
         · simp at k)
       have e := (good.chain_all h M.start w).1
       exact ⟨Or.inl e.ge, Or.inl e.le⟩
-    | orderMatters => exact om
-    | exchanges => exact rt
-  · rintro ⟨_, _, _, _, _, _, h⟩
+    | premise2 => exact two
+  · rintro ⟨_, h⟩
     have e : M.val M.start [ans (s 0), ans (s 0)] = 1 / 3 := by
       have := M.val_append (next_s 0) [ans (s 0)]
       rw [self_val, val_third, mul_one] at this; exact this
@@ -331,14 +347,11 @@ theorem frameS : Frame rankS M.next M.start M.rel where
   poss := M.rel_poss (good.zero again)
   inj := good.rel_inj
 
-theorem minimalS : ∃ (A : Type) (R : Plausibility A),
-    (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-      ∀ j : Clause, j ≠ .start → j.Holds R ans a b x y z) ∧
-    ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z := by
-  obtain ⟨ab, ac, bc, om, rt⟩ := facts frameS rfl
-  refine ⟨_, rankS, ⟨frameS.ask ans, _, _, _, frameS.states (q 0), frameS.states (q 1), frameS.states (q 2), ab, ac, bc, fun j hj => ?_⟩, ?_⟩
+theorem minimalS : Clause.Alone .start rankS := by
+  obtain ⟨three, two⟩ := facts frameS rfl fun x v v' len h => not_le.2 h
+  refine ⟨⟨frameS.ask ans, three, fun j hj => ?_⟩, ?_⟩
   · cases j with
-    | total => exact fun w v => le_total _ _
+    | sameEnd => exact fun w v Q => le_total _ _
     | transitive => exact fun w v u h k => le_trans k h
     | start => exact absurd rfl hj
     | again =>
@@ -355,15 +368,14 @@ theorem minimalS : ∃ (A : Type) (R : Plausibility A),
       show M.val M.start (w ++ [M.no Q]) ≤ M.val M.start (w ++ [M.no S]); linarith
     | addsUp => exact frameS.addsUp (fun x v v' h => h.le) fun x u v _ _ h => h
     | asks => exact frameS.asks ans good.rel_iff
-    | chain =>
+    | premise1 =>
       refine frameS.chain ans fun x Q hQ w => ?_
       have h : M.p x Q = 1 := le_antisymm (M.p_le_one _ _) (by rw [← M.val_one]; exact hQ)
       have e := (good.chain_all h M.start w).1
       show num (w ++ [ans x]) ≤ num (w ++ [Q, ans x]) ∧ num (w ++ [Q, ans x]) ≤ num (w ++ [ans x])
       rw [num_app, num_app]; exact ⟨e.ge, e.le⟩
-    | orderMatters => exact om
-    | exchanges => exact rt
-  · rintro ⟨_, _, _, _, _, _, h⟩
+    | premise2 => exact two
+  · rintro ⟨_, h⟩
     exact (possS (h .start)).1 rfl
 
 /-! ### `reverse`: one state is preferred -/
@@ -406,15 +418,17 @@ theorem frameR : Frame rankR M.next M.start relR := by
   · intro x y h
     exact ((relR_ans x y).1 ((h _ _).1 ((relR_ans x x).2 rfl))).symm
 
-theorem minimalR : ∃ (A : Type) (R : Plausibility A),
-    (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-      ∀ j : Clause, j ≠ .reverse → j.Holds R ans a b x y z) ∧
-    ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z := by
-  obtain ⟨ab, ac, bc, om, rt⟩ := facts frameR rfl
-  refine ⟨_, rankR, ⟨frameR.ask ans, _, _, _, frameR.states (q 0), frameR.states (q 1), frameR.states (q 2), ab, ac, bc, fun j hj => ?_⟩, ?_⟩
+theorem minimalR : Clause.Alone .reverse rankR := by
+  obtain ⟨three, two⟩ := facts frameR rfl fun x v v' len h => by
+    rintro (k | ⟨k, -⟩)
+    · exact lt_asymm h k
+    · exact h.ne k.symm
+  refine ⟨⟨frameR.ask ans, three, fun j hj => ?_⟩, ?_⟩
   · cases j with
-    | total =>
-      intro w v
+    | sameEnd =>
+      intro w' v' Q
+      generalize w' ++ [Q] = w
+      generalize v' ++ [Q] = v
       rcases lt_trichotomy (M.val M.start w) (M.val M.start v) with h | h | h
       · exact Or.inr (Or.inl h)
       · by_cases k : Run M.next M.start w = some (s 0)
@@ -442,15 +456,14 @@ theorem minimalR : ∃ (A : Type) (R : Plausibility A),
       refine frameR.addsUp (fun x v v' h => Or.inl h) fun x u v hu hv h => ?_
       exact h.lt_or_eq.elim Or.inl fun k => Or.inr ⟨k, fun j => by rw [hv, ← hu]; exact j⟩
     | asks => exact frameR.asks ans relR_ans
-    | chain =>
+    | premise1 =>
       refine frameR.chain ans fun x Q hQ w => ?_
       have h : M.p x Q = 1 := le_antisymm (M.p_le_one _ _) (by
         rw [← M.val_one]; exact hQ.elim (fun k => k.le) fun k => k.1.le)
       obtain ⟨e1, e2⟩ := good.chain_all h M.start w
       exact ⟨Or.inr ⟨e1.symm, fun j => e2.trans j⟩, Or.inr ⟨e1, fun j => e2.symm.trans j⟩⟩
-    | orderMatters => exact om
-    | exchanges => exact rt
-  · rintro ⟨_, _, _, _, _, _, h⟩
+    | premise2 => exact two
+  · rintro ⟨_, h⟩
     have h1 := M.split M.start (ans (s 0)); have h2 := M.split M.start (ans (s 1))
     rw [← M.val_one, val_third] at h1 h2
     -- what the no to `s 1` leaves is not `s 0`, for it does not exclude `s 2`

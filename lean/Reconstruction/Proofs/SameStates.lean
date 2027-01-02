@@ -127,8 +127,8 @@ theorem excludes_iff (x y : R.State) : Excludes ans x y ↔ World.Excludes (F.as
   rw [F.possible, F.ask_states, not_lt]
   exact ⟨fun h => le_antisymm h (World.State.prob_nonneg _ _), fun h => h.le⟩
 
-theorem between_iff (a b y : R.State) :
-    Between ans a b y ↔ World.Between (F.ask ans) (F.states a) (F.states b) (F.states y) := by
+theorem within_iff (a b y : R.State) : (∀ z, Excludes ans z a → Excludes ans z b → Excludes ans y z) ↔
+    World.Between (F.ask ans) (F.states a) (F.states b) (F.states y) := by
   constructor
   · intro h s h1 h2
     obtain ⟨z, rfl⟩ := F.states.surjective s
@@ -136,28 +136,27 @@ theorem between_iff (a b y : R.State) :
   · intro h z h1 h2
     exact (F.excludes_iff ans _ _).2 (h _ ((F.excludes_iff ans _ _).1 h1) ((F.excludes_iff ans _ _).1 h2))
 
-theorem trip_eq (y z b : R.State) : trip ans y z b = World.noes (F.ask ans) [F.states y, F.states z] (F.states b) := by
-  show _ = [W.no (F.ask ans (F.states y)), W.no (F.ask ans (F.states z)), W.no (F.ask ans (F.states b))]
-  rw [F.no, F.ask_states, F.ask_states, F.ask_states]; rfl
+theorem between_iff (a b y : R.State) :
+    Between ans a b y ↔ World.StrictlyBetween (F.ask ans) (F.states a) (F.states b) (F.states y) := by
+  unfold Between World.StrictlyBetween
+  rw [F.within_iff ans, F.states.injective.ne_iff, F.states.injective.ne_iff]; tauto
 
-theorem roundTrip_iff (a b y z : R.State) :
-    RoundTrip ans a b y z ↔ World.RoundTrip (F.ask ans) (F.states a) (F.states b) (F.states y) (F.states z) := by
-  unfold RoundTrip World.RoundTrip
-  rw [F.between_iff ans, F.between_iff ans, F.leads_iff, F.trip_eq ans]
+/-- **The states of Premise (2)** are the same with and without numbers. -/
+theorem seven_iff (a b c y z s t : R.State) : Seven ans a b c y z s t ↔
+    World.Seven (F.ask ans) (F.states a) (F.states b) (F.states c) (F.states y) (F.states z) (F.states s) (F.states t) := by
+  unfold Seven
+  simp only [F.excludes_iff ans, F.between_iff ans]
+  exact ⟨fun ⟨h1, h2, h3⟩ => ⟨h1, h2, h3⟩, fun ⟨h1, h2, h3⟩ => ⟨h1, h2, h3⟩⟩
 
-/-- **`OrderMatters` is the same with and without numbers.** -/
-theorem order_iff (a b x y z : R.State) : OrderMatters ans a b x y z ↔
-    World.TripMatters (F.ask ans) (F.states a) (F.states b) (F.states x) (F.states y) (F.states z) := by
-  unfold OrderMatters World.TripMatters World.OrderMatters
-  rw [F.roundTrip_iff ans, F.roundTrip_iff ans, ← F.trip_eq ans, ← F.trip_eq ans]
-  refine and_congr_right fun _ => and_congr_right fun _ => ?_
-  constructor
-  · rintro ⟨s, t, h1, h2, ne⟩
-    exact ⟨F.states s, F.states t, (F.leads_iff _ _ _).1 h1, (F.leads_iff _ _ _).1 h2, fun k => ne (F.states.injective k)⟩
-  · rintro ⟨s, t, h1, h2, ne⟩
-    obtain ⟨s, rfl⟩ := F.states.surjective s
-    obtain ⟨t, rfl⟩ := F.states.surjective t
-    exact ⟨s, t, (F.leads_iff _ _ _).2 h1, (F.leads_iff _ _ _).2 h2, fun k => ne (by rw [k])⟩
+/-- a sequence of Premise (2), with numbers -/
+theorem row_eq (y z b s t x : R.State) : row ans y z b s t x =
+    World.noes (F.ask ans) [F.states y, F.states z, F.states b, F.states s] (F.states t) ++ [F.ask ans (F.states x)] := by
+  show _ = [W.no (F.ask ans (F.states y)), W.no (F.ask ans (F.states z)), W.no (F.ask ans (F.states b)), W.no (F.ask ans (F.states s)),
+    W.no (F.ask ans (F.states t)), F.ask ans (F.states x)]
+  rw [F.no, F.ask_states, F.ask_states, F.ask_states, F.ask_states, F.ask_states, F.ask_states]; rfl
+
+theorem prob_row (y z b s t x : R.State) : (F.states x).prob (row ans y z b s t x) =
+    World.found (F.ask ans) (F.states y) (F.states z) (F.states b) (F.states s) (F.states t) (F.states x) := by rw [F.row_eq ans]; rfl
 
 /-- That two sequences can be exchanged is the same with and without numbers. -/
 theorem same_iff (x : R.State) (K L : List A) :
@@ -168,22 +167,8 @@ theorem same_iff (x : R.State) (K L : List A) :
     obtain ⟨s, rfl⟩ := F.states.surjective s
     exact ⟨s, (F.leads_iff _ _ _).2 k1, (F.leads_iff _ _ _).2 k2⟩
 
-/-- **`Exchanges` is the same with and without numbers.** -/
-theorem exchange_iff (a b x y z : R.State) : Exchanges ans a b x y z ↔
-    World.TripExchanges (F.ask ans) (F.states a) (F.states b) (F.states x) (F.states y) (F.states z) := by
-  constructor
-  · intro h u v T
-    obtain ⟨u, rfl⟩ := F.states.surjective u
-    obtain ⟨v, rfl⟩ := F.states.surjective v
-    rw [← F.trip_eq ans, ← F.trip_eq ans]
-    exact (F.same_iff _ _ _).1 (h u v ((F.roundTrip_iff ans _ _ _ _).2 T))
-  · intro h u v T
-    have k := h _ _ ((F.roundTrip_iff ans _ _ _ _).1 T)
-    rw [← F.trip_eq ans, ← F.trip_eq ans] at k
-    exact (F.same_iff _ _ _).2 k
-
 /-- **Premise (1) with numbers**, if ties have equal numbers -/
-theorem one_of (tie : ∀ w v, R.ge w v → R.ge v w → W.P w = W.P v) (H : R.Premise1 ans) : W.Premise1 (F.ask ans) where
+theorem one_of (tie : ∀ w v, R.ge w v → R.ge v w → W.P w = W.P v) (H : R.Own ans) : W.Premise1 (F.ask ans) where
   certain s t := by
     obtain ⟨x, rfl⟩ := F.states.surjective s
     obtain ⟨y, rfl⟩ := F.states.surjective t
@@ -198,7 +183,7 @@ theorem one_of (tie : ∀ w v, R.ge w v → R.ge v w → W.P w = W.P v) (H : R.P
 omit ans in
 /-- **Premise (1) without numbers**, if equal numbers tie -/
 theorem of_one (tie : ∀ w v, W.P w = W.P v → R.ge w v) {ask' : W.State → A} (H : W.Premise1 ask') :
-    R.Premise1 fun x => ask' (F.states x) where
+    R.Own fun x => ask' (F.states x) where
   certain x y := by
     rw [F.certain_iff, H.certain]
     exact ⟨fun h => F.states.injective h, fun h => by rw [h]⟩

@@ -2,21 +2,21 @@ THE CHAIN LAW: CERTIFICATE FOR THE LIBRARY IN LEAN
 
 What was checked
   repository   https://github.com/ajhewitt/chain-law
-  commit       48b989fdadc6fb69c4d30df7b54a239642932611
-  sources      489d98c40072a65f39a60bdfa43b6514ea479262bb15011163185f383d2b3503
+  commit       ca2a1825a74ce7b9449349b7282e6b66481037dd
+  sources      1a6998b88c10adf1e753bddd3a2e7cf0df5d7425dfeca406b472516c3d5c88aa
                To compare, run this in the folder lean:
                git ls-files -s '*.lean' lakefile.toml lake-manifest.json lean-toolchain | sha256sum
   Lean         v4.33.1
   Mathlib      0df444a360eaa60ab8c11dca51a86af692955474
-  where        https://github.com/ajhewitt/chain-law/actions/runs/52996101825
+  where        https://github.com/ajhewitt/chain-law/actions/runs/53313568952
 
 What came out
-  1. Lean has built every file of the library, 389 in all.
+  1. Lean has built every file of the library, 393 in all.
   2. leanchecker, a program that comes with Lean, has put every declaration of every file through
      Lean's kernel once more.
   3. nanoda, a checker in Rust that shares no code with Lean, has verified the theorem `boundary`
-     with everything it rests on, Mathlib included: 34707 declarations, no errors.
-  4. nanoda has done the same for all 252 named results of the library: 78408 declarations, no errors.
+     with everything it rests on, Mathlib included: 34646 declarations, no errors.
+  4. nanoda has done the same for all 253 named results of the library: 77904 declarations, no errors.
   Three axioms were allowed in 3 and 4, those of Lean's own logic: propext, Classical.choice and
   Quot.sound. Any other axiom, or a gap in a proof, would have ended the check with an error.
 
@@ -26,7 +26,7 @@ What this does not say
   Limits.lean. They are for you to read.
 
 The proof itself
-  boundary.ndjson   SHA-256 a522eae4f7d61a50eb7907a170f08f8f455b2d739b1c01f55cc6197c81bfdba2
+  boundary.ndjson   SHA-256 b917cbd15ab78b72177cf6206bcbb6cec273aa9485855c4c49313a6e494e216b
   This file holds the theorem and its whole proof. It lies beside the release, packed as
   boundary.ndjson.xz. nanoda checks it in less than a minute, without Lean and without Mathlib.
   The parts taken from Mathlib are under the Apache License 2.0.

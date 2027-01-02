@@ -25,15 +25,15 @@ The folder [`Proofs`](Proofs) holds the work. The proof also uses the systems [A
 ### In [`Limits.lean`](Limits.lean)
 
 - `minimal`: No clause can be left out. Proof: [`Limits/Orders`](Proofs/Limits/Orders.lean), [`Limits/Machines`](Proofs/Limits/Machines.lean), [`Limits/Almost`](Proofs/Limits/Almost.lean), [`Limits/Fields`](Proofs/Limits/Fields.lean)
-- `return_needed`: The trips have to lead back. Proof: [`Limits/OneWay`](Proofs/Limits/OneWay.lean), [`Limits/Heights`](Proofs/Limits/Heights.lean)
+- `other_numbers`: With real numbers no state can tell which way a round trip went, and with quaternions the states disagree. Proof: [`Limits/Fields`](Proofs/Limits/Fields.lean)
 
 ### In [`Further.lean`](Further.lean)
 
+- `all_compared`: Any two sequences can be compared, whatever their ends. Proof: [`Compare`](Proofs/Compare.lean)
 - `further_answers`: A further answer makes no sequence more plausible. Proof: [`Cost`](Proofs/Cost.lean)
 - `exclusion_mutual`: Exclusion is mutual. Proof: [`States`](Proofs/States.lean)
-- `round_trips`: If `a` excludes `b`, the trip leads back to `a`. Proof: [`Exclusive`](Proofs/Exclusive.lean)
+- `round_trips`: If `a` excludes `b`, the trip leads back to `a`. Proof: [`Returns`](Proofs/Returns.lean)
+- `makes_up`: An advantage makes up for anything, if it is repeated often enough. Proof: [`OneMore`](Proofs/OneMore.lean), [`RoundTrips`](Proofs/RoundTrips.lean)
 - `what_follows`: What follows makes no difference. Proof: [`RoundTrips`](Proofs/RoundTrips.lean)
-- `three_states`: Three states exclude one another. Proof: [`Exclusive`](Proofs/Exclusive.lean)
-- `all_round_trips`: Any two round trips can be exchanged. Proof: [`Forward`](Proofs/Forward.lean), [`Answers/Proofs/Equator`](../Answers/Proofs/Equator.lean)
-- `whatever_follows`: Instead of the return one can say: whatever follows. Proof: [`Cost`](Proofs/Cost.lean)
-- `one_round_trip_in_a_world`: Also with probabilities one round trip and one state are enough. Proof: [`Exclusive`](Proofs/Exclusive.lean), [`Limits/Three`](Proofs/Limits/Three.lean)
+- `all_round_trips`: A round trip can remember which way it went, but not when: any two can be exchanged. Proof: [`Forward`](Proofs/Forward.lean), [`Answers/Proofs/Equator`](../Answers/Proofs/Equator.lean)
+- `none_disagrees`: For Premise (2) it is enough that some state can tell and that none disagrees. Proof: [`WhichWay`](Proofs/WhichWay.lean), [`Answers/Proofs/WhichWay`](../Answers/Proofs/WhichWay.lean)

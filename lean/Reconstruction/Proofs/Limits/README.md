@@ -7,10 +7,8 @@ The rankings that show that no clause can be left out. Each file uses, of this f
 | [`Frame`](Frame.lean) | How the rankings are made that show the limits |
 | [`Numbers`](Numbers.lean) | Rankings by numbers |
 | [`Three`](Three.lean) | Three dimensions |
-| [`Orders`](Orders.lean) | Four other orders: `total`, `transitive`, `start` and `reverse` |
+| [`Orders`](Orders.lean) | Four other orders: `sameEnd`, `transitive`, `start` and `reverse` |
 | [`Machines`](Machines.lean) | Other answers: `again`, `chain` and `asks` |
-| [`Fields`](Fields.lean) | Other numbers: `orderMatters` and `exchanges` |
+| [`Fields`](Fields.lean) | Other numbers: `premise2` |
 | [`Power`](Power.lean) | A ranking with infinitely small differences: `addsUp` |
 | [`Almost`](Almost.lean) | Infinitely small differences in three dimensions: `addsUp` |
-| [`Heights`](Heights.lean) | Rankings by numbers in which something impossible becomes possible again |
-| [`OneWay`](OneWay.lean) | Exclusion in one direction only: why the round trips have to lead back |

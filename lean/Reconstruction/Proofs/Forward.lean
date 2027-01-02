@@ -1,14 +1,13 @@
-import Answers.Proofs.HilbertSpace
-import Reconstruction.Further
-import Reconstruction.Proofs.Exclusive
-import Reconstruction.Proofs.SameStates
+import Reconstruction.Proofs.Returns
 import Reconstruction.Proofs.Ties
+import Reconstruction.Proofs.WhichWay
 import Shared.Space.TableSpace
 
 /-!
 # The numbers come out
 
-A ranking with the two premises, in which an advantage adds up, is the order of the probabilities of a `World` with the two premises.
+A ranking with Premise (1), in which an advantage adds up and three states exclude one another, has numbers (`Own.exists_fit`).  With
+Premise (2) these are the probabilities of a complex space, and the ranking is their order (`Own.exists_numbers`).
 -/
 
 set_option autoImplicit false
@@ -67,54 +66,35 @@ theorem Table.exists_third {X : Type*} {T : Table X} (sym : ∀ x y, T.p x y = T
 
 namespace Plausibility
 
-open Reconstruction (OpenTrips)
-
 variable {A : Type u} {R : Plausibility A} {ans : R.State → A}
 
-/-- **From Premise (2) to the imaginary unit**, once there are numbers. -/
-theorem Fit.unit_of {W : World A} (F : Fit R W) [R.Ranked] (H : R.Premise1 ans) (H2 : OpenTrips ans)
-    (H1 : W.Premise1 (F.ask ans)) : ∃ (h : H1.table.Three) (c : W.State) (I : Module.End ℝ (h.Ch c)), I * I = -1 ∧
-      (∀ x y, ⟪I x, I y⟫_ℝ = ⟪x, y⟫_ℝ) ∧ (∀ v, H1.table.p v c = 0 → I * (h.sys c).pr v = (h.sys c).pr v * I) ∧
-      ∀ v, H1.table.p v c = 0 → ∀ ω ω', (h.sys c).pr v ω = ω → ω ≠ 0 → (h.sys c).pr v ω' = ω' → ω' ∈ Submodule.span ℝ {ω, I ω} := by
-  obtain ⟨a, b, c, x, y, z, ⟨ab, ac, bc⟩, hx, hy, hz, ⟨s, t, h1, h2, ne⟩, ex⟩ := H.exclusive H2
-  have e2 := F.trip_eq ans
-  refine H1.exists_unit_of ((F.excludes_iff ans _ _).1 ab) ((F.excludes_iff ans _ _).1 ac) ((F.excludes_iff ans _ _).1 bc)
-    ((F.between_iff ans _ _ _).1 hx) ((F.between_iff ans _ _ _).1 hy) ((F.between_iff ans _ _ _).1 hz)
-    ⟨F.states s, F.states t, by rw [← e2]; exact (F.leads_iff _ _ _).1 h1, by rw [← e2]; exact (F.leads_iff _ _ _).1 h2,
-      fun k => ne (F.states.injective k)⟩ fun r hr E => ?_
-  obtain ⟨r, rfl⟩ := F.states.surjective r
-  obtain ⟨-, -, -, p⟩ := E
-  rw [← e2] at p
-  rw [← e2, ← e2]
-  exact (F.same_iff _ _ _).1 (ex r ((F.between_iff ans _ _ _).2 hr) ((F.possible _ _).2 p))
-
 /-- A round trip of any length is empty, or it ends with the no to `b`. -/
-theorem Fit.long_trip {W : World A} (F : Fit R W) [R.Ranked] (H : R.Premise1 ans) {a b : R.State} (ab : Excludes ans a b) {L : List A}
+theorem Fit.long_trip {W : World A} (F : Fit R W) [R.Ranked] (H : R.Own ans) {a b : R.State} (ab : Excludes ans a b) {L : List A}
     (T : Reconstruction.LongTrip ans a b L) : L = [] ∨ World.Excursion (F.ask ans) (F.states a) (F.states b) L := by
   obtain ⟨⟨ys, hy, rfl⟩, l⟩ := T
+  have on : ∀ y ∈ ys, y ∈ H.excl.Line a b := fun y h => by
+    rcases hy y h with rfl | rfl | h
+    · exact H.excl.left_mem _ _
+    · exact H.excl.right_mem _ _
+    · exact (H.between_iff.1 h).2.2
   rcases List.eq_nil_or_concat ys with rfl | ⟨zs, t, rfl⟩
   · exact .inl rfl
   · refine .inr ⟨zs.map F.states, fun s hs => ?_, ?_, (F.possible _ _).1 l.1⟩
     · obtain ⟨z, hz, rfl⟩ := List.mem_map.1 hs
-      exact (F.between_iff ans _ _ _).1 (hy z (by simp [hz]))
+      exact (F.within_iff ans _ _ _).1 fun t ta tb => H.symm (on z (by simp [hz]) t ta tb)
     · have at_ : Excludes ans a t := H.certain_no_iff.1 (H.no_certain (v := zs.map fun y => R.no (ans y)) (by simpa using l))
-      have tb : t = b := Excl.line_unique H.ex (H.between_iff.1 (hy t (by simp))) (H.excl.right_mem a b) (H.excl.left_mem a b)
-        (H.symm at_) (H.symm ab)
+      have tb : t = b := Excl.line_unique H.ex (on t (by simp)) (H.excl.right_mem a b) (H.excl.left_mem a b) (H.symm at_) (H.symm ab)
       subst tb
       unfold World.noes
       simp [List.map_map, Function.comp_def, F.ask_states, F.no]
 
-/-- **From Premise (2) to the complex space**, once there are numbers. -/
-theorem Fit.complex_of {W : World A} (F : Fit R W) [R.Ranked] (H : R.Premise1 ans) (H2 : OpenTrips ans)
-    (H1 : W.Premise1 (F.ask ans)) : W.IsComplex := by
-  obtain ⟨h3, c, I, I1, I2, I3, I4⟩ := F.unit_of H H2 H1
-  exact World.rep_of_unit H1 { I := I, sq := I1, iso := I2, comm := I3, line := I4 : h3.Unit c }
-
-/-- **The numbers come out.** -/
-theorem Premise1.exists_numbers [R.Ranked] (H : R.Premise1 ans) (H2 : OpenTrips ans) (ad : R.AddsUp) :
-    ∃ (W : World A) (F : Fit R W), (∀ w v, R.ge w v ↔ W.P v ≤ W.P w) ∧ W.Premise1 (F.ask ans) ∧ W.IsComplex := by
-  have three : ∃ a b c : R.State, Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c := by
-    obtain ⟨a, b, c, -, -, -, h, -⟩ := H.exclusive H2; exact ⟨a, b, c, h⟩
+/-- **The numbers come out**, if three states exclude one another.  What is more plausible is not less likely.  If the states are rays of a
+    complex space, the ranking is the order of these numbers. -/
+theorem Own.exists_fit [R.Ranked] (H : R.Own ans)
+    (three : ∃ a b c : R.State, Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c) (ad : R.AddsUp) :
+    ∃ (W : World A) (F : Fit R W) (T : Table R.State), W.Premise1 (F.ask ans) ∧ (∀ x y, T.p x y = 0 ↔ Excludes ans x y) ∧
+      (∀ x y, (F.states x).prob [ans y] = T.p x y) ∧ (∀ w v, R.ge w v → W.P v ≤ W.P w) ∧
+      (T.Rays ℂ → ∀ w v, R.ge w v ↔ W.P v ≤ W.P w) := by
   have two := H.two_of_three three
   obtain ⟨x₀, -⟩ := id two
   set o := ownOf R x₀.nil_possible with ho
@@ -123,12 +103,11 @@ theorem Premise1.exists_numbers [R.Ranked] (H : R.Premise1 ans) (H2 : OpenTrips 
   have poss : ∀ w, R.Possible w ↔ 0 < W.P w := fun w => (H.run_pos (T := T) (x := o) zero).symm
   have none : ∀ {w}, ¬ R.Possible w → W.P w = 0 := fun h => H.run_zero (T := T) (x := o) zero h
   have least : ∀ {v}, ¬ R.Possible v → ∀ w, R.ge w v := fun h w => o.least h w
-  have tie : ∀ w v, R.ge w v → R.ge v w → W.P w = W.P v := fun w v h1 h2 => by
-    by_cases p : R.Possible w
-    · have p' : R.Possible v := State.Possible.mono (x := o) p h2
-      exact le_antisymm (not_lt.1 fun k => H.run_gt ad two gt p p' k h2) (not_lt.1 fun k => H.run_gt ad two gt p' p k h1)
-    · have p' : ¬ R.Possible v := fun k => p (State.Possible.mono (x := o) k h1)
-      rw [none p, none p']
+  have mono : ∀ w v, R.ge w v → W.P v ≤ W.P w := fun w v h => by
+    by_cases p : R.Possible v
+    · exact not_lt.1 fun k => H.run_gt ad two gt p (State.Possible.mono (x := o) p h) k h
+    · rw [none p]; exact W.nonneg w
+  have tie : ∀ w v, R.ge w v → R.ge v w → W.P w = W.P v := fun w v h1 h2 => le_antisymm (mono v w h2) (mono w v h1)
   -- the ranking and the numbers have the same states
   have F : Fit R W :=
     { ranked := inferInstance
@@ -173,25 +152,15 @@ theorem Premise1.exists_numbers [R.Ranked] (H : R.Premise1 ans) (H2 : OpenTrips 
           have := H.certain_after lQ
           rwa [← T.eq_of_one h1] at this }
   have H1' : W.Premise1 (F.ask ans) := F.one_of ans tie H
-  refine ⟨W, F, fun w v => ?_, H1', F.complex_of H H2 H1'⟩
-  -- the states are rays of a complex space
-  obtain ⟨h3, c, I, u1, u2, u3, u4⟩ := F.unit_of H H2 H1'
-  obtain ⟨Hs, i1, i2, i3, ψ, born, dense⟩ := Table.Three.Unit.exists_space (h := h3) (c := c)
-    { I := I, sq := u1, iso := u2, comm := u3, line := u4 }
-  have eqp : ∀ x y, H1'.table.p (F.states x) (F.states y) = T.p x y := by
+  have eqp : ∀ x y, (F.states x).prob [ans y] = T.p x y := by
     intro x y
-    show (F.states x).prob [F.ask ans (F.states y)] = _
-    rw [F.ask_states]
     obtain ⟨u, hu, h1, h2⟩ := F.rel x
     rw [h2]
     have l : Leads o u x := ⟨hu, h1⟩
     show run T o (u ++ [ans y]) / run T o u = _
     have p0 : run T o u ≠ 0 := ((poss u).1 hu).ne'
     rw [H.run_append l, H.run_ans zero, mul_div_cancel_left₀ _ p0]
-  have rays : T.Rays ℂ := Table.rays_of_vectors (fun x => ψ (F.states x)) (fun x y => (born _ _).trans (eqp x y)) (by
-    refine dense.mono ?_
-    rintro _ ⟨s, z, rfl⟩
-    exact ⟨F.states.symm s, z, by rw [Equiv.apply_symm_apply]⟩)
+  refine ⟨W, F, T, H1', zero, eqp, mono, fun rays w v => ?_⟩
   obtain ⟨V, _, _, Hf, C, H₀, φ, M, wte⟩ := T.exists_space (perp := H.excl.perp) zero sym three o rays
   have N : Excl.Nearly (H.rank o) T :=
     { conn := H.exists_seq
@@ -228,6 +197,30 @@ theorem Premise1.exists_numbers [R.Ranked] (H : R.Premise1 ans) (H2 : OpenTrips 
       rw [none fun k => pw (State.Possible.mono (x := o) k h)]
     · intro h
       exact least (fun k => absurd ((poss v).1 k) (not_lt.2 h)) w
+
+/-- **The numbers come out**, if some state favors the one order of Premise (2) and none the other. -/
+theorem Own.exists_numbers [R.Ranked] (H : R.Own ans) (ad : R.AddsUp) {a b c y z s t : R.State} (S : Seven ans a b c y z s t)
+    (agree : (∃ x, Between ans a c x) → (∃ x, Between ans a c x ∧ ¬ x.1 (row ans z y b s t x) (row ans y z b s t x)) ∧
+      ∀ x, Between ans a c x → x.1 (row ans y z b s t x) (row ans z y b s t x)) :
+    ∃ (W : World A) (F : Fit R W), (∀ w v, R.ge w v ↔ W.P v ≤ W.P w) ∧ W.Premise1 (F.ask ans) ∧ W.Premise2 (F.ask ans) := by
+  obtain ⟨W, F, T, H1, -, eqp, m, ord⟩ := H.exists_fit ⟨a, b, c, S.1⟩ ad
+  obtain ⟨⟨x, hx, lt⟩, le⟩ := agree (F.exists_third H1 S)
+  have H2 := F.two_of_agree H m ad H1 S hx lt le
+  refine ⟨W, F, ord ?_, H1, H2⟩
+  -- the states are rays of a complex space
+  obtain ⟨_, _, _, _, _, _, r, -⟩ := World.premises_iff.1 ⟨_, H1, H2⟩
+  refine Table.rays_of_vectors (fun x => r.vec (F.states x)) (fun x y => ?_) (r.dense_vec.mono ?_)
+  · rw [norm_inner_symm, ← r.prob_ans, ← eqp, ← F.ask_states ans y]
+    exact (r.one.same H1 _).1.prob _
+  · rintro _ ⟨s, z, rfl⟩
+    exact ⟨F.states.symm s, z, by rw [Equiv.apply_symm_apply]⟩
+
+/-- With Premise (2) some state favors the one order, and none the other. -/
+theorem agree_of_all [R.Ranked] {a b c y z s t : R.State}
+    (h : ∀ x, Between ans a c x → ¬ x.1 (row ans z y b s t x) (row ans y z b s t x)) : (∃ x, Between ans a c x) →
+      (∃ x, Between ans a c x ∧ ¬ x.1 (row ans z y b s t x) (row ans y z b s t x)) ∧
+        ∀ x, Between ans a c x → x.1 (row ans y z b s t x) (row ans z y b s t x) :=
+  fun ⟨x, hx⟩ => ⟨⟨x, hx, h x hx⟩, fun x hx => (x.total _ _).resolve_right (h x hx)⟩
 
 end Plausibility
 

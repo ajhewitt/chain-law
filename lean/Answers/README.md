@@ -40,7 +40,7 @@ def Leads (x : W.State) (v : List A) (y : W.State) : Prop :=
   0 < x.prob v ∧ ∀ u, y.prob u = x.prob (v ++ u) / x.prob v
 ```
 
-**Premise (1): a state cannot remember being asked what it knows.** Every state `x` has an answer `ans x` that asks for it: it is certain in `x` and in no other state. And if the answer `Q` is certain in `x`, then asking `Q` beforehand makes no difference to finding `x`. This is the chain law.
+**Premise (1): a state cannot remember being asked what it now knows.** Every state `x` has an answer `ans x` that asks for it: it is certain in `x` and in no other state. And if the answer `Q` is certain in `x`, then asking `Q` beforehand makes no difference to finding `x`. This is the chain law.
 
 ```lean
 structure Premise1 (ans : W.State → A) : Prop where
@@ -97,7 +97,7 @@ structure Rep [CompleteSpace H] (W : World A) (e : H) (Qh : A → H →L[𝕜] H
     ∃ Q, Qh Q = (Submodule.span 𝕜 {apply Qh w e}).starProjection
 ```
 
-There is only one such system, up to a unitary or antiunitary map (`unique`). [`Further.lean`](Further.lean) says what Premise (1) gives alone (`from_premise1`), and that two systems are a tensor product (`two_systems`).
+There is only one such system, up to a unitary or antiunitary map (`unique`). [`Further.lean`](Further.lean) says what Premise (1) gives alone (`from_premise1`), and that two systems are a tensor product (`two_systems`). It also connects Premise (2) with the one of the [reconstruction](../README.md#what-goes-in), which says that all states agree which way a round trip went (`all_agree`).
 
 ## Limits
 
@@ -142,6 +142,7 @@ There is only one such system, up to a unitary or antiunitary map (`unique`). [`
 - `consistent`: The premises are consistent. Proof: [`Projections`](Proofs/Projections.lean)
 - `rational_numbers`: Rational numbers are enough. Proof: [`RationalWorld`](Proofs/RationalWorld.lean)
 - `all_round_trips`: What (2) says of one round trip holds for all. Proof: [`Equator`](Proofs/Equator.lean)
+- `all_agree`: Two other forms of (2). Proof: [`WhichWay`](Proofs/WhichWay.lean), [`Shared/Table/Swap`](../Shared/Table/Swap.lean)
 
 **Premise (1) without Premise (2)**
 
