@@ -46,6 +46,26 @@ In arm 1 by itself there is nothing to see. A phase shows only against something
 
 A detector that was dark begins to click, only because two questions have changed places.
 
+## All states agree
+
+Take the filter and the plate out of arm 2, and send the light there on a round trip of its own, past the same three polarizers. Now the light in both arms is equally weak, and only one thing matters: whether the two trips go the same way round.
+
+Let a photon go into the arms in a superposition, with probability *p* for arm 1, and ask behind the polarizers whether it is still in this superposition. The amplitude for a yes is *p* times that of the trip in arm 1 plus 1 − *p* times that of the trip in arm 2. So this is the probability:
+
+| | Yes |
+|---|:-:|
+| both trips the same way round | 1/8 |
+| opposite ways | (*p*² + (1 − *p*)²)/8 |
+
+If the trips go opposite ways, their phases are 90 degrees apart, and the two parts do not interfere. For a photon that is equally in both arms only 1/16 is left. The same way round has the greater probability for every *p* between 0 and 1, and whatever the phase between the arms. So all these states agree which way the light in arm 1 went. This is the [second assumption](../README.md#what-it-takes-in-the-end).
+
+In its [exact words](../reconstruction.md#what-goes-in) the answers are noes, because each part of the photon has to pass the questions that are meant for the other. And the two trips share a state, so that three states are enough. Take three states *a*, *b* and *c* that exclude one another, and halfway states between them:
+
+- *y* = (*a* + *b*)/√2 and *z* = (*a* + *ib*)/√2,
+- *s* = (*b* + *c*)/√2 and *t* = (*b* − *ic*)/√2.
+
+After the noes to *y*, *z*, *b*, *s* and *t* every superposition of *a* and *c* is found again with probability 1/8. If the noes to *y* and *z* change places, it is (*p*² + (1 − *p*)²)/8, where *p* is the probability of *a*.
+
 ## Where the real numbers fail
 
 With real amplitudes each step would be the same forwards and backwards: from diagonal to circular the amplitude would be the one from circular to diagonal. Both products would then have the same three factors. So the exchange could change nothing, and D would stay dark. You can try this with polarizers for linear light, whose amplitudes are real. Turn the two as you like: as long as the light comes back to where it began, their order does not matter.
@@ -62,7 +82,9 @@ The phase is half the area of the triangle. The angles of a flat triangle add up
 
 ## Why nothing beyond the complex numbers?
 
-The [chain law](../README.md#when-asking-makes-no-difference) and the assumption that every state can be asked for leave only a few possibilities from three dimensions on: real numbers, complex numbers, quaternions, and in exactly three dimensions also octonions. The round trip rules out the real numbers. The other half of the [second assumption](../README.md#what-it-takes-in-the-end) rules out the rest: this round trip can be exchanged with every other. With complex numbers this is so, because each trip only multiplies by a number, and a product of two complex numbers does not depend on their order. With quaternions no round trip of this kind has the property.
+The [chain law](../README.md#when-asking-makes-no-difference) and the assumption that every state can be asked for leave only a few possibilities from three dimensions on: real numbers, complex numbers, quaternions, and in exactly three dimensions also octonions. The [second assumption](../README.md#what-it-takes-in-the-end) leaves only one of them. What matters is in how many directions a phase can shift. Real numbers have none, so a round trip cannot remember which way it went. Complex numbers have one and its opposite, and two trips that go the same way do so for every state. Quaternions and octonions have many. How two of these directions compare depends on the state: the same way for one state is the opposite way for another.
+
+Then it also follows that any two round trips can be exchanged, because a product of two complex numbers does not depend on their order. With quaternions no round trip of this kind can be exchanged with every other.
 
 Is it so in nature? Asher Peres [proposed a test in 1979](https://doi.org/10.1103/PhysRevLett.42.683). Experiments [with neutrons](https://doi.org/10.1103/PhysRevA.29.2276) and [with photons](https://doi.org/10.1038/ncomms15044) have found no effect of the order. Whether they could have found one [is disputed](https://doi.org/10.1103/PhysRevA.95.060101).
 

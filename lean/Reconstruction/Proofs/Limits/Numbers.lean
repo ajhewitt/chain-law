@@ -201,7 +201,7 @@ theorem ranks (ag : M.Again) (Q : A) : M.ranking.Ranks where
     have h' : M.val M.start (w ++ [S]) ≤ M.val M.start (w ++ [Q]) := h
     have := M.val_split M.start w Q; have := M.val_split M.start w S; linarith
 
-theorem ranking_chain {ans : X → A} (G : M.Good ans) (F : Frame M.ranking M.next M.start M.rel) : Chain (F.ask ans) := by
+theorem ranking_chain {ans : X → A} (G : M.Good ans) (F : Frame M.ranking M.next M.start M.rel) : Plausibility.Premise1 (F.ask ans) := by
   refine F.chain ans fun x Q hQ w => ?_
   have h : M.p x Q = 1 := le_antisymm (M.p_le_one _ _) (by have h' : M.val x [] ≤ M.val x [Q] := hQ; rwa [M.val_one] at h')
   have := (G.chain_all h M.start w).1

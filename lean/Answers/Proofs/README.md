@@ -23,6 +23,7 @@ The work for the results of [Answers](../README.md). Each file uses, of this fol
 | [`Pairs`](Pairs.lean) | States in pairs: `Answers.no_three_states` |
 | [`SideBySide`](SideBySide.lean) | Two worlds side by side |
 | [`Choice`](Choice.lean) | It does not matter which answers are taken for the states |
+| [`WhichWay`](WhichWay.lean) | All states agree which way a round trip went: `Answers.all_agree` |
 | [`RealRow`](RealRow.lean) | The former half of (2) is needed: the real worlds |
 | [`Quat`](Quat.lean) | The latter half of (2) is needed: a quaternionic world |
 | [`CoinAndSource`](CoinAndSource.lean) | Tosses of a coin, and a noisy source |

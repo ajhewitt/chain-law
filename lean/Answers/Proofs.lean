@@ -21,6 +21,7 @@ import Answers.Proofs.SaysMore
 import Answers.Proofs.SideBySide
 import Answers.Proofs.Source
 import Answers.Proofs.SystemsMore
+import Answers.Proofs.WhichWay
 
 /-!
 # Answers: the proofs
@@ -69,6 +70,15 @@ theorem quaternionic_spaces_proved : quaternionic_spaces.{u} := fun _ _ _ rt one
   quat_form rt one mul
 
 theorem all_round_trips_proved : all_round_trips.{u} := fun _ _ _ H H2 _ _ _ ab ac bc => H.all_round_trips H2 ab ac bc
+
+theorem all_agree_proved : all_agree.{u} := fun _ _ _ H => by
+  have all := fun H2 => H.exists_agree H2
+  refine ⟨⟨all, fun ⟨a, b, c, y, z, s, t, S, h⟩ => ?_⟩, ⟨fun H2 => ?_, fun ⟨_, _, _, _, _, _, _, S, ⟨x, hx, lt⟩, le⟩ => H.two_of_agree S hx lt le⟩⟩
+  · obtain ⟨x, hx⟩ := H.exists_third S
+    exact H.two_of_agree S hx (h x hx) fun x hx => (h x hx).le
+  · obtain ⟨a, b, c, y, z, s, t, S, h⟩ := all H2
+    obtain ⟨x, hx⟩ := H.exists_third S
+    exact ⟨a, b, c, y, z, s, t, S, ⟨x, hx, h x hx⟩, fun x hx => (h x hx).le⟩
 
 theorem what_order_tells_proved : what_order_tells.{u} := fun _ _ _ H _ _ _ ab ac bc => H.rows ab ac bc
 
@@ -279,6 +289,7 @@ end Answers
 #print axioms Answers.four_states_proved
 #print axioms Answers.quaternionic_spaces_proved
 #print axioms Answers.all_round_trips_proved
+#print axioms Answers.all_agree_proved
 #print axioms Answers.what_order_tells_proved
 #print axioms Answers.quaternions_occur_proved
 #print axioms Answers.octonions_occur_proved

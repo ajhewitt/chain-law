@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 namespace ChainLaw.Plausibility
 
-/-- the rules of a ranking in the form in which the proofs use them, together with `Premise1.cost` -/
+/-- the rules of a ranking in the form in which the proofs use them, together with `Own.cost` -/
 class Ranked {A : Type*} (R : Plausibility A) : Prop where
   total : R.Total
   trans : R.Transitive
@@ -21,21 +21,17 @@ class Ranked {A : Type*} (R : Plausibility A) : Prop where
 
 variable {A : Type*} {R : Plausibility A}
 
-theorem Premise1.ranked {ans : R.State → A} (K : R.Ranks) (H : R.Premise1 ans) (T : R.Premise2 ans) : R.Ranked where
+theorem Own.ranked_of {ans : R.State → A} (K : R.Ranks) (H : R.Own ans) {a b c y z s t : R.State} (S : Seven ans a b c y z s t) :
+    R.Ranked where
   total := K.total
   trans := K.transitive
-  cost := H.cost K T
+  cost := H.cost K S
   again := K.again
   reverse := K.reverse
 
-/-- the same if a no right after its yes is impossible whatever follows -/
-theorem Premise1.ranked_of_after {ans : R.State → A} (K : R.Ranks) (H : R.Premise1 ans)
-    (ag : ∀ v w Q u, R.ge v (w ++ [Q, R.no Q] ++ u)) : R.Ranked where
-  total := K.total
-  trans := K.transitive
-  cost := (Rules.mk K H).cost_of ((Rules.mk K H).stays_of_after ag)
-  again := K.again
-  reverse := K.reverse
+theorem Own.ranked {ans : R.State → A} (K : R.Ranks) (H : R.Own ans) (T : R.Premise2 ans) : R.Ranked := by
+  obtain ⟨_, _, _, _, _, _, _, S, -⟩ := T
+  exact H.ranked_of K S
 
 /-! ### What needs no rule -/
 
@@ -79,10 +75,6 @@ theorem total (w v : List A) : R.ge w v ∨ R.ge v w := k.total w v
 theorem trans {w v u : List A} (h : R.ge w v) (h' : R.ge v u) : R.ge w u := k.trans w v u h h'
 theorem cost (w : List A) (Q : A) : R.ge w (w ++ [Q]) := k.cost w Q
 theorem again (v w : List A) (Q : A) : R.ge v (w ++ [Q, R.no Q]) := k.again v w Q
-theorem again_after (v w : List A) (Q : A) (u : List A) : R.ge v (w ++ [Q, R.no Q] ++ u) := by
-  induction u using List.reverseRecOn with
-  | nil => simpa using again v w Q
-  | append_singleton u S ih => exact trans ih (by simpa using cost (w ++ [Q, R.no Q] ++ u) S)
 theorem reverse (w : List A) (Q S : A) (h : R.ge (w ++ [Q]) (w ++ [S])) : R.ge (w ++ [R.no S]) (w ++ [R.no Q]) :=
   k.reverse w Q S h
 
@@ -157,9 +149,9 @@ theorem State.nil_possible (x : R.State) : R.Possible [] := by
 theorem State.reached (x : R.State) : ∃ w, Leads (ownOf R x.nil_possible) w x := by
   obtain ⟨w, hw, h⟩ := x.2; exact ⟨w, hw, h⟩
 
-namespace Premise1
+namespace Own
 
-variable {ans : R.State → A} (H : R.Premise1 ans)
+variable {ans : R.State → A} (H : R.Own ans)
 include H
 
 theorem self (x : R.State) : x.Certain (ans x) := (H.certain x x).2 rfl
@@ -268,6 +260,6 @@ theorem conn (x y : R.State) : ∃ v, Leads x v y := by
   obtain ⟨v, hv⟩ := back w _ x hw
   exact ⟨v ++ w', hv.app hw'⟩
 
-end Premise1
+end Own
 
 end ChainLaw.Plausibility

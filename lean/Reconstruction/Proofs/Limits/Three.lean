@@ -1,8 +1,8 @@
 import Answers.Proofs.Commute
 import Answers.Proofs.Projections
-import Reconstruction.Proofs.Backward
 import Reconstruction.Proofs.Limits.Numbers
 import Reconstruction.Proofs.Unique
+import Reconstruction.Proofs.WhichWay
 
 /-!
 # Three dimensions
@@ -84,14 +84,20 @@ theorem third (i : Fin 3) : (World.own W).prob [ans (s i)] = 1 / 3 := by
     Real.sq_sqrt (by norm_num)]
   norm_num
 
-theorem exists_trip : ∃ q : Fin 3 → W.State, World.OneRoundTrip ans (s 0) (s 1) (q 0) (q 1) (q 2) := by
-  obtain ⟨x, y, z, -, h, -⟩ := r.two_at (excl (i := 0) (j := 1) (by decide)) (excl (i := 0) (j := 2) (by decide)) (excl (by decide))
-  exact ⟨![x, y, z], h⟩
+theorem exists_q : ∃ q : Fin 4 → W.State, World.Seven ans (s 0) (s 1) (s 2) (q 0) (q 1) (q 2) (q 3) ∧
+    ∀ x, World.StrictlyBetween ans (s 0) (s 2) x →
+      World.found ans (q 1) (q 0) (s 1) (q 2) (q 3) x < World.found ans (q 0) (q 1) (s 1) (q 2) (q 3) x := by
+  obtain ⟨y, z, s, t, h⟩ := one.exists_agree_at (r.two rank3) (excl (i := 0) (j := 1) (by decide)) (excl (i := 0) (j := 2) (by decide))
+    (excl (by decide))
+  exact ⟨![y, z, s, t], h⟩
 
-/-- the states `x`, `y` and `z` of Premise (2) -/
-def q (i : Fin 3) : W.State := Classical.choose exists_trip i
+/-- the states `y`, `z`, `s` and `t` of Premise (2) -/
+def q (i : Fin 4) : W.State := Classical.choose exists_q i
 
-theorem two : World.OneRoundTrip ans (s 0) (s 1) (q 0) (q 1) (q 2) := Classical.choose_spec exists_trip
+theorem seven : World.Seven ans (s 0) (s 1) (s 2) (q 0) (q 1) (q 2) (q 3) := (Classical.choose_spec exists_q).1
+
+theorem agree : ∀ x, World.StrictlyBetween ans (s 0) (s 2) x →
+    World.found ans (q 1) (q 0) (s 1) (q 2) (q 3) x < World.found ans (q 0) (q 1) (s 1) (q 2) (q 3) x := (Classical.choose_spec exists_q).2
 
 /-- the machine, and the start -/
 abbrev M : Machine (Proj ℂ V) W.State := W.machine
@@ -108,33 +114,14 @@ namespace ChainLaw.Plausibility.Base
 variable {A : Type*} {W : World A} {ans : W.State → A} (H : W.Premise1 ans)
 include H
 
-/-- the ranking of the probabilities, and the probabilities, have the same states -/
-theorem fit : Fit W.machine.ranking W := by
-  refine fit_of_order (ask := ans) rfl (fun w v => ?_) H
+omit H in
+/-- the ranking of the machine is the order of the probabilities -/
+theorem ord (w v : List A) : W.machine.ranking.ge w v ↔ W.P v ≤ W.P w := by
   show W.machine.val (World.own W) v ≤ W.machine.val (World.own W) w ↔ _
   rw [val, val]; exact Iff.rfl
 
-theorem states_eq (x : W.State) : (fit H).states ((frame H).states x) = x := by
-  refine (H.certain x _).1 (((fit H).certain_iff _ _).1 ?_)
-  exact ((good H).rel_iff x x).2 rfl
-
-theorem ask_eq : (fit H).ask ((frame H).ask ans) = ans := by
-  funext x
-  obtain ⟨y, rfl⟩ := (fit H).states.surjective x
-  rw [(fit H).ask_states]
-  obtain ⟨z, rfl⟩ := (frame H).states.surjective y
-  rw [(frame H).ask_states, states_eq H]
-
-/-- premise (2) of a world, said of its machine -/
-theorem order {a b x y z : W.State} (h : World.TripMatters ans a b x y z) :
-    OrderM ((frame H).Yes ans) ((frame H).Nay ans) a b x y z := by
-  refine ((frame H).order_iff ans _ _ _ _ _).1 (((fit H).order_iff _ _ _ _ _ _).2 ?_)
-  simp only [ask_eq H, states_eq H]; exact h
-
-theorem exchange {a b x y z : W.State} (h : World.TripExchanges ans a b x y z) :
-    ExchangeM ((frame H).Yes ans) ((frame H).Nay ans) a b x y z := by
-  refine ((frame H).exchange_iff ans _ _ _ _ _).1 (((fit H).exchange_iff _ _ _ _ _ _).2 ?_)
-  simp only [ask_eq H, states_eq H]; exact h
+/-- the ranking of the probabilities, and the probabilities, have the same states -/
+theorem fit : Fit W.machine.ranking W := fit_of_order (ask := ans) rfl ord H
 
 theorem run_self {x y : W.State} (h : 0 < x.prob [ans y]) : W.machine.next x (ans y) = some y := by
   rw [next_pos h]

@@ -23,9 +23,9 @@ def run (T : Table R.State) : R.State → List A → ℝ
   | _, [] => 1
   | x, Q :: w => if h : x.Possible [Q] then T.p x (x.after [Q] h) * run T (x.after [Q] h) w else 0
 
-namespace Premise1
+namespace Own
 
-variable (H : R.Premise1 ans) {T : Table R.State} (zero : ∀ x y, T.p x y = 0 ↔ Excludes ans x y)
+variable (H : R.Own ans) {T : Table R.State} (zero : ∀ x y, T.p x y = 0 ↔ Excludes ans x y)
 
 theorem run_step {x y : R.State} {Q : A} (h : Leads x [Q] y) (w : List A) : run T x (Q :: w) = T.p x y * run T y w := by
   unfold run; rw [dif_pos h.1, ← h.eq_after]; cases w <;> rfl
@@ -46,7 +46,7 @@ theorem p_pos {x y : R.State} {Q : A} (h : Leads x [Q] y) : 0 < T.p x y :=
   lt_of_le_of_ne (T.nonneg _ _) fun k => (zero x y).1 k.symm (H.step h).1.1
 
 /-- the rest of a possible sequence -/
-theorem tail_leads {x y z : R.State} {Q : A} {w : List A} (l : Leads x [Q] y) (h : Leads x (Q :: w) z) (H : R.Premise1 ans) :
+theorem tail_leads {x y z : R.State} {Q : A} {w : List A} (l : Leads x [Q] y) (h : Leads x (Q :: w) z) (H : R.Own ans) :
     Leads y w z :=
   ⟨(H.after_possible l).2 h.1, fun u u' => (h.2 u u').trans (l.2 (w ++ u) (w ++ u')).symm⟩
 
@@ -214,6 +214,6 @@ def world : World A where
     · rw [H.run_zero zero fun k => p k.left, H.run_zero zero fun k => p k.left, H.run_zero zero p, add_zero]
   again w Q := H.run_zero zero fun ⟨_, h⟩ => h (o.again _ _ _)
 
-end Premise1
+end Own
 
 end ChainLaw.Plausibility

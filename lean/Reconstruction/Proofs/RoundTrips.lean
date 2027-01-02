@@ -41,9 +41,9 @@ theorem Leads.times {x : R.State} {l : List A} (h : Leads x l x) (n : ℕ) : Lea
   | zero => exact .nil x
   | succ n ih => exact h.app ih
 
-namespace Premise1
+namespace Own
 
-variable {ans : R.State → A} (H : R.Premise1 ans) (ad : R.AddsUp)
+variable {ans : R.State → A} (H : R.Own ans) (ad : R.AddsUp)
 include H ad
 
 /-- detours add up -/
@@ -148,6 +148,6 @@ theorem continues {x y z : R.State} {u v w : List A} (hu : Leads x u y) (hv : Le
   rw [List.append_assoc, List.append_assoc] at h2
   exact h1.trans h2.symm
 
-end Premise1
+end Own
 
 end ChainLaw.Plausibility

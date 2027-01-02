@@ -2,7 +2,7 @@ import Reconstruction.Proofs.Forward
 import Reconstruction.Proofs.Limits.Orders
 
 /-!
-# Other answers: `again`, `chain` and `asks`
+# Other answers: `again`, `premise1` and `asks`
 
 The states are those of three dimensions, and of two sequences the one with the greater number is the more plausible.  But there are more
 answers, or fewer.
@@ -104,15 +104,19 @@ theorem goodCoin : coin.Good fun x => .inl (ans x) where
     · have h' : (1 / 2 : ℝ) = 1 := h
       norm_num at h'
 
-theorem minimalCoin : ∃ (A : Type) (R : Plausibility A),
-    (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-      ∀ j : Clause, j ≠ .again → j.Holds R ans a b x y z) ∧
-    ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z := by
-  obtain ⟨ab, ac, bc, om, rt⟩ := facts_of frameCoin (fun x => .inl (ans x)) (fun _ _ => rfl) fun _ _ => rfl
+/-- a more likely sequence of answers about the states stays the more plausible one -/
+theorem more_inl (N : Machine (Proj ℂ V ⊕ Bool) W.State) (hn : ∀ x Q, N.next x (.inl Q) = M.next x Q) (hp : ∀ x Q, N.p x (.inl Q) = M.p x Q)
+    {x : W.State} {v v' : List (Proj ℂ V)} (h : M.val x v' < M.val x v) : ¬ N.rel x (v'.map Sum.inl) (v.map Sum.inl) := by
+  show ¬ N.val x (v.map Sum.inl) ≤ N.val x (v'.map Sum.inl)
+  rw [val_inl N hn hp, val_inl N hn hp]; exact not_le.2 h
+
+theorem minimalCoin : Clause.Alone .again coin.ranking := by
+  obtain ⟨three, two⟩ := facts_of frameCoin (fun x => .inl (ans x)) (fun _ _ => rfl) fun _ _ _ _ _ _ h =>
+    more_inl coin (fun _ _ => rfl) (fun _ _ => rfl) h
   obtain ⟨u, hu⟩ : ∃ u, coin.val coin.start u = 0 := by
     obtain ⟨u, hu⟩ := good.zero again M.start
     exact ⟨u.map Sum.inl, (val_inl coin (fun _ _ => rfl) (fun _ _ => rfl) _ _).trans hu⟩
-  refine ⟨_, coin.ranking, ⟨frameCoin.ask _, _, _, _, frameCoin.states (q 0), frameCoin.states (q 1), frameCoin.states (q 2), ab, ac, bc, fun j hj => ?_⟩, ?_⟩
+  refine ⟨⟨frameCoin.ask _, three, fun j hj => ?_⟩, ?_⟩
   · cases j with
     | total => exact fun w v => le_total _ _
     | transitive => exact fun w v u h k => le_trans k h
@@ -128,20 +132,19 @@ theorem minimalCoin : ∃ (A : Type) (R : Plausibility A),
       have := coin.val_split coin.start w Q; have := coin.val_split coin.start w S; linarith
     | addsUp => exact frameCoin.addsUp (fun x v v' h => h.le) fun x u v _ _ h => h
     | asks => exact frameCoin.asks _ goodCoin.rel_iff
-    | chain =>
+    | premise1 =>
       refine frameCoin.chain _ fun x Q hQ w => ?_
       have h : coin.p x Q = 1 := le_antisymm (coin.p_le_one _ _) (by rw [← coin.val_one]; exact hQ)
       have e := (goodCoin.chain_all h coin.start w).1
       exact ⟨e.ge, e.le⟩
-    | orderMatters => exact om
-    | exchanges => exact rt
-  · rintro ⟨_, _, _, _, _, _, h⟩
+    | premise2 => exact two
+  · rintro ⟨_, h⟩
     -- tails after heads
     have k : coin.val coin.start [.inr true, .inr false] ≤ coin.val coin.start u := h .again u [] (.inr true)
     have e : coin.val coin.start [.inr true, .inr false] = 1 / 2 * (1 / 2 * 1) := rfl
     rw [hu, e] at k; norm_num at k
 
-/-! ### `chain`: all starts anew -/
+/-! ### `premise1`: all starts anew -/
 
 theorem frameAnew : Frame anew.ranking anew.next anew.start anew.rel := frame_inl anew (fun _ _ => rfl) (fun _ _ => rfl) rfl
 
@@ -153,13 +156,11 @@ theorem againAnew : anew.Again := by
 
 theorem asksAnew (x y : W.State) : anew.p y (.inl (ans x)) = 1 ↔ y = x := good.asks x y
 
-theorem minimalAnew : ∃ (A : Type) (R : Plausibility A),
-    (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-      ∀ j : Clause, j ≠ .chain → j.Holds R ans a b x y z) ∧
-    ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z := by
-  obtain ⟨ab, ac, bc, om, rt⟩ := facts_of frameAnew (fun x => .inl (ans x)) (fun _ _ => rfl) fun _ _ => rfl
+theorem minimalAnew : Clause.Alone .premise1 anew.ranking := by
+  obtain ⟨three, two⟩ := facts_of frameAnew (fun x => .inl (ans x)) (fun _ _ => rfl) fun _ _ _ _ _ _ h =>
+    more_inl anew (fun _ _ => rfl) (fun _ _ => rfl) h
   have K := anew.ranks againAnew (.inr true)
-  refine ⟨_, anew.ranking, ⟨frameAnew.ask _, _, _, _, frameAnew.states (q 0), frameAnew.states (q 1), frameAnew.states (q 2), ab, ac, bc, fun j hj => ?_⟩, ?_⟩
+  refine ⟨⟨frameAnew.ask _, three, fun j hj => ?_⟩, ?_⟩
   · cases j with
     | total => exact K.total
     | transitive => exact K.transitive
@@ -168,10 +169,9 @@ theorem minimalAnew : ∃ (A : Type) (R : Plausibility A),
     | reverse => exact K.reverse
     | addsUp => exact frameAnew.addsUp (fun x v v' h => h.le) fun x u v _ _ h => h
     | asks => exact frameAnew.asks _ (anew.rel_iff asksAnew)
-    | chain => exact absurd rfl hj
-    | orderMatters => exact om
-    | exchanges => exact rt
-  · rintro ⟨ans', _, _, _, _, _, h⟩
+    | premise1 => exact absurd rfl hj
+    | premise2 => exact two
+  · rintro ⟨ans', h⟩
     -- the start would be every state
     have key : ∀ x : W.State, frameAnew.states M.start = frameAnew.states x := by
       intro x
@@ -180,7 +180,7 @@ theorem minimalAnew : ∃ (A : Type) (R : Plausibility A),
         exact (show (1 : ℝ) = 1 * 1 by norm_num).le
       obtain ⟨w, hw⟩ := reach x
       have hw' : Run anew.next anew.start (w.map Sum.inl) = some x := (run_inl anew (fun _ _ => rfl) M.start w).trans hw
-      have k := (h .chain (frameAnew.states x) _ c (w.map Sum.inl)).1
+      have k := (h .premise1 (frameAnew.states x) _ c (w.map Sum.inl)).1
       have k' : anew.rel x [ans' (frameAnew.states x)] [] := ((h .asks) (frameAnew.states x) (frameAnew.states x)).2 rfl
       refine ((h .asks) (frameAnew.states x) (frameAnew.states M.start)).1 ?_
       have k₁ := (anew.rel_hom hw' _ _).1 k
@@ -195,8 +195,6 @@ theorem minimalAnew : ∃ (A : Type) (R : Plausibility A),
 theorem o_ne (i : Fin 3) : s i ≠ M.start := fun k => by
   have h : (World.own W).prob [ans (s i)] = 1 / 3 := third i
   rw [← show s i = World.own W from k, one.self] at h; norm_num at h
-
-theorem o_yes (i : Fin 3) : ∃ y, M.next M.start (ans (s i)) = some y := ⟨s i, by have := next_s i; rwa [run_one] at this⟩
 
 /-- the answers that are left: not those that ask for the state at the start, and not their noes -/
 @[ext] structure Left : Type where
@@ -308,7 +306,7 @@ theorem frameLeft : Frame left.ranking left.next left.start left.rel := by
       · exact key hy fun v v' => (h v v').symm
     · exact (key hx h).symm
 
-theorem yes_left {x y : W.State} : ¬ frameLeft.Yes ansL x y ↔ y = M.start ∨ ¬ (Base.frame one).Yes ans x y := by
+theorem yes_left {x y : W.State} : ¬ frameLeft.Yes ansL x y ↔ y = M.start ∨ World.Excludes ans x y := by
   unfold Frame.Yes
   by_cases h : y = M.start
   · subst h
@@ -317,60 +315,45 @@ theorem yes_left {x y : W.State} : ¬ frameLeft.Yes ansL x y ↔ y = M.start ∨
     have : M.next x (ansL M.start).1 = none := by rw [ansL_start]; exact (M.none_iff _ _).2 (p_never x)
     rw [show left.next x (ansL M.start) = M.next x (ansL M.start).1 from rfl, this] at hs; cases hs
   · rw [or_iff_right h, show left.next x (ansL y) = M.next x (ansL y).1 from rfl, ansL_ne h]
+    refine Iff.trans ?_ (M.none_iff x (ans y))
+    cases M.next x (ans y) <;> simp
 
-theorem nay_left {x y : W.State} (h : y ≠ M.start) : frameLeft.Nay ansL x y = (Base.frame one).Nay ans x y := by
-  show M.next x (W.no (ansL y).1) = _; rw [ansL_ne h]; rfl
+theorem o_excl (i : Fin 3) : ¬ World.Excludes ans M.start (s i) := fun k => by
+  have h : (World.own W).prob [ans (s i)] = 1 / 3 := third i
+  rw [show (World.own W).prob [ans (s i)] = 0 from k] at h; norm_num at h
 
-theorem run_nay {ys : List W.State} (h : ∀ y ∈ ys, y ≠ M.start) (x : W.State) :
-    Run (frameLeft.Nay ansL) x ys = Run ((Base.frame one).Nay ans) x ys := by
-  induction ys generalizing x with
-  | nil => rfl
-  | cons y ys ih =>
-    show (frameLeft.Nay ansL x y).bind _ = ((Base.frame one).Nay ans x y).bind _
-    rw [nay_left (h y List.mem_cons_self)]
-    cases (Base.frame one).Nay ans x y with
-    | none => rfl
-    | some z => exact ih (fun y hy => h y (List.mem_cons_of_mem _ hy)) z
-
-theorem bt_left {i j : Fin 3} (y : W.State) : Bt (frameLeft.Yes ansL) (s i) (s j) y ↔ Bt ((Base.frame one).Yes ans) (s i) (s j) y := by
+theorem between_left {i j : Fin 3} {y : W.State} : Between (frameLeft.ask ansL) (frameLeft.states (s i)) (frameLeft.states (s j)) (frameLeft.states y) ↔
+    World.StrictlyBetween ans (s i) (s j) y := by
+  rw [frameLeft.between_iff ansL]
   constructor
-  · intro h z h1 h2
-    have hz : z ≠ M.start := fun k => h1 (by rw [k]; exact o_yes i)
-    exact (yes_left.1 (h z (yes_left.2 (Or.inr h1)) (yes_left.2 (Or.inr h2)))).resolve_left hz
-  · intro h z h1 h2
+  · refine fun ⟨n1, n2, h⟩ => ⟨fun z h1 h2 => ?_, n1, n2⟩
+    exact (yes_left.1 (h z (yes_left.2 (Or.inr h1)) (yes_left.2 (Or.inr h2)))).resolve_left fun k => o_excl i (k ▸ h1)
+  · refine fun ⟨h, n1, n2⟩ => ⟨n1, n2, fun z h1 h2 => ?_⟩
     exact yes_left.2 (Or.inr (h z ((yes_left.1 h1).resolve_left (o_ne i)) ((yes_left.1 h2).resolve_left (o_ne j))))
 
-theorem bt_ne {y : W.State} (h : Bt ((Base.frame one).Yes ans) (s 0) (s 1) y) : y ≠ M.start := by
+/-- the start is not between two of the three states -/
+theorem ne_start {i j k : Fin 3} (ki : k ≠ i) (kj : k ≠ j) {y : W.State} (h : World.StrictlyBetween ans (s i) (s j) y) : y ≠ M.start := by
   rintro rfl
-  have no : ∀ {i j : Fin 3}, i ≠ j → ¬ (Base.frame one).Yes ans (s i) (s j) := fun {i j} ij => by
-    rintro ⟨y, hy⟩
-    rw [(M.none_iff _ _).2 (excl ij)] at hy; cases hy
-  exact h (s 2) (no (by decide)) (no (by decide)) (o_yes 2)
+  exact o_excl k (h.1 _ (excl ki) (excl kj))
 
-/-- none of the three states of a trip is the one at the start -/
-theorem trip_ne {y z : W.State} (hy : Bt ((Base.frame one).Yes ans) (s 0) (s 1) y) (hz : Bt ((Base.frame one).Yes ans) (s 0) (s 1) z) :
-    ∀ t ∈ [y, z, s 1], t ≠ M.start := by
-  simp only [List.mem_cons, List.not_mem_nil, or_false]
-  rintro t (rfl | rfl | rfl)
-  exacts [bt_ne hy, bt_ne hz, o_ne 1]
-
-theorem rt_left (y z : W.State) :
-    Rt (frameLeft.Yes ansL) (frameLeft.Nay ansL) (s 0) (s 1) y z ↔ Rt ((Base.frame one).Yes ans) ((Base.frame one).Nay ans) (s 0) (s 1) y z := by
-  unfold Rt
-  rw [bt_left, bt_left]
-  exact and_congr_right fun hy => and_congr_right fun hz => by rw [run_nay (trip_ne hy hz)]
-
-theorem minimalLeft : ∃ (A : Type) (R : Plausibility A),
-    (∃ (ans : R.State → A) (a b c x y z : R.State), Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c ∧
-      ∀ j : Clause, j ≠ .asks → j.Holds R ans a b x y z) ∧
-    ¬ ∃ (ans : R.State → A) (a b x y z : R.State), ∀ j : Clause, j.Holds R ans a b x y z := by
-  have ex : ∀ {i j : Fin 3}, i ≠ j → Excludes (frameLeft.ask ansL) (frameLeft.states (s i)) (frameLeft.states (s j)) := fun {i j} h => by
-    refine (frameLeft.excludes_iff ansL _ _).2 (yes_left.2 (Or.inr ?_))
-    rintro ⟨y, hy⟩
-    rw [(M.none_iff _ _).2 (excl h)] at hy; cases hy
+theorem minimalLeft : Clause.Alone .asks left.ranking := by
+  obtain ⟨three, two⟩ := premise2_of frameLeft ansL (fun h => (frameLeft.excludes_iff ansL _ _).2 (yes_left.2 (Or.inr (excl h))))
+    (fun _ => between_left) fun x hx => by
+      obtain ⟨-, ⟨hy, hz⟩, hs, ht⟩ := seven
+      have e0 := ansL_ne (ne_start (k := 2) (by decide) (by decide) hy)
+      have e1 := ansL_ne (ne_start (k := 2) (by decide) (by decide) hz)
+      have e2 := ansL_ne (ne_start (k := 0) (by decide) (by decide) hs)
+      have e3 := ansL_ne (ne_start (k := 0) (by decide) (by decide) ht)
+      have e4 := ansL_ne (o_ne 1)
+      have e5 := ansL_ne (ne_start (k := 1) (by decide) (by decide) hx)
+      show ¬ left.val x _ ≤ left.val x _
+      rw [val_left, val_left]
+      show ¬ M.val x [W.no (ansL (q 0)).1, W.no (ansL (q 1)).1, W.no (ansL (s 1)).1, W.no (ansL (q 2)).1, W.no (ansL (q 3)).1, (ansL x).1] ≤
+        M.val x [W.no (ansL (q 1)).1, W.no (ansL (q 0)).1, W.no (ansL (s 1)).1, W.no (ansL (q 2)).1, W.no (ansL (q 3)).1, (ansL x).1]
+      rw [e0, e1, e2, e3, e4, e5, Base.val, Base.val]
+      exact not_le.2 (agree x hx)
   have K := left.ranks againLeft ⟨never, never_left⟩
-  refine ⟨_, left.ranking, ⟨frameLeft.ask ansL, _, _, _, frameLeft.states (q 0), frameLeft.states (q 1), frameLeft.states (q 2),
-    ex (i := 0) (j := 1) (by decide), ex (i := 0) (j := 2) (by decide), ex (by decide), fun j hj => ?_⟩, ?_⟩
+  refine ⟨⟨frameLeft.ask ansL, three, fun j hj => ?_⟩, ?_⟩
   · cases j with
     | total => exact K.total
     | transitive => exact K.transitive
@@ -379,7 +362,7 @@ theorem minimalLeft : ∃ (A : Type) (R : Plausibility A),
     | reverse => exact K.reverse
     | addsUp => exact frameLeft.addsUp (fun x v v' h => h.le) fun x u v _ _ h => h
     | asks => exact absurd rfl hj
-    | chain =>
+    | premise1 =>
       refine frameLeft.chain ansL fun x Q hQ w => ?_
       show left.val M.start (w ++ [ansL x]) ≤ left.val M.start (w ++ [Q, ansL x]) ∧ left.val M.start (w ++ [Q, ansL x]) ≤ left.val M.start (w ++ [ansL x])
       rw [val_left, val_left, List.map_append, List.map_append]
@@ -399,21 +382,8 @@ theorem minimalLeft : ∃ (A : Type) (R : Plausibility A),
         rw [show [ansL x].map Left.val = [ans x] from congrArg (fun Q => [Q]) (ansL_ne hx),
           show [Q, ansL x].map Left.val = [Q.1, ans x] from congrArg (fun S => [Q.1, S]) (ansL_ne hx)]
         exact ⟨e.ge, e.le⟩
-    | orderMatters =>
-      obtain ⟨T1, T2, t, t', r1, r2, ne⟩ := Base.order one two.1
-      exact (frameLeft.order_iff ansL _ _ _ _ _).2 ⟨(rt_left _ _).2 T1, (rt_left _ _).2 T2, t, t',
-        by rw [run_nay (trip_ne T1.1 T1.2.1)]; exact r1, by rw [run_nay (trip_ne T2.1 T2.2.1)]; exact r2, ne⟩
-    | exchanges =>
-      refine (frameLeft.exchange_iff ansL _ _ _ _ _).2 fun u v T => ?_
-      have T1 := (Base.order one two.1).1
-      have T2 := (rt_left _ _).1 T
-      obtain ⟨t, r1, r2⟩ := Base.exchange one two.2 u v T2
-      have n : ∀ {y z u v : W.State}, Rt ((Base.frame one).Yes ans) ((Base.frame one).Nay ans) (s 0) (s 1) y z →
-          Rt ((Base.frame one).Yes ans) ((Base.frame one).Nay ans) (s 0) (s 1) u v → ∀ t ∈ [y, z, s 1, u, v, s 1], t ≠ M.start :=
-        fun {y z u v} T T' t ht => (List.mem_append.1 (show t ∈ [y, z, s 1] ++ [u, v, s 1] from ht)).elim
-          (trip_ne T.1 T.2.1 t) (trip_ne T'.1 T'.2.1 t)
-      exact ⟨t, by rw [run_nay (n T1 T2)]; exact r1, by rw [run_nay (n T2 T1)]; exact r2⟩
-  · rintro ⟨ans', _, _, _, _, _, h⟩
+    | premise2 => exact two
+  · rintro ⟨ans', h⟩
     have k := h .asks (frameLeft.states M.start)
     refine (ans' (frameLeft.states M.start)).2.1 fun y => ?_
     have k' := k (frameLeft.states y)

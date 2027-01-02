@@ -112,19 +112,18 @@ def Excursion (a b : W.State) (L : List A) : Prop :=
 def RoundTripsExchange (a b c : W.State) : Prop :=
   ∀ L₁ L₂, Excursion ans a b L₁ → Excursion ans a b L₂ → ∀ x, Between ans a c x → Exchange x L₁ L₂
 
-/-- `y' z' b'` is a round trip from `a`, as it is said of a ranking in `Reconstruction/Premises.lean`: noes to two states between `a`
-    and `b`, and then to `b`, that lead `a` back to `a`. -/
-def RoundTrip (a b y z : W.State) : Prop := Between ans a b y ∧ Between ans a b z ∧ Leads a (noes ans [y, z] b) a
+/-- `y` is strictly between `a` and `b`: it is between them, and it is neither of them. -/
+def StrictlyBetween (a b y : W.State) : Prop := Between ans a b y ∧ y ≠ a ∧ y ≠ b
 
-/-- The former half of (2), as it is said of a ranking: `y' z' b'` and `z' y' b'` are round trips and lead `x` to different states. -/
-def TripMatters (a b x y z : W.State) : Prop := RoundTrip ans a b y z ∧ RoundTrip ans a b z y ∧ OrderMatters ans b x y z
+/-- Seven states, as in the second premise of the reconstruction: `a`, `b` and `c` exclude one another, `y` and `z` are strictly between `a`
+    and `b`, and `s` and `t` strictly between `b` and `c`. -/
+structure Seven (a b c y z s t : W.State) : Prop where
+  exclude : Excludes ans a b ∧ Excludes ans a c ∧ Excludes ans b c
+  way : StrictlyBetween ans a b y ∧ StrictlyBetween ans a b z
+  after : StrictlyBetween ans b c s ∧ StrictlyBetween ans b c t
 
-/-- The latter half: `y' z' b'` can be exchanged in `x` with every round trip `u' v' b'`. -/
-def TripExchanges (a b x y z : W.State) : Prop :=
-  ∀ u v, RoundTrip ans a b u v → Exchange x (noes ans [y, z] b) (noes ans [u, v] b)
-
-/-- (2) as it is said of a ranking.  Here `x` is any state, and it is not said that three states exclude one another. -/
-def OneRoundTrip (a b x y z : W.State) : Prop := TripMatters ans a b x y z ∧ TripExchanges ans a b x y z
+/-- The probability of noes to `y`, `z`, `b`, `s` and `t`, one after the other, and to find the state `x` again after them -/
+def found (y z b s t x : W.State) : ℝ := x.prob (noes ans [y, z, b, s] t ++ [ans x])
 
 end
 

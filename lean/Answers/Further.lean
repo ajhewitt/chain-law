@@ -40,6 +40,16 @@ def rational_numbers : Prop := ∃ (A : Type) (W : World A), Countable A ∧
 def all_round_trips : Prop := ∀ (A : Type u) (W : World A) ans, W.Premise1 ans → W.Premise2 ans → ∀ a b c,
   Excludes ans a b → Excludes ans a c → Excludes ans b c → OrderCanMatter ans a b c ∧ RoundTripsExchange ans a b c
 
+/-- **Two other forms of (2).**  Let (1) hold.  Then (2) says: all states agree which way a round trip went.  For some seven states, finding
+    `x` again is more likely after `y' z' b' s' t'` than after `z' y' b' s' t'`, whatever the state `x` strictly between `a` and `c`.  It is
+    enough that this is so for some `x`, and that for none it is the other way round. -/
+def all_agree : Prop := ∀ (A : Type u) (W : World A) ans, W.Premise1 ans →
+  (W.Premise2 ans ↔ ∃ a b c y z s t, Seven ans a b c y z s t ∧
+    ∀ x, StrictlyBetween ans a c x → found ans z y b s t x < found ans y z b s t x) ∧
+  (W.Premise2 ans ↔ ∃ a b c y z s t, Seven ans a b c y z s t ∧
+    (∃ x, StrictlyBetween ans a c x ∧ found ans z y b s t x < found ans y z b s t x) ∧
+    ∀ x, StrictlyBetween ans a c x → found ans z y b s t x ≤ found ans y z b s t x)
+
 /-! ### Premise (1) without Premise (2) -/
 
 /-- **What (1) gives.**  If (1) holds and three states exclude one another, the world is that of a real, a

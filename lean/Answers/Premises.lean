@@ -9,8 +9,9 @@ numbers and lists from Mathlib, and it holds definitions only.
 
 * **The setting**, `World`: answers, each with its no, and a probability for every finite sequence of answers.  A
   question gets one of its two answers, and put again at once it gets the same answer.
-* **Premise (1)**, `Premise1`: a state cannot remember being asked what it knows.
-* **Premise (2)**, `Premise2`: a round trip can remember which way it went, but not when.
+* **Premise (1)**, `Premise1`: a state cannot remember being asked what it now knows.
+* **Premise (2)**, `Premise2`: a round trip can remember which way it went, but not when.  In `Reconstruction/Premises.lean` another
+  premise has its place, and `Answers.all_agree` says why the two come to the same.
 
 There is no space here, no vector, no complex number, and no rule for the probabilities.  What comes out is in
 `Answers/Results.lean`.
@@ -59,7 +60,7 @@ noncomputable def own (W : World A) : W.State :=
 
 variable (W)
 
-/-- **Premise (1): a state cannot remember being asked what it knows.**  `ans x` is the answer that asks
+/-- **Premise (1): a state cannot remember being asked what it now knows.**  `ans x` is the answer that asks
     for the state `x`: it is certain in `x` and in no other state (`certain`).  And asking beforehand
     what `x` settles makes no difference to finding `x` (`chain`).  This is the chain law. -/
 structure Premise1 (ans : W.State → A) : Prop where

@@ -57,7 +57,7 @@ namespace Reconstruction
 open ChainLaw ChainLaw.Plausibility
 
 /-- **The premises are quantum kinematics.** -/
-def space : Prop := ∀ (A : Type u) (R : Plausibility A), (R.Ranks ∧ R.AddsUp ∧ ∃ ans, R.Premise1 ans ∧ R.Premise2 ans) ↔
+def space : Prop := ∀ (A : Type u) (R : Plausibility A), (R.Ranks ∧ R.AddsUp ∧ ∃ ans, Asks ans ∧ R.Premise1 ans ∧ R.Premise2 ans) ↔
   ∃ (H : Type u) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H) (_ : CompleteSpace H) (e : H) (Qh : A → H →L[ℂ] H),
     R.Kinematics e Qh
 

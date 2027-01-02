@@ -154,16 +154,6 @@ theorem Premise1.opps (H : W.Premise1 ans) {a b c : W.State} (ab : Excludes ans 
   obtain ⟨w', R⟩ := Round.of (T := H.table) (H.table.symm0 ac) (H.table.symm0 bc) ab hw
   exact ⟨w', (R.on w').1 (by rw [H.table.self, H.table.symm0 R.vv, zero_add]), R.swap⟩
 
-/-- If `a` excludes `b`, then noes to two states between them, and then to `b`, are a round trip from `a` if they are possible in `a`. -/
-theorem Premise1.returns (H : W.Premise1 ans) {a b y z : W.State} (ab : Excludes ans a b) (hy : Between ans a b y)
-    (hz : Between ans a b z) (E : Excursion ans a b (noes ans [y, z] b)) : RoundTrip ans a b y z := by
-  obtain ⟨-, -, -, p⟩ := E
-  obtain ⟨s, l⟩ : ∃ s, Leads a (noes ans [y, z] b) s := ⟨_, leads_iff.2 ⟨p, rfl⟩⟩
-  obtain ⟨h1, h2, h3, e⟩ := H.leads_noes.1 l
-  have ab' : H.table.p a b = 0 := ab
-  rw [e, round_trip ab' ((H.between ab).1 hy) ((H.between ab).1 hz) h1 h2 h3] at l
-  exact ⟨hy, hz, l⟩
-
 /-- Either the product of the projections is zero, or the round trip that belongs to it is possible
     in `a`. -/
 theorem Premise1.dich (H : W.Premise1 ans) (h : H.table.Three) {a b c : W.State} (ab : Excludes ans a b)

@@ -266,14 +266,6 @@ theorem rep_of_unit (H1 : W.Premise1 ans) {h3 : H1.table.Three} {c : W.State} (U
   have := on.linearIndependent.cardinal_lift_le_rank
   simpa using this
 
-/-- **One state and one round trip are enough**, together with (1), for the complex space. -/
-theorem Premise1.complex_of {ans : W.State → A} (H1 : W.Premise1 ans) {a b c x y z : W.State} (ab : Excludes ans a b)
-    (ac : Excludes ans a c) (bc : Excludes ans b c) (hx : Between ans a c x) (hy : Between ans a b y)
-    (hz : Between ans a b z) (om : OrderMatters ans b x y z) (ex : ∀ r, Between ans a b r →
-      Excursion ans a b (noes ans [y, r] b) → Exchange x (noes ans [y, z] b) (noes ans [y, r] b)) : W.IsComplex := by
-  obtain ⟨h3, c, I, I1, I2, I3, I4⟩ := H1.exists_unit_of ab ac bc hx hy hz om ex
-  exact rep_of_unit H1 { I := I, sq := I1, iso := I2, comm := I3, line := I4 : h3.Unit c }
-
 /-- **`Answers.hilbert_space`, from the premises to the space.** -/
 theorem forward (h : ∃ ans, W.Premise1 ans ∧ W.Premise2 ans) :
     ∃ (H : Type u) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H) (_ : CompleteSpace H)
