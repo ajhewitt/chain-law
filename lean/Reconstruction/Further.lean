@@ -5,9 +5,11 @@ import Reconstruction.Limits
 
 What need not be said in the premises, because it follows from them.
 
+* `all_compared`: any two sequences can be compared, whatever their ends.
 * `further_answers`: a further answer makes no sequence more plausible.
 * `exclusion_mutual`: if `x` excludes `y`, then `y` excludes `x`.
 * `round_trips`: if `a` excludes `b`, then noes to two states between them, and then to `b`, are a round trip: they lead `a` back to `a`.
+* `makes_up`: an advantage of one round trip over another, repeated often enough, makes up for anything that is possible.
 * `what_follows`: what comes after two sequences that lead to the same state makes no difference to their comparison.
 * `all_round_trips`: a round trip can remember which way it went, but not when.  Any two round trips from `a` can be exchanged, of any length
   and in every state between `a` and `c`.
@@ -25,6 +27,10 @@ namespace Reconstruction
 
 open ChainLaw ChainLaw.Plausibility
 
+/-- **Any two sequences can be compared**, whatever their ends. -/
+def all_compared : Prop := ∀ (A : Type u) (R : Plausibility A) (ans : R.State → A), R.Ranks → Asks ans → R.Premise1 ans → R.Premise2 ans →
+  ∀ w v, R.ge w v ∨ R.ge v w
+
 /-- **A further answer makes no sequence more plausible.** -/
 def further_answers : Prop := ∀ (A : Type u) (R : Plausibility A) (ans : R.State → A), R.Ranks → Asks ans → R.Premise1 ans → R.Premise2 ans →
   ∀ w Q, R.ge w (w ++ [Q])
@@ -38,6 +44,11 @@ def exclusion_mutual : Prop := ∀ (A : Type u) (R : Plausibility A) (ans : R.St
 def round_trips : Prop := ∀ (A : Type u) (R : Plausibility A) (ans : R.State → A), R.Ranks → Asks ans → R.Premise1 ans → R.Premise2 ans →
   ∀ a b y z : R.State, Excludes ans a b → Between ans a b y → Between ans a b z →
     a.Possible [R.no (ans y), R.no (ans z), R.no (ans b)] → Leads a [R.no (ans y), R.no (ans z), R.no (ans b)] a
+
+/-- **An advantage makes up for anything.**  Let `u` and `v` be round trips from `x`, with `u` the more plausible.  Then, repeated often enough,
+    its advantage makes up for anything that is possible in `x`. -/
+def makes_up : Prop := ∀ (A : Type u) (R : Plausibility A) (ans : R.State → A), R.Ranks → R.AddsUp → Asks ans → R.Premise1 ans → R.Premise2 ans →
+  ∀ (x : R.State) (u v t : List A), Leads x u x → Leads x v x → ¬ x.1 v u → x.Possible t → ∃ n, x.1 (times n u ++ t) (times n v)
 
 /-- **What follows makes no difference.**  If `u` and `v` lead `x` to the same state `y`, and `w` is possible in `y`, then `u` is at least
     as plausible as `v` exactly if `u w` is at least as plausible as `v w`. -/

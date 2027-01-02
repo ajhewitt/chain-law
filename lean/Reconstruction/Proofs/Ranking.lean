@@ -177,7 +177,7 @@ theorem rank_R4 : (H.rank o).R4 := by
 
 include ad in
 theorem rank_adds : (H.rank o).Adds := fun U V g T => by
-  obtain ⟨n, hn⟩ := ad o _ _ _ (H.leads_word U) (H.leads_word V) g.2 (H.leads_word T).1
+  obtain ⟨n, hn⟩ := H.makes_up ad (H.leads_word U) (H.leads_word V) g.2 (H.leads_word T).1
   refine ⟨n, ?_⟩
   show o.1 (H.word ((U.pow n).app T)) (H.word (V.pow n))
   rw [H.word_app, H.word_pow, H.word_pow]; exact hn

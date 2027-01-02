@@ -1,4 +1,4 @@
-import Reconstruction.Proofs.Cost
+import Reconstruction.Proofs.Compare
 
 /-!
 # States of a ranking
@@ -13,7 +13,7 @@ namespace ChainLaw.Plausibility
 
 /-- the rules of a ranking in the form in which the proofs use them, together with `Own.cost` -/
 class Ranked {A : Type*} (R : Plausibility A) : Prop where
-  total : R.Total
+  total : ∀ w v, R.ge w v ∨ R.ge v w
   trans : R.Transitive
   cost : ∀ w Q, R.ge w (w ++ [Q])
   again : ∀ v w Q, R.ge v (w ++ [Q, R.no Q])
@@ -23,7 +23,8 @@ variable {A : Type*} {R : Plausibility A}
 
 theorem Own.ranked_of {ans : R.State → A} (K : R.Ranks) (H : R.Own ans) {a b c y z s t : R.State} (S : Seven ans a b c y z s t) :
     R.Ranked where
-  total := K.total
+  total := (Rules.mk K H).total ((Rules.mk K H).stays_of_seven S) S.1.1 S.1.2.1 fun e => (Rules.mk K H).not_self b (by
+    have := S.1.2.2; rwa [← e] at this)
   trans := K.transitive
   cost := H.cost K S
   again := K.again

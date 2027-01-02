@@ -26,7 +26,7 @@ def _root_.ChainLaw.World.ranking (W : World A) : Plausibility A where
 
 /-- the order of probabilities is a ranking -/
 theorem ranks_of_order (no : W.no = R.no) (ord : ∀ w v, R.ge w v ↔ W.P v ≤ W.P w) (Q : A) : R.Ranks where
-  total w v := by rw [ord, ord]; exact le_total _ _
+  same_end w v Q := by rw [ord, ord]; exact le_total _ _
   transitive w v u h k := by rw [ord] at *; exact k.trans h
   start := ⟨[Q, W.no Q], by
     have := W.again [] Q
@@ -37,7 +37,7 @@ theorem ranks_of_order (no : W.no = R.no) (ord : ∀ w v, R.ge w v ↔ W.P v ≤
     rw [ord] at *; rw [← no]; have := W.split w Q; have := W.split w S; linarith
 
 theorem ranked_of_order (no : W.no = R.no) (ord : ∀ w v, R.ge w v ↔ W.P v ≤ W.P w) (Q : A) : R.Ranked where
-  total := (ranks_of_order no ord Q).total
+  total w v := by rw [ord, ord]; exact le_total _ _
   trans := (ranks_of_order no ord Q).transitive
   cost w Q := by rw [ord]; exact World.mono w [Q]
   again := (ranks_of_order no ord Q).again
@@ -97,19 +97,19 @@ theorem _root_.ChainLaw.World.State.prob_times {s : W.State} {u : List A} (h : W
 
 /-- **An advantage adds up** in a ranking by numbers. -/
 theorem addsUp_of_order (F : Fit R W) (ord : ∀ w v, R.ge w v ↔ W.P v ≤ W.P w) : R.AddsUp := by
-  intro x u v t hu hv k ht
+  intro x u v hu hv _ k
   set s := F.states x
   have lu := (F.leads_iff x x u).1 hu
   have lv := (F.leads_iff x x v).1 hv
   rw [F.order ord, not_le] at k
-  have pt := (F.possible x t).1 ht
   have pu := lu.1
   have pv := lv.1
-  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one pt ((div_lt_one pu).2 k)
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one pu ((div_lt_one pu).2 k)
   refine ⟨n, (F.order ord x _ _).2 ?_⟩
-  have e := World.State.prob_times lv n []
-  rw [List.append_nil, World.State.prob_nil, mul_one] at e
-  rw [World.State.prob_times lu, e]
+  have e1 := World.State.prob_times lu (n + 1) []
+  have e2 := World.State.prob_times lv n []
+  rw [List.append_nil, World.State.prob_nil, mul_one] at e1 e2
+  rw [e1, e2, pow_succ]
   rw [div_pow, div_lt_iff₀ (by positivity)] at hn
   linarith
 

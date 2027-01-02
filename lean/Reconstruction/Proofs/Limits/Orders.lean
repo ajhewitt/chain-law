@@ -2,7 +2,7 @@ import Reconstruction.Limits
 import Reconstruction.Proofs.Limits.Three
 
 /-!
-# Four other orders: `total`, `transitive`, `start` and `reverse`
+# Four other orders: `sameEnd`, `transitive`, `start` and `reverse`
 
 The answers, the states and the numbers are those of all projections in three dimensions.  Only the order of the sequences is changed.
 -/
@@ -118,7 +118,7 @@ theorem no_same {x : W.State} {Q S : Proj ℂ V} (h : M.next x Q = M.next x S) :
     | some y => rw [both key' y k'] at k; cases k
   | some y => exact both key'.symm y k
 
-/-! ### `total`: ties only between sequences that lead to the same state -/
+/-! ### `sameEnd`: ties only between sequences that lead to the same state -/
 
 /-- the greater number, or the same number and the same state -/
 def relT (x : W.State) (v v' : List (Proj ℂ V)) : Prop :=
@@ -158,14 +158,14 @@ theorem frameT : Frame rankT M.next M.start relT := by
   · intro x y h
     exact ((relT_ans x y).1 ((h _ _).1 ((relT_ans x x).2 rfl))).symm
 
-theorem minimalT : Clause.Alone .total rankT := by
+theorem minimalT : Clause.Alone .sameEnd rankT := by
   obtain ⟨three, two⟩ := facts frameT rfl fun x v v' len h => by
     rintro (k | ⟨k, -⟩)
     · exact lt_asymm h k
     · exact h.ne k.symm
   refine ⟨⟨frameT.ask ans, three, fun j hj => ?_⟩, ?_⟩
   · cases j with
-    | total => exact absurd rfl hj
+    | sameEnd => exact absurd rfl hj
     | transitive =>
       rintro w v u (h | ⟨h1, h2⟩) (k | ⟨k1, k2⟩)
       · exact Or.inl (k.trans h)
@@ -211,11 +211,12 @@ theorem minimalT : Clause.Alone .total rankT := by
       exact ⟨Or.inr ⟨e1.symm, e2.symm⟩, Or.inr ⟨e1, e2⟩⟩
     | premise2 => exact two
   · rintro ⟨_, h⟩
+    have := (Own.mk (h .asks) (h .premise1)).ranked ⟨h .sameEnd, h .transitive, h .start, h .again, h .reverse⟩ (h .premise2)
     have ne : ∀ {i j : Fin 3}, i ≠ j → ¬ relT M.start [ans (s i)] [ans (s j)] := fun {i j} ij => by
       rintro (k | ⟨-, k⟩)
       · rw [val_third, val_third] at k; exact lt_irrefl _ k
       · rw [next_s, next_s] at k; exact ne_s ij (Option.some.inj k).symm
-    exact (h .total [ans (s 0)] [ans (s 1)]).elim (ne (by decide)) (ne (by decide))
+    exact (Plausibility.total (R := rankT) [ans (s 0)] [ans (s 1)]).elim (ne (by decide)) (ne (by decide))
 
 /-! ### `transitive`: ties between sequences of very different lengths -/
 
@@ -260,7 +261,7 @@ theorem minimalL : Clause.Alone .transitive rankL := by
     · omega
   refine ⟨⟨frameL.ask ans, three, fun j hj => ?_⟩, ?_⟩
   · cases j with
-    | total => exact fun w v => (le_total _ _).elim (fun h => Or.inl (Or.inl h)) fun h => Or.inr (Or.inl h)
+    | sameEnd => exact fun w v Q => (le_total _ _).elim (fun h => Or.inl (Or.inl h)) fun h => Or.inr (Or.inl h)
     | transitive => exact absurd rfl hj
     | start =>
       obtain ⟨u, hu⟩ := good.zero again M.start
@@ -350,7 +351,7 @@ theorem minimalS : Clause.Alone .start rankS := by
   obtain ⟨three, two⟩ := facts frameS rfl fun x v v' len h => not_le.2 h
   refine ⟨⟨frameS.ask ans, three, fun j hj => ?_⟩, ?_⟩
   · cases j with
-    | total => exact fun w v => le_total _ _
+    | sameEnd => exact fun w v Q => le_total _ _
     | transitive => exact fun w v u h k => le_trans k h
     | start => exact absurd rfl hj
     | again =>
@@ -424,8 +425,10 @@ theorem minimalR : Clause.Alone .reverse rankR := by
     · exact h.ne k.symm
   refine ⟨⟨frameR.ask ans, three, fun j hj => ?_⟩, ?_⟩
   · cases j with
-    | total =>
-      intro w v
+    | sameEnd =>
+      intro w' v' Q
+      generalize w' ++ [Q] = w
+      generalize v' ++ [Q] = v
       rcases lt_trichotomy (M.val M.start w) (M.val M.start v) with h | h | h
       · exact Or.inr (Or.inl h)
       · by_cases k : Run M.next M.start w = some (s 0)

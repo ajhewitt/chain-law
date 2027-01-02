@@ -157,7 +157,7 @@ theorem occurs_proved : occurs.{u} := by
 theorem minimal_proved : minimal := by
   intro k
   cases k with
-  | total => exact ⟨_, _, Three.minimalT⟩
+  | sameEnd => exact ⟨_, _, Three.minimalT⟩
   | transitive => exact ⟨_, _, Three.minimalL⟩
   | start => exact ⟨_, _, Three.minimalS⟩
   | again => exact ⟨_, _, Three.minimalCoin⟩
@@ -168,6 +168,10 @@ theorem minimal_proved : minimal := by
   | premise2 => exact minimalReal
 
 theorem other_numbers_proved : other_numbers := ChainLaw.Plausibility.other_numbers_proved
+
+theorem all_compared_proved : all_compared.{u} := fun _ _ _ K asks H1 H2 => by
+  have := (Own.mk asks H1).ranked K H2
+  exact Plausibility.total
 
 theorem further_answers_proved : further_answers.{u} := fun _ _ _ K asks H1 H2 w Q => by
   have := (Own.mk asks H1).ranked K H2
@@ -182,6 +186,11 @@ theorem round_trips_proved : round_trips.{u} := fun _ _ _ K asks H1 H2 _ _ y z a
   have H := Own.mk asks H1
   have := H.ranked K H2
   exact H.returns ab (ys := [y, z]) (by simp [(H.between_iff.1 hy).2.2, (H.between_iff.1 hz).2.2]) p
+
+theorem makes_up_proved : makes_up.{u} := fun _ _ _ K ad asks H1 H2 _ _ _ _ hu hv k ht => by
+  have H := Own.mk asks H1
+  have := H.ranked K H2
+  exact H.makes_up ad hu hv k ht
 
 theorem what_follows_proved : what_follows.{u} := by
   intro A R ans K ad asks H1 H2 x y u v w hu hv hw
@@ -232,9 +241,11 @@ end Reconstruction
 #print axioms Reconstruction.occurs_proved
 #print axioms Reconstruction.minimal_proved
 #print axioms Reconstruction.other_numbers_proved
+#print axioms Reconstruction.all_compared_proved
 #print axioms Reconstruction.further_answers_proved
 #print axioms Reconstruction.exclusion_mutual_proved
 #print axioms Reconstruction.round_trips_proved
+#print axioms Reconstruction.makes_up_proved
 #print axioms Reconstruction.what_follows_proved
 #print axioms Reconstruction.all_round_trips_proved
 #print axioms Reconstruction.none_disagrees_proved

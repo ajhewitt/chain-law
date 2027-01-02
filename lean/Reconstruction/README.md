@@ -29,9 +29,11 @@ The folder [`Proofs`](Proofs) holds the work. The proof also uses the systems [A
 
 ### In [`Further.lean`](Further.lean)
 
+- `all_compared`: Any two sequences can be compared, whatever their ends. Proof: [`Compare`](Proofs/Compare.lean)
 - `further_answers`: A further answer makes no sequence more plausible. Proof: [`Cost`](Proofs/Cost.lean)
 - `exclusion_mutual`: Exclusion is mutual. Proof: [`States`](Proofs/States.lean)
 - `round_trips`: If `a` excludes `b`, the trip leads back to `a`. Proof: [`Returns`](Proofs/Returns.lean)
+- `makes_up`: An advantage makes up for anything, if it is repeated often enough. Proof: [`OneMore`](Proofs/OneMore.lean), [`RoundTrips`](Proofs/RoundTrips.lean)
 - `what_follows`: What follows makes no difference. Proof: [`RoundTrips`](Proofs/RoundTrips.lean)
 - `all_round_trips`: A round trip can remember which way it went, but not when: any two can be exchanged. Proof: [`Forward`](Proofs/Forward.lean), [`Answers/Proofs/Equator`](../Answers/Proofs/Equator.lean)
 - `none_disagrees`: For Premise (2) it is enough that some state can tell and that none disagrees. Proof: [`WhichWay`](Proofs/WhichWay.lean), [`Answers/Proofs/WhichWay`](../Answers/Proofs/WhichWay.lean)

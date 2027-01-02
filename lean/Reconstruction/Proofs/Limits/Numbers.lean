@@ -188,7 +188,7 @@ theorem Good.zero {ans : X → A} (G : M.Good ans) (ag : M.Again) (x : X) : ∃ 
   ⟨_, M.val_again ag x [] (ans x)⟩
 
 theorem ranks (ag : M.Again) (Q : A) : M.ranking.Ranks where
-  total w v := le_total _ _
+  same_end w v Q := le_total _ _
   transitive w v u h k := le_trans k h
   start := ⟨[] ++ [Q, M.no Q], fun h => by
     have h' : (1 : ℝ) ≤ M.val M.start ([] ++ [Q, M.no Q]) := h
@@ -213,18 +213,18 @@ end Machine
 theorem Frame.addsUp {A X : Type*} {R : Plausibility A} {M : Machine A X} {rel : X → List A → List A → Prop} (F : Frame R M.next M.start rel)
     (h1 : ∀ x v v', M.val x v' < M.val x v → rel x v v')
     (h2 : ∀ x u v, Run M.next x u = some x → Run M.next x v = some x → M.val x u ≤ M.val x v → rel x v u) : R.AddsUp := by
-  intro s u v t hu hv k ht
+  intro s u v hu hv _ k
   obtain ⟨x, rfl⟩ := F.states.surjective s
   rw [F.leads_iff] at hu hv
-  have pt := (M.val_pos_iff x t).2 ((F.possible_iff x t).1 ht)
   have pu := M.val_pos hu
   have pv := M.val_pos hv
   have lt : M.val x v < M.val x u := not_le.1 fun j => k (h2 x u v hu hv j)
-  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one pt ((div_lt_one pu).2 lt)
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one pu ((div_lt_one pu).2 lt)
   refine ⟨n, h1 x _ _ ?_⟩
-  have e := M.val_times hv n []
-  rw [List.append_nil, M.val_nil, mul_one] at e
-  rw [M.val_times hu, e]
+  have e1 := M.val_times hu (n + 1) []
+  have e2 := M.val_times hv n []
+  rw [List.append_nil, M.val_nil, mul_one] at e1 e2
+  rw [e1, e2, pow_succ]
   rw [div_pow, div_lt_iff₀ (by positivity)] at hn
   linarith
 

@@ -118,7 +118,7 @@ theorem minimalCoin : Clause.Alone .again coin.ranking := by
     exact ⟨u.map Sum.inl, (val_inl coin (fun _ _ => rfl) (fun _ _ => rfl) _ _).trans hu⟩
   refine ⟨⟨frameCoin.ask _, three, fun j hj => ?_⟩, ?_⟩
   · cases j with
-    | total => exact fun w v => le_total _ _
+    | sameEnd => exact fun w v Q => le_total _ _
     | transitive => exact fun w v u h k => le_trans k h
     | start =>
       refine ⟨u, fun h => ?_⟩
@@ -162,7 +162,7 @@ theorem minimalAnew : Clause.Alone .premise1 anew.ranking := by
   have K := anew.ranks againAnew (.inr true)
   refine ⟨⟨frameAnew.ask _, three, fun j hj => ?_⟩, ?_⟩
   · cases j with
-    | total => exact K.total
+    | sameEnd => exact K.same_end
     | transitive => exact K.transitive
     | start => exact K.start
     | again => exact K.again
@@ -355,7 +355,7 @@ theorem minimalLeft : Clause.Alone .asks left.ranking := by
   have K := left.ranks againLeft ⟨never, never_left⟩
   refine ⟨⟨frameLeft.ask ansL, three, fun j hj => ?_⟩, ?_⟩
   · cases j with
-    | total => exact K.total
+    | sameEnd => exact K.same_end
     | transitive => exact K.transitive
     | start => exact K.start
     | again => exact K.again

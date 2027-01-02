@@ -12,7 +12,7 @@ Each is the ranking by the Born probabilities of all projections of a complex sp
 
 | clause | what is changed |
 | --- | --- |
-| `total` | sequences tie only if they lead to the same state |
+| `sameEnd` | sequences tie only if they lead to the same state |
 | `transitive` | possible sequences tie if their lengths differ by two or more |
 | `start` | the empty sequence comes after all others |
 | `again` | a coin can be tossed at any time |
@@ -36,11 +36,11 @@ open ChainLaw ChainLaw.Plausibility
 
 /-- The nine clauses of `Reconstruction/Premises.lean` -/
 inductive Clause
-  | total | transitive | start | again | reverse | addsUp | asks | premise1 | premise2
+  | sameEnd | transitive | start | again | reverse | addsUp | asks | premise1 | premise2
 
 /-- The clause, said of a ranking `R` and of the answers `ans` that ask for its states -/
 def Clause.Holds {A : Type*} (R : Plausibility A) (ans : R.State → A) : Clause → Prop
-  | .total => R.Total
+  | .sameEnd => R.SameEnd
   | .transitive => R.Transitive
   | .start => R.Start
   | .again => R.Again
@@ -55,11 +55,11 @@ theorem all_iff {A : Type*} (R : Plausibility A) :
     (∃ ans : R.State → A, ∀ k : Clause, k.Holds R ans) ↔ R.Ranks ∧ R.AddsUp ∧ ∃ ans, Asks ans ∧ R.Premise1 ans ∧ R.Premise2 ans := by
   constructor
   · rintro ⟨ans, h⟩
-    exact ⟨⟨h .total, h .transitive, h .start, h .again, h .reverse⟩, h .addsUp, ans, h .asks, h .premise1, h .premise2⟩
+    exact ⟨⟨h .sameEnd, h .transitive, h .start, h .again, h .reverse⟩, h .addsUp, ans, h .asks, h .premise1, h .premise2⟩
   · rintro ⟨K, ad, ans, H, H1, H2⟩
     refine ⟨ans, fun k => ?_⟩
     cases k with
-    | total => exact K.total
+    | sameEnd => exact K.same_end
     | transitive => exact K.transitive
     | start => exact K.start
     | again => exact K.again

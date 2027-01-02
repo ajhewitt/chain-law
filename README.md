@@ -91,7 +91,7 @@ Paper 0 asks where the chain law comes from. Papers 1 to 5 begin with it. Each o
 
 ## What it takes in the end
 
-Each paper takes something away. How far can this go? In the end there are only questions, their answers, and a ranking: of two sequences of answers, which is the more plausible? That any two can be compared is an assumption, too. No probability is given, no state and no space. Four plain conditions go with the ranking. A question put again at once gets the same answer. The more plausible a yes, the less plausible its no. An advantage, repeated often enough, makes up for any loss. And every state has a question of its own, so you can always ask whether you are back. Then there are two assumptions.
+Each paper takes something away. How far can this go? In the end there are only questions, their answers, and a ranking: of two sequences of answers, which is the more plausible? Only sequences that end with the same answer have to be comparable, and it follows that any two are. No probability is given, no state and no space. Four plain conditions go with the ranking. A question put again at once gets the same answer. The more plausible a yes, the less plausible its no. An advantage adds up when it is repeated. And every state has a question of its own, so you can always ask whether you are back. Then there are two assumptions.
 
 1. **A state cannot remember being asked what it now knows.** Asking beforehand what a state settles makes no difference to finding it.\*
 2. **A round trip can remember which way it went.** Its direction is the same for every state.†
@@ -119,7 +119,7 @@ What a round trip cannot remember is *when* it went. Whether it went before or a
 - **Why this answer?** Why a question gets the answer that it gets remains as open as before. Paper 5 only notes a price: whatever tells you the answer to an open question beforehand costs something that was certain.
 - **Ideal questions.** That every state has a question of its own is an idealization.
 - **Order.** The chain law can be traced to something simpler: for states that can be mixed in Paper 0, and for one half of a maximally entangled pair in Paper 5. The assumption about round trips would follow if what one such trip does in one arm could be made up for in the other, by the same means for every state. [Garner, Müller and Dahlsten 2017](https://doi.org/10.1098/rspa.2017.0596) assume this for every change of phase, and exclude the quaternions with it. Why it should be so is open.
-- **Weaker conditions.** None of the conditions for the result can be left out. Whether one of them could be weakened any further is not known.
+- **Weaker conditions.** None of the conditions for the result can be left out. How far they can be weakened is not known.
 - **No new predictions.** The papers ask where the rules come from. They do not change them.
 
 ## Reading on

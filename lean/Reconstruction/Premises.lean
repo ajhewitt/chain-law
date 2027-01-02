@@ -7,7 +7,7 @@ Questions are put one after the other, and of two sequences of answers one is th
 There are no probabilities, no states and no space to begin with.
 
 * **What is given**, `Plausibility`: answers, each with its no, and a relation between the finite sequences of answers.
-* **It is a ranking**, `Ranks`: `Total`, `Transitive`, `Start`, `Again` and `Reverse`.
+* **It is a ranking**, `Ranks`: `SameEnd`, `Transitive`, `Start`, `Again` and `Reverse`.
 * **An advantage adds up**, `AddsUp`.
 * **Every state has a question of its own**, `Asks`.
 * **Premise (1)**, `Premise1`: a state cannot remember being asked what it now knows.  This is the chain law.
@@ -32,13 +32,13 @@ namespace Plausibility
 
 variable {A : Type*} (R : Plausibility A)
 
-/-- A sequence is possible if it is more plausible than some other one. -/
+/-- A sequence is possible if it is not the least plausible of all. -/
 def Possible (w : List A) : Prop := ∃ v, ¬ R.ge v w
 
 /-! ### A ranking -/
 
-/-- Any two sequences can be compared. -/
-def Total : Prop := ∀ w v, R.ge w v ∨ R.ge v w
+/-- Two sequences that end with the same answer can be compared. -/
+def SameEnd : Prop := ∀ w v Q, R.ge (w ++ [Q]) (v ++ [Q]) ∨ R.ge (v ++ [Q]) (w ++ [Q])
 
 /-- What is at least as plausible as something at least as plausible as `u` is at least as plausible as `u`. -/
 def Transitive : Prop := ∀ w v u, R.ge w v → R.ge v u → R.ge w u
@@ -50,12 +50,13 @@ def Start : Prop := R.Possible []
     all. -/
 def Again : Prop := ∀ v w Q, R.ge v (w ++ [Q, R.no Q])
 
-/-- If one answer is the more plausible, its no is the less plausible. -/
+/-- Noes are ranked the other way round: if `Q` is at least as plausible as `S`, then the no to `S` is at least as plausible as the no to
+    `Q`. -/
 def Reverse : Prop := ∀ w Q S, R.ge (w ++ [Q]) (w ++ [S]) → R.ge (w ++ [R.no S]) (w ++ [R.no Q])
 
 /-- **A ranking of the sequences of answers** -/
 structure Ranks : Prop where
-  total : R.Total
+  same_end : R.SameEnd
   transitive : R.Transitive
   start : R.Start
   again : R.Again
@@ -87,9 +88,8 @@ variable (R)
 /-! ### Advantages -/
 
 /-- **An advantage adds up.**  Let `u` and `v` be round trips, that is, they lead a state `x` back to `x`, and let `u` be the more
-    plausible.  Then, repeated often enough, its advantage makes up for anything that is possible. -/
-def AddsUp : Prop := ∀ (x : R.State) u v t, Leads x u x → Leads x v x → ¬ x.1 v u → x.Possible t →
-  ∃ n, x.1 (times n u ++ t) (times n v)
+    plausible.  Then, repeated often enough, its advantage pays for one more `u`. -/
+def AddsUp : Prop := ∀ (x : R.State) u v, Leads x u x → Leads x v x → x.1 u v → ¬ x.1 v u → ∃ n, x.1 (times (n + 1) u) (times n v)
 
 /-! ### Questions for states -/
 

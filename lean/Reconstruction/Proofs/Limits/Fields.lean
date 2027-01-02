@@ -33,7 +33,7 @@ theorem limit {a b c : W.State} (ab : World.Excludes ans a b) (ac : World.Exclud
   have K := W.machine.ranks again (ans (World.own W))
   refine ⟨⟨F.ask ans, ⟨_, _, _, ex ab, ex ac, ex bc⟩, fun j hj => ?_⟩, ?_⟩
   · cases j with
-    | total => exact K.total
+    | sameEnd => exact K.same_end
     | transitive => exact K.transitive
     | start => exact K.start
     | again => exact K.again
@@ -46,7 +46,7 @@ theorem limit {a b c : W.State} (ab : World.Excludes ans a b) (ac : World.Exclud
     have H1 : W.machine.ranking.Own ans' := ⟨h .asks, h .premise1⟩
     have := (fit H).ranked
     have H1' := (fit H).one_of ans' (fun w v h1 h2 => le_antisymm ((ord _ _).1 h2) ((ord _ _).1 h1)) H1
-    exact no (World.premises_iff.1 ⟨_, H1', (fit H).two_of (fun w v => (ord w v).1) (h .addsUp) H1' (h .premise2)⟩)
+    exact no (World.premises_iff.1 ⟨_, H1', (fit H).two_of H1 (fun w v => (ord w v).1) (h .addsUp) H1' (h .premise2)⟩)
 
 omit no
 

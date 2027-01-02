@@ -1,5 +1,6 @@
 import Answers.Proofs.WhichWay
 import Reconstruction.Proofs.Backward
+import Reconstruction.Proofs.RoundTrips
 
 /-!
 # Premise (2) with and without numbers
@@ -40,11 +41,11 @@ theorem Fit.mono (m : ∀ w v, R.ge w v → W.P v ≤ W.P w) {x : R.State} {v v'
   exact div_le_div_of_nonneg_right (m _ _ ((h1 _ _).1 h)) (W.nonneg _)
 
 /-- **Of two sequences that lead `x` back to `x` the more plausible one is the more likely one.** -/
-theorem Fit.strict (m : ∀ w v, R.ge w v → W.P v ≤ W.P w) (ad : R.AddsUp) {x : R.State} {u v t : List A} (lu : Leads x u x) (lv : Leads x v x)
-    (h : ¬ x.1 v u) (t0 : 0 < (F.states x).prob t) (t1 : (F.states x).prob t < 1) : (F.states x).prob v < (F.states x).prob u := by
+theorem Fit.strict [R.Ranked] (H : R.Own ans) (m : ∀ w v, R.ge w v → W.P v ≤ W.P w) (ad : R.AddsUp) {x : R.State} {u v t : List A}
+    (lu : Leads x u x) (lv : Leads x v x) (h : ¬ x.1 v u) (t0 : 0 < (F.states x).prob t) (t1 : (F.states x).prob t < 1) : (F.states x).prob v < (F.states x).prob u := by
   by_contra k
   push Not at k
-  obtain ⟨n, hn⟩ := ad x u v t lu lv h ((F.possible _ _).2 t0)
+  obtain ⟨n, hn⟩ := H.makes_up ad lu lv h ((F.possible _ _).2 t0)
   have h1 := F.mono m hn
   have e := World.State.prob_times ((F.leads_iff _ _ _).1 lv) n []
   rw [List.append_nil, World.State.prob_nil, mul_one] at e
@@ -60,8 +61,8 @@ theorem Fit.exists_third (H1 : W.Premise1 (F.ask ans)) {a b c y z s t : R.State}
   exact ⟨x, (F.between_iff ans _ _ _).2 hx⟩
 
 /-- **From states that agree to Premise (2) with numbers**: some state favors the one order, and none the other. -/
-theorem Fit.two_of_agree (m : ∀ w v, R.ge w v → W.P v ≤ W.P w) (ad : R.AddsUp) (H1 : W.Premise1 (F.ask ans)) {a b c y z s t x : R.State}
-    (S : Seven ans a b c y z s t) (hx : Between ans a c x) (lt : ¬ x.1 (row ans z y b s t x) (row ans y z b s t x))
+theorem Fit.two_of_agree [R.Ranked] (H : R.Own ans) (m : ∀ w v, R.ge w v → W.P v ≤ W.P w) (ad : R.AddsUp) (H1 : W.Premise1 (F.ask ans))
+    {a b c y z s t x : R.State} (S : Seven ans a b c y z s t) (hx : Between ans a c x) (lt : ¬ x.1 (row ans z y b s t x) (row ans y z b s t x))
     (le : ∀ x, Between ans a c x → x.1 (row ans y z b s t x) (row ans z y b s t x)) : W.Premise2 (F.ask ans) := by
   have be := fun (a b y : R.State) => F.between_iff ans a b y
   have hx' := (be _ _ _).1 hx
@@ -78,18 +79,18 @@ theorem Fit.two_of_agree (m : ∀ w v, R.ge w v → W.P v ≤ W.P w) (ad : R.Add
     rw [← F.prob_row ans, ← F.prob_row ans]
     rcases ((F.states x).prob_nonneg (row ans z y b s t x)).eq_or_lt with h0 | h0
     · rw [← h0]; exact p1
-    · exact F.strict m ad (found p1) (found h0) lt (t := [F.ask ans (F.states a)])
+    · exact F.strict H m ad (found p1) (found h0) lt (t := [F.ask ans (F.states a)])
         (show 0 < H1.table.p (F.states x) (F.states a) by linarith) t1
   · obtain ⟨x, rfl⟩ := F.states.surjective s
     rw [← F.prob_row ans, ← F.prob_row ans]
     exact F.mono m (le x ((be _ _ _).2 h))
 
 /-- **Premise (2) is enough for the one with numbers.** -/
-theorem Fit.two_of [R.Ranked] (m : ∀ w v, R.ge w v → W.P v ≤ W.P w) (ad : R.AddsUp) (H1 : W.Premise1 (F.ask ans)) (H2 : R.Premise2 ans) :
-    W.Premise2 (F.ask ans) := by
+theorem Fit.two_of [R.Ranked] (H : R.Own ans) (m : ∀ w v, R.ge w v → W.P v ≤ W.P w) (ad : R.AddsUp) (H1 : W.Premise1 (F.ask ans))
+    (H2 : R.Premise2 ans) : W.Premise2 (F.ask ans) := by
   obtain ⟨a, b, c, y, z, s, t, S, h⟩ := H2
   obtain ⟨x, hx⟩ := F.exists_third H1 S
-  exact F.two_of_agree m ad H1 S hx (h x hx) fun x hx => (x.total _ _).resolve_right (h x hx)
+  exact F.two_of_agree H m ad H1 S hx (h x hx) fun x hx => (x.total _ _).resolve_right (h x hx)
 
 /-- **The converse**, if the ranking is the order of the numbers -/
 theorem Fit.agree_of_two (ord : ∀ w v, R.ge w v ↔ W.P v ≤ W.P w) (H1 : W.Premise1 (F.ask ans)) (H2 : W.Premise2 (F.ask ans)) :

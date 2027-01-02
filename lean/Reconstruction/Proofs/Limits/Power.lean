@@ -1,7 +1,7 @@
 import Mathlib.Order.Filter.Ultrafilter.Basic
 import Mathlib.Order.Filter.Ultrafilter.Defs
 import Reconstruction.Limits
-import Reconstruction.Proofs.States
+import Reconstruction.Proofs.RoundTrips
 
 /-!
 # A ranking with infinitely small differences: `addsUp`
@@ -43,7 +43,7 @@ variable {R : Plausibility A} [R.Ranked] {ans : R.State → A} (K : R.Ranks) (H 
 include K H
 
 theorem ranks : (power R).Ranks where
-  total w v := Ultrafilter.eventually_or.1 (Eventually.of_forall fun n => K.total _ _)
+  same_end w v Q := Ultrafilter.eventually_or.1 (Eventually.of_forall fun n => by rw [at_append, at_append]; exact K.same_end _ _ _)
   transitive w v u h k := by filter_upwards [h, k] with n h k using K.transitive _ _ _ h k
   start := by
     obtain ⟨v, hv⟩ := K.start
@@ -255,7 +255,8 @@ theorem premise2P (h : R.Premise2 ans) : (power R).Premise2 (ansP ans) := by
 /-- **Advantages need not add up**: some states `y n` come nearer and nearer to the state `x`. -/
 theorem not_addsUp (x : R.State) (y : ℕ → R.State) (t : List A) (ht : x.Possible t)
     (h1 : ∀ n, Leads x [ans (y n), ans x] x ∧ ¬ x.1 [ans (y n), ans x] [])
-    (h2 : ∀ N, ∃ n₀, ∀ n, n₀ ≤ n → ¬ x.1 t (times N [ans (y n), ans x])) : ¬ (power R).AddsUp := by
+    (h2 : ∀ N, ∃ n₀, ∀ n, n₀ ≤ n → ¬ x.1 t (times N [ans (y n), ans x])) [(power R).Ranked] {ans' : (power R).State → ℕ → A}
+    (H' : (power R).Own ans') : ¬ (power R).AddsUp := by
   intro ad
   obtain ⟨s, hs⟩ := exists_state K H two fun _ => x
   have l : Leads s [fun n => ans (y n), fun _ => ans x] s := (leads_iff K H two hs hs _).2 (Eventually.of_forall fun n => (h1 n).1)
@@ -263,7 +264,7 @@ theorem not_addsUp (x : R.State) (y : ℕ → R.State) (t : List A) (ht : x.Poss
     exact x.possible_nil, fun _ _ => Iff.rfl⟩)
   have c : ∀ (v : List A) (n : ℕ), at' (v.map fun Q (_ : ℕ) => Q) n = v := fun v n => by
     unfold at'; rw [List.map_map]; exact List.map_id v
-  obtain ⟨N, hN⟩ := ad s [] _ (t.map fun Q _ => Q) l0 l (by
+  obtain ⟨N, hN⟩ := H'.makes_up ad (t := t.map fun Q _ => Q) l0 l (by
     rw [hs, not_ev]; exact Eventually.of_forall fun n => (h1 n).2) ((possible_iff K H hs _).2 (Eventually.of_forall fun n => by rw [c]; exact ht))
   rw [hs] at hN
   obtain ⟨n₀, h0⟩ := h2 N

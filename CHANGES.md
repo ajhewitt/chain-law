@@ -8,7 +8,10 @@
 - It would be enough that some state can tell which way the trip went and that none disagrees: `none_disagrees`. With real numbers no state can tell, and with quaternions the states disagree: `other_numbers`.
 - Each of the two assumptions is now one condition. That every state has a question of its own was counted with assumption 1. Now it is one of the seven conditions for the ranking.
 - Assumption 1 has one word more: a state cannot remember being asked what it *now* knows. The question comes before, and the state that is found knows the answer.
-- The condition on repeated questions asks for less. If a question is put twice in a row and gets two different answers, the sequence is impossible. That nothing possible comes after it was part of the condition. Now it is a result.
+- Three conditions for the ranking ask for less. What they no longer say is now a result.
+  - Only sequences that end with the same answer have to be comparable. It follows that any two are: `all_compared`.
+  - If a question is put twice in a row and gets two different answers, the sequence is impossible. That nothing possible comes after it was part of the condition.
+  - An advantage of one round trip over another, repeated often enough, has to pay for one more of the same. It follows that it makes up for any loss: `makes_up`. The argument is in the outline of the proof.
 - The worked example on round trips shows how every state can tell which way one went.
 - The main page has a new opening.
 - The theorem in words, with the nine examples and the outline of its proof, has a page of its own, `reconstruction.md`. It says what is given, what is assumed and what is outside. It comes after the main page, and the pages of the folder `lean` come after it. The applications have a page that lists them. The menu follows this order.

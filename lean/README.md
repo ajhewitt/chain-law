@@ -31,12 +31,12 @@ structure Plausibility (A : Type*) where
   ge : List A → List A → Prop
 ```
 
-**A ranking.** A sequence is *possible* if it is more plausible than some other one. **(a)** Any two sequences can be compared. **(b)** The comparison is transitive. **(c)** To have asked nothing is possible. **(d)** A question put again at once gets the same answer. **(e)** If one answer is the more plausible, its no is the less plausible. (`w ++ v` is the sequence `w` followed by `v`.)
+**A ranking.** A sequence is *possible* if it is not the least plausible of all. **(a)** Two sequences that end with the same answer can be compared. **(b)** The comparison is transitive. **(c)** To have asked nothing is possible. **(d)** A question put again at once gets the same answer. **(e)** Noes are ranked the other way round. (`w ++ v` is the sequence `w` followed by `v`.)
 
 ```lean
 def Possible (w : List A) : Prop := ∃ v, ¬ R.ge v w
 
-def Total : Prop := ∀ w v, R.ge w v ∨ R.ge v w
+def SameEnd : Prop := ∀ w v Q, R.ge (w ++ [Q]) (v ++ [Q]) ∨ R.ge (v ++ [Q]) (w ++ [Q])
 
 def Transitive : Prop := ∀ w v u, R.ge w v → R.ge v u → R.ge w u
 
@@ -59,11 +59,10 @@ def State.Certain (x : R.State) (Q : A) : Prop := x.1 [Q] []
 def Leads (x : R.State) (v : List A) (y : R.State) : Prop := x.Possible v ∧ ∀ u u', y.1 u u' ↔ x.1 (v ++ u) (v ++ u')
 ```
 
-**(f) An advantage adds up.** Let two sequences lead a state back to itself, and let one be the more plausible. Repeated often enough, its advantage makes up for anything that is possible. (`times n u` is the sequence `u`, `n` times.)
+**(f) An advantage adds up.** Let two sequences lead a state back to itself, and let one be the more plausible. Repeated often enough, its advantage pays for taking it once more. (`times n u` is the sequence `u`, `n` times.)
 
 ```lean
-def AddsUp : Prop := ∀ (x : R.State) u v t, Leads x u x → Leads x v x → ¬ x.1 v u → x.Possible t →
-  ∃ n, x.1 (times n u ++ t) (times n v)
+def AddsUp : Prop := ∀ (x : R.State) u v, Leads x u x → Leads x v x → x.1 u v → ¬ x.1 v u → ∃ n, x.1 (times (n + 1) u) (times n v)
 ```
 
 **(g) Every state has a question of its own.** The answer `ans x` is certain in the state `x` and in no other state.
@@ -141,7 +140,7 @@ For every clause there is a ranking in which the other eight hold, with three st
 
 Real numbers and quaternions both fail Premise (2), but not for the same reason (`other_numbers`). With real numbers no state can tell which way a trip went. With quaternions some states can, but whenever one of them favors the one order, another favors the other.
 
-Some things need not be said, because they follow. What is impossible stays impossible, and a further answer never makes a sequence more plausible. What follows two sequences that lead to the same state makes no difference to their comparison. A round trip cannot remember when it was made: any two round trips from `a` can be exchanged, of any length and in every state between `a` and `c` (`all_round_trips`). And Premise (2) could ask for a little less: it is enough that some state between `a` and `c` can tell, and that none disagrees (`none_disagrees`). These results are in [`Further.lean`](Reconstruction/Further.lean).
+Some things need not be said, because they follow. What is impossible stays impossible, and a further answer never makes a sequence more plausible. Any two sequences can be compared, whatever their ends (`all_compared`). An advantage of one round trip over another, repeated often enough, makes up for anything that is possible (`makes_up`). What follows two sequences that lead to the same state makes no difference to their comparison. A round trip cannot remember when it was made: any two round trips from `a` can be exchanged, of any length and in every state between `a` and `c` (`all_round_trips`). And Premise (2) could ask for a little less: it is enough that some state between `a` and `c` can tell, and that none disagrees (`none_disagrees`). These results are in [`Further.lean`](Reconstruction/Further.lean).
 
 ## Three systems
 
@@ -186,7 +185,7 @@ Lean prints on what each result rests, and at the end on what the theorem rests:
 
 These are the three axioms of Lean's own logic, and all of Mathlib uses them. Nothing else may stand there: a gap in a proof would show as `sorryAx`, and an axiom of our own would show by its name. Whatever else a result needs stands in its statement, for you to read.
 
-**How long is it?** The theorem with all its definitions takes about 90 lines of Lean, in the three files of the table at the top. These are for you to read, because Lean cannot know whether they say what you mean. The proof uses about 20,500 lines, and the whole folder has about 80,000. These Lean has checked. Comments, blank lines and Mathlib are not counted.
+**How long is it?** The theorem with all its definitions takes about 90 lines of Lean, in the three files of the table at the top. These are for you to read, because Lean cannot know whether they say what you mean. The proof uses about 20,600 lines, and the whole folder has about 80,000. These Lean has checked. Comments, blank lines and Mathlib are not counted.
 
 ## Where to read more
 

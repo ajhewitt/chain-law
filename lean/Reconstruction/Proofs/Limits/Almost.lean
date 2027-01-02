@@ -61,9 +61,11 @@ theorem minimalPower : Clause.Alone .addsUp (Power.power M.ranking) := by
   have agree' := Power.premise2P K H two agree
   have three := id agree'
   obtain ⟨a, b, c, _, _, _, _, S, -⟩ := three
+  have PO : (Power.power M.ranking).Own (Power.ansP (F.ask ans)) := ⟨Power.asksP H, Power.chainP H⟩
+  have := PO.ranked PK agree'
   refine ⟨⟨Power.ansP (F.ask ans), ⟨a, b, c, S.1⟩, fun j hj => ?_⟩, ?_⟩
   · cases j with
-    | total => exact PK.total
+    | sameEnd => exact PK.same_end
     | transitive => exact PK.transitive
     | start => exact PK.start
     | again => exact PK.again
@@ -86,7 +88,7 @@ theorem minimalPower : Clause.Alone .addsUp (Power.power M.ranking) := by
       show M.val M.start ([ans (y n)] ++ [ans M.start]) = _
       rw [M.val_append (by rw [run_one]; exact Base.run_self one (pos n)), M.val_one, M.val_one, p_symm (y n), sq]
     refine Power.not_addsUp K H two (F.states M.start) (fun n => F.states (y n)) [ans (s 0)]
-      ((F.possible_iff _ _).2 ⟨_, next_s 0⟩) (fun n => ?_) (fun N => ?_) (h .addsUp)
+      ((F.possible_iff _ _).2 ⟨_, next_s 0⟩) (fun n => ?_) (fun N => ?_) PO (h .addsUp)
     · rw [F.ask_states, F.ask_states]
       refine ⟨(F.leads_iff _ _ _).2 (run n), ?_⟩
       show ¬ M.val M.start [] ≤ M.val M.start _

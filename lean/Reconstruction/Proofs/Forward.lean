@@ -205,7 +205,7 @@ theorem Own.exists_numbers [R.Ranked] (H : R.Own ans) (ad : R.AddsUp) {a b c y z
     ∃ (W : World A) (F : Fit R W), (∀ w v, R.ge w v ↔ W.P v ≤ W.P w) ∧ W.Premise1 (F.ask ans) ∧ W.Premise2 (F.ask ans) := by
   obtain ⟨W, F, T, H1, -, eqp, m, ord⟩ := H.exists_fit ⟨a, b, c, S.1⟩ ad
   obtain ⟨⟨x, hx, lt⟩, le⟩ := agree (F.exists_third H1 S)
-  have H2 := F.two_of_agree m ad H1 S hx lt le
+  have H2 := F.two_of_agree H m ad H1 S hx lt le
   refine ⟨W, F, ord ?_, H1, H2⟩
   -- the states are rays of a complex space
   obtain ⟨_, _, _, _, _, _, r, -⟩ := World.premises_iff.1 ⟨_, H1, H2⟩
